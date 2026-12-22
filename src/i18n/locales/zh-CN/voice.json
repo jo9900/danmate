@@ -1,0 +1,213 @@
+{
+  "page": {
+    "title": "朗读",
+    "hint": "选一家语音服务，填你自己的 API Key",
+    "loading": "正在读取设置…"
+  },
+  "providers": {
+    "title": "语音服务",
+    "minimax": {
+      "name": "MiniMax"
+    },
+    "azure": {
+      "name": "Azure 语音"
+    },
+    "elevenlabs": {
+      "name": "ElevenLabs"
+    },
+    "openai": {
+      "name": "OpenAI 兼容接口"
+    },
+    "system": {
+      "name": "系统自带声音"
+    },
+    "configured": "已配置",
+    "notConfigured": "未配置",
+    "free": "免费，不需要 Key",
+    "inUse": "使用中",
+    "fallbackNote": "当前这家出错或欠费时，会自动换成系统自带声音继续读。",
+    "siteLabel": {
+      "cn": "MiniMax 国内版",
+      "intl": "MiniMax 国际版"
+    }
+  },
+  "form": {
+    "site": "账号所在站点",
+    "siteCn": "国内版",
+    "siteIntl": "国际版",
+    "siteHint": "国内版和国际版的账号、Key 不通用，选错会提示 Key 无效。",
+    "apiKey": "API Key",
+    "apiKeyPlaceholder": "粘贴你的 Key",
+    "apiKeySaved": "已保存在系统钥匙串",
+    "replaceKey": "更换",
+    "cancelReplace": "不换了",
+    "removeKey": "删除 Key",
+    "speed": "语速",
+    "speedValue": "{{value}} 倍",
+    "systemVoice": "声音",
+    "systemVoiceDefault": "跟随系统默认",
+    "systemVoiceMissing": "这台电脑没有可用的系统声音。",
+    "keyNote": "Key 只存在本机的系统钥匙串里。朗读的费用由 {{provider}} 直接向你收取。",
+    "systemNote": "用电脑自带的声音朗读，不联网，也不花钱。",
+    "previewNote": "试听和保存时，新填的 Key 会先存进系统钥匙串。"
+  },
+  "fields": {
+    "minimax": {
+      "groupId": {
+        "label": "Group ID（选填）",
+        "placeholder": "老账号才需要"
+      },
+      "model": {
+        "label": "模型",
+        "placeholder": "speech-2.8-turbo"
+      },
+      "voice": {
+        "label": "音色 ID",
+        "placeholder": "male-qn-qingse"
+      }
+    },
+    "azure": {
+      "region": {
+        "label": "区域",
+        "placeholder": "eastasia"
+      },
+      "voice": {
+        "label": "声音",
+        "placeholder": "zh-CN-YunxiNeural"
+      }
+    },
+    "elevenlabs": {
+      "model": {
+        "label": "模型",
+        "placeholder": "eleven_multilingual_v2"
+      },
+      "voice": {
+        "label": "Voice ID",
+        "placeholder": "在 ElevenLabs 的声音库里复制"
+      }
+    },
+    "openai": {
+      "baseUrl": {
+        "label": "接口地址",
+        "placeholder": "https://api.openai.com/v1"
+      },
+      "model": {
+        "label": "模型",
+        "placeholder": "gpt-4o-mini-tts"
+      },
+      "voice": {
+        "label": "声音",
+        "placeholder": "alloy"
+      }
+    }
+  },
+  "rules": {
+    "title": "读什么",
+    "kinds": {
+      "chat": {
+        "title": "弹幕",
+        "example": "芝士年糕 说：主播晚上好"
+      },
+      "gift": {
+        "title": "礼物",
+        "example": "感谢 夜航船 送的 小花花 10 个"
+      },
+      "superChat": {
+        "title": "醒目留言",
+        "example": "山月记 的醒目留言：生日快乐"
+      },
+      "guard": {
+        "title": "上舰",
+        "example": "感谢 云边小卖部 开通舰长"
+      },
+      "follow": {
+        "title": "关注",
+        "example": "感谢 北极光 的关注"
+      },
+      "enter": {
+        "title": "进房欢迎",
+        "example": "欢迎 小熊软糖 进入直播间"
+      }
+    },
+    "limitQueue": "弹幕太多时只读最新的",
+    "limitQueueHint": "排队超过 {{count}} 条时丢掉最早的弹幕，礼物、醒目留言和上舰优先",
+    "skipNoise": "跳过纯表情和刷屏",
+    "skipNoiseHint": "只有表情或标点的，同一个人连着发一样的",
+    "maxLength": "太长的弹幕不读",
+    "maxLengthHint": "超过这个字数就跳过",
+    "capChars": "每场字数上限",
+    "capCharsHint": "读到这个字数后换成系统自带声音",
+    "charsUnit": "字",
+    "blockedWords": "屏蔽词",
+    "blockedWordsHint": "弹幕或用户名里带这些词的不读",
+    "blockedWordsPlaceholder": "输入一个词",
+    "mutedUsers": "不朗读的用户",
+    "mutedUsersHint": "填用户名或 UID",
+    "mutedUsersPlaceholder": "用户名或 UID",
+    "add": "添加",
+    "remove": "移除 {{value}}",
+    "empty": "还没有添加。",
+    "queueLimit": "最多排几条",
+    "linesUnit": "条",
+    "charCap": "上限是多少字"
+  },
+  "templates": {
+    "chat": "{{user}} 说：{{text}}",
+    "gift": "感谢 {{user}} 送的 {{giftName}} {{count}} 个",
+    "superChat": "{{user}} 的醒目留言：{{text}}",
+    "guard": "感谢 {{user}} 开通{{levelName}}",
+    "enter": "欢迎 {{user}} 进入直播间",
+    "follow": "感谢 {{user}} 的关注"
+  },
+  "guardLevels": {
+    "1": "总督",
+    "2": "提督",
+    "3": "舰长"
+  },
+  "actions": {
+    "preview": "试听",
+    "saveAndUse": "保存并使用"
+  },
+  "preview": {
+    "sample": "这是一条试听，直播时弹幕会用这个声音读出来。",
+    "playing": "正在试听…"
+  },
+  "notice": {
+    "saved": "已保存，现在用 {{provider}} 朗读。",
+    "keyRemoved": "Key 已从系统钥匙串删除。",
+    "previewFailed": "试听失败：{{reason}}",
+    "saveFailed": "没有保存：{{reason}}"
+  },
+  "errors": {
+    "noKey": "还没有填 API Key",
+    "authFailed": "Key 无效，或者站点、区域选错了",
+    "quota": "余额不足，或者请求太频繁",
+    "network": "连不上语音服务，请检查网络",
+    "unexpected": "语音服务返回了错误",
+    "playback": "音频播放不了",
+    "noSystemVoice": "这台电脑没有可用的系统声音",
+    "keychain": "系统钥匙串读写失败",
+    "keyRequired": "请先填 API Key",
+    "fieldRequired": "请先填「{{field}}」",
+    "detail": "{{message}}（{{detail}}）"
+  },
+  "queue": {
+    "title": "朗读队列",
+    "empty": "没有在排队的内容。",
+    "reading": "正在读",
+    "waiting": "排队",
+    "paused": "已暂停",
+    "fallback": "{{provider}} 出错：{{reason}}。这一条已改用系统自带声音。"
+  },
+  "volume": {
+    "title": "音量",
+    "readAloud": "朗读"
+  },
+  "status": {
+    "charsRead": "本场已读",
+    "charsReadValue": "{{count}} 字",
+    "blockedWords": "屏蔽词",
+    "mutedUsers": "不朗读的用户",
+    "countValue": "{{count}} 个"
+  }
+}

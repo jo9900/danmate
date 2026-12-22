@@ -4,6 +4,7 @@ pub mod obs;
 pub mod overlay;
 pub mod platform;
 pub mod secrets;
+pub mod tts;
 #[cfg(feature = "unofficial")]
 pub mod unofficial;
 pub mod widgets;
