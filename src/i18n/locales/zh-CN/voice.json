@@ -210,5 +210,11 @@
     "blockedWords": "屏蔽词",
     "mutedUsers": "不朗读的用户",
     "countValue": "{{count}} 个"
+  },
+  "recentVoices": {
+    "title": "最近用过的音色",
+    "use": "改用 {{voice}}",
+    "forget": "从列表里删掉 {{voice}}",
+    "hint": "点一下填回上面的音色栏。试听成功或保存过的才会记在这里，每家服务各记最近 10 个。"
   }
 }

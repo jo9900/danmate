@@ -3,6 +3,7 @@ import { deleteSecret, hasSecret, setSecret } from "../../services/secrets";
 import { readSetting, writeSetting } from "../../services/settings";
 import type { TtsProviderId } from "../../services/tts";
 import { EMPTY_SNAPSHOT, type EngineSnapshot } from "./engine/voiceEngine";
+import { forgetVoice, rememberVoice } from "./recentVoices";
 import {
   DEFAULT_SETTINGS,
   KEYED_PROVIDER_IDS,
@@ -30,6 +31,9 @@ interface VoiceState {
   setVolume(volume: number): void;
   /** Stores the provider's form values and makes it the one in use. */
   activateProvider(provider: ProviderId, config: ProviderConfig): void;
+  /** Adds a voice id that just worked to the provider's recent list. */
+  rememberVoice(provider: TtsProviderId, voice: string): void;
+  forgetVoice(provider: TtsProviderId, voice: string): void;
   saveKey(provider: TtsProviderId, value: string): Promise<void>;
   removeKey(provider: TtsProviderId): Promise<void>;
   setPlayback(playback: EngineSnapshot): void;
@@ -83,6 +87,16 @@ export const useVoiceStore = create<VoiceState>()((set, get) => {
     activateProvider(provider, config) {
       const providers = { ...get().settings.providers, [provider]: config };
       updateSettings({ providers, activeProvider: provider });
+    },
+
+    rememberVoice(provider, voice) {
+      const { recentVoices } = get().settings;
+      updateSettings({ recentVoices: { ...recentVoices, [provider]: rememberVoice(recentVoices[provider], voice) } });
+    },
+
+    forgetVoice(provider, voice) {
+      const { recentVoices } = get().settings;
+      updateSettings({ recentVoices: { ...recentVoices, [provider]: forgetVoice(recentVoices[provider], voice) } });
     },
 
     async saveKey(provider, value) {

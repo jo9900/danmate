@@ -1,5 +1,6 @@
 import type { LiveEventKind } from "../../types/liveEvent";
 import type { MinimaxSite, TtsProviderId } from "../../services/tts";
+import { sanitizeRecentVoices } from "./recentVoices";
 
 export const SYSTEM_PROVIDER = "system";
 export type ProviderId = TtsProviderId | typeof SYSTEM_PROVIDER;
@@ -46,6 +47,8 @@ export interface VoiceSettings {
   rules: ReadRules;
   /** 0–100 */
   volume: number;
+  /** Voice ids that were saved or previewed successfully, newest first, per provider. Never keys. */
+  recentVoices: Record<TtsProviderId, string[]>;
 }
 
 export const HARD_QUEUE_LIMIT = 30;
@@ -83,6 +86,7 @@ export const DEFAULT_SETTINGS: VoiceSettings = {
   },
   rules: DEFAULT_RULES,
   volume: 80,
+  recentVoices: { minimax: [], azure: [], elevenlabs: [], openai: [] },
 };
 
 /** Fills in anything a stored (possibly older) settings object is missing. */
@@ -102,5 +106,11 @@ export function mergeSettings(stored: Partial<VoiceSettings> | null | undefined)
       kinds: { ...DEFAULT_RULES.kinds, ...stored.rules?.kinds },
     },
     volume: typeof stored.volume === "number" ? stored.volume : DEFAULT_SETTINGS.volume,
+    recentVoices: {
+      minimax: sanitizeRecentVoices(stored.recentVoices?.minimax),
+      azure: sanitizeRecentVoices(stored.recentVoices?.azure),
+      elevenlabs: sanitizeRecentVoices(stored.recentVoices?.elevenlabs),
+      openai: sanitizeRecentVoices(stored.recentVoices?.openai),
+    },
   };
 }

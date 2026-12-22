@@ -7,6 +7,7 @@ import { PROVIDER_FIELDS, SPEED_RANGES } from "../providerFields";
 import { useVoiceStore } from "../store";
 import { isKeyedProvider } from "../types";
 import { ApiKeyField } from "./ApiKeyField";
+import { RecentVoices } from "./RecentVoices";
 import { SliderField } from "./SliderField";
 import { SystemVoiceSelect } from "./SystemVoiceSelect";
 import { TextField } from "./TextField";
@@ -22,6 +23,8 @@ interface ProviderFormProps {
 export function ProviderForm({ editor }: ProviderFormProps) {
   const { t } = useTranslation("voice");
   const hasKey = useVoiceStore((state) => state.hasKey);
+  const recentVoices = useVoiceStore((state) => state.settings.recentVoices);
+  const forgetVoice = useVoiceStore((state) => state.forgetVoice);
   const { selected, draft, change } = editor;
   const providerName = t(`providers.${selected}.name`);
   const speedRange = SPEED_RANGES[selected];
@@ -68,6 +71,12 @@ export function ProviderForm({ editor }: ProviderFormProps) {
               />
             ))}
           </div>
+          <RecentVoices
+            voices={recentVoices[selected]}
+            current={draft.voice}
+            onPick={(voice) => change({ voice })}
+            onForget={(voice) => forgetVoice(selected, voice)}
+          />
         </>
       )}
       {!isKeyedProvider(selected) && (
