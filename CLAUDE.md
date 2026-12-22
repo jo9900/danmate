@@ -25,6 +25,11 @@ Tauri 2 (Rust, `src-tauri/`) + React 19 + TypeScript strict + Vite (`src/`).
 - Log through `logs::{info,warn,error}` and register any secret with `logs::register_secret` before it can reach a log line.
 - Dev-only URL switches: `?page=<id>`, `?demo=1|offline|login|faceAuth`, `&lang=zh-TW`. They do not exist in production builds.
 
+## Branches
+
+- `release` is the default branch and holds what testers get. Never delete it.
+- Development happens on `dev`; installers for testers are built from the branch being tested with the `Build installers` workflow.
+
 ## Commands
 
 - `npm run dev` — front end only, in a browser at localhost:1420
