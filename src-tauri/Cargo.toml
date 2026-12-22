@@ -23,7 +23,15 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+keyring = "4"
+thiserror = "2"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "query", "gzip", "http2", "system-proxy"] }
 
+[features]
+default = ["unofficial"]
+# Bilibili login and go-live through non-public web interfaces.
+# Personal use only: build public releases with `--no-default-features`.
+unofficial = []
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

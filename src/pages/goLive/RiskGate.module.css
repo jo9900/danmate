@@ -17,3 +17,20 @@
 .riskTitle {
   color: var(--color-danger-text);
 }
+
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+
+.confirm input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+
+.enable {
+  align-self: flex-start;
+}
