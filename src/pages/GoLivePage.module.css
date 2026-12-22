@@ -1,0 +1,19 @@
+.text {
+  margin: 0;
+  color: var(--color-text-sub);
+  line-height: 1.6;
+}
+
+.risk {
+  padding: 14px;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-control);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.6;
+}
+
+.riskTitle {
+  color: var(--color-danger-text);
+}

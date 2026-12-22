@@ -1,0 +1,20 @@
+.group {
+  display: inline-flex;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.option {
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-sub);
+}
+
+.selected {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}

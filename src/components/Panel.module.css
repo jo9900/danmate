@@ -1,0 +1,40 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  background: var(--color-panel);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+
+.head {
+  flex: none;
+  height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  background: var(--color-panel-head);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.empty {
+  margin: auto;
+  max-width: 280px;
+  text-align: center;
+  color: var(--color-text-sub);
+}
