@@ -12,7 +12,6 @@ pub mod widgets;
 use std::sync::Arc;
 
 use events::{EventBus, LiveEvent};
-use tauri::Manager;
 
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -45,10 +44,13 @@ pub fn run() {
         .manage(bus.clone())
         .setup(move |app| {
             bus.attach(app.handle().clone());
+            platform::platform_setup(app.handle(), bus.clone());
             logs::info("app", "started");
-            let _ = app.get_webview_window("main");
             Ok(())
         });
+
+    #[cfg(feature = "unofficial")]
+    let builder = builder.manage(unofficial::danmaku::new_state());
 
     #[cfg(feature = "unofficial")]
     let builder = builder.invoke_handler(tauri::generate_handler![
@@ -59,10 +61,30 @@ pub fn run() {
         secrets::secret_set,
         secrets::secret_has,
         secrets::secret_delete,
+        obs::obs_connect,
+        obs::obs_status,
+        obs::obs_disconnect,
+        obs::obs_push_stream,
+        obs::obs_stop_stream,
+        widgets::widgets_info,
+        widgets::widgets_set_config,
+        overlay::overlay_show,
+        overlay::overlay_hide,
+        overlay::overlay_set_locked,
+        overlay::overlay_status,
+        tts::tts_synthesize,
         unofficial::login::login_qr_start,
         unofficial::login::login_qr_poll,
         unofficial::login::login_status,
         unofficial::login::logout,
+        unofficial::room::room_info,
+        unofficial::room::area_list,
+        unofficial::room::live_start,
+        unofficial::room::live_stop,
+        unofficial::room::live_update_title,
+        unofficial::danmaku::danmaku_connect,
+        unofficial::danmaku::danmaku_disconnect,
+        unofficial::danmaku::danmaku_status,
     ]);
     #[cfg(not(feature = "unofficial"))]
     let builder = builder.invoke_handler(tauri::generate_handler![
@@ -73,6 +95,18 @@ pub fn run() {
         secrets::secret_set,
         secrets::secret_has,
         secrets::secret_delete,
+        obs::obs_connect,
+        obs::obs_status,
+        obs::obs_disconnect,
+        obs::obs_push_stream,
+        obs::obs_stop_stream,
+        widgets::widgets_info,
+        widgets::widgets_set_config,
+        overlay::overlay_show,
+        overlay::overlay_hide,
+        overlay::overlay_set_locked,
+        overlay::overlay_status,
+        tts::tts_synthesize,
     ]);
 
     builder
