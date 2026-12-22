@@ -1,0 +1,36 @@
+.numbers {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.current {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.target,
+.note {
+  color: var(--color-text-sub);
+}
+
+.none {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-sub);
+  text-align: center;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}

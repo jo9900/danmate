@@ -1,0 +1,84 @@
+{
+  "title": "懸浮視窗",
+  "hint": "左邊是效果示意；元件的位置在懸浮視窗裡直接拖曳",
+  "preview": {
+    "panel": "預覽",
+    "scene": "示意：你的遊戲畫面",
+    "sample": "範例資料",
+    "thanks": "感謝支持",
+    "goalValue": "{{current}} / {{target}}"
+  },
+  "sample": {
+    "user1": "南方有雨",
+    "text1": "草",
+    "user2": "橘子汽水",
+    "text2": "哈哈哈哈哈哈哈",
+    "user3": "一隻鹹魚",
+    "text3": "先打腿啊先打腿",
+    "user4": "阿爾法小狗",
+    "text4": "？？？",
+    "user5": "小熊軟糖",
+    "text5": "這都能躲",
+    "superChatUser": "山月記",
+    "superChatText": "生日快樂！今天能唱首歌嗎",
+    "giftUser": "夜航船",
+    "giftName": "小花花",
+    "testUser": "測試觀眾",
+    "testChat": "這是一則測試彈幕",
+    "testSuperChat": "這是一則測試醒目留言"
+  },
+  "widgets": {
+    "panel": "元件",
+    "copyUrl": "複製 OBS 網址",
+    "toggleLabel": "顯示{{name}}",
+    "chat": {
+      "title": "彈幕框",
+      "sub": "懸浮視窗 · 也可放進 OBS"
+    },
+    "alerts": {
+      "title": "禮物和上艦提醒",
+      "sub": "有人送禮或上艦時跳出"
+    },
+    "superChat": {
+      "title": "醒目留言",
+      "sub": "顯示在彈幕框裡，用彈幕框的網址"
+    },
+    "goal": {
+      "title": "目標進度條",
+      "sub": "粉絲 {{target}}",
+      "subNone": "還沒設目標，到「直播間」頁設定"
+    },
+    "follow": {
+      "title": "追蹤提醒",
+      "sub": "和禮物提醒用同一個網址"
+    }
+  },
+  "style": {
+    "panel": "樣式",
+    "opacity": "背景不透明度",
+    "opacityValue": "{{value}}%",
+    "fontSize": "字級",
+    "fontSizeValue": "{{value}} px",
+    "lock": "鎖定後滑鼠穿過懸浮視窗",
+    "lockSub": "鎖定時點不到懸浮視窗，不會擋住遊戲",
+    "lockShortcut": "鎖定 / 解鎖"
+  },
+  "facts": {
+    "overlay": "懸浮視窗",
+    "hidden": "未顯示",
+    "unlocked": "未鎖定，可拖曳",
+    "locked": "已鎖定，滑鼠可穿過",
+    "widgetAddress": "OBS 元件網址",
+    "port": "本機 {{port}} 連接埠",
+    "unavailable": "尚未就緒"
+  },
+  "actions": {
+    "copyAll": "複製 OBS 網址",
+    "test": "傳一則測試提醒",
+    "testFailed": "測試提醒沒有送出",
+    "show": "顯示懸浮視窗",
+    "hide": "隱藏懸浮視窗",
+    "lock": "鎖定懸浮視窗",
+    "unlock": "解鎖懸浮視窗"
+  }
+}

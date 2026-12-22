@@ -1,0 +1,82 @@
+// Development only. Loaded through a dynamic import that is compiled out of
+// production builds (see main.tsx). Fills the stores with sample data so the
+// populated screens can be reviewed in a plain browser.
+import dayjs from "dayjs";
+import i18n from "../i18n";
+import { useLiveStore } from "../stores/liveStore";
+import { useOverlayStore } from "../stores/overlayStore";
+import { useSessionStore } from "../stores/sessionStore";
+import { SETTING_KEYS } from "../stores/settingKeys";
+import { useSettingsStore } from "../stores/settingsStore";
+import type { LiveEvent, LiveEventInput } from "../types/liveEvent";
+import demoData from "./demoData.json";
+
+/** `?demo=` values other than these show the logged-in, live state. */
+const OFFLINE_MODES = ["offline", "faceAuth"];
+const LOGIN_MODE = "login";
+const FACE_AUTH_MODE = "faceAuth";
+const RISK_ACCEPTED_KEY = "danmate.goLive.riskAccepted";
+const DEMO_ELAPSED_MINUTES = 72;
+const EVENT_SPACING_SECONDS = 20;
+const DEMO_GOAL_TARGET = 5000;
+
+const doNothing = () => Promise.resolve();
+
+function seedSettings(): void {
+  const values: Record<string, unknown> = {
+    [SETTING_KEYS.goalTarget]: DEMO_GOAL_TARGET,
+    [SETTING_KEYS.recentAreas]: demoData.recentAreas,
+    [SETTING_KEYS.openOverlay]: true,
+  };
+  const loaded = Object.fromEntries(Object.values(SETTING_KEYS).map((key) => [key, true]));
+  useSettingsStore.setState({ values, loaded });
+}
+
+function seedEvents(): void {
+  const inputs = demoData.events as LiveEventInput[];
+  const firstTsMs = dayjs().subtract(inputs.length * EVENT_SPACING_SECONDS, "second");
+  inputs.forEach((input, index) => {
+    const tsMs = firstTsMs.add(index * EVENT_SPACING_SECONDS, "second").valueOf();
+    const event = { ...input, uid: index + 1, id: index + 1, tsMs } as LiveEvent;
+    useLiveStore.getState().pushEvent(event);
+  });
+  useLiveStore.setState({ connection: { state: "connected" } });
+}
+
+/** The QR step after the saved login stopped working. */
+function seedExpiredLogin(): void {
+  localStorage.setItem(RISK_ACCEPTED_KEY, "1");
+  useSessionStore.setState({ isLoginExpired: true, refresh: doNothing });
+}
+
+function seedFaceAuth(): void {
+  useSessionStore.setState({
+    flowError: { code: "needFaceAuth", detail: "https://demo.invalid/face-verify?token=sample" },
+    flowWarnings: [{ code: "obsNotConnected" }],
+  });
+}
+
+export function seedDemo(mode: string): void {
+  const language = new URLSearchParams(window.location.search).get("lang");
+  if (language) void i18n.changeLanguage(language);
+  if (mode === LOGIN_MODE) return seedExpiredLogin();
+
+  const isLive = !OFFLINE_MODES.includes(mode);
+  seedSettings();
+  useSessionStore.setState({
+    login: { loggedIn: true, uid: "10086" },
+    room: { ...demoData.room, isLive },
+    isLive,
+    liveStartedAtMs: isLive ? dayjs().subtract(DEMO_ELAPSED_MINUTES, "minute").valueOf() : null,
+    stream: isLive ? { server: "rtmp://demo.invalid/live", key: "demo-key-not-real" } : null,
+    obs: { connected: true, version: "31.0.0", streaming: isLive },
+    areaGroups: demoData.areaGroups,
+    refresh: doNothing,
+    refreshRoom: doNothing,
+    refreshObs: doNothing,
+    loadAreas: doNothing,
+  });
+  useOverlayStore.setState({ status: { visible: isLive, locked: false }, refresh: doNothing });
+  if (isLive) seedEvents();
+  if (mode === FACE_AUTH_MODE) seedFaceAuth();
+}

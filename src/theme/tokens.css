@@ -11,7 +11,19 @@
   --color-accent-soft: #3d1e12;
   --color-danger: #e0364b;
   --color-danger-text: #ff8a98;
+  --color-danger-soft: #2a1318;
   --color-ok: #3ddc84;
+  --color-knob: #ffffff;
+
+  /* QR codes need a light surface to scan. */
+  --color-qr-surface: #ffffff;
+  --color-qr-text: #55606b;
+
+  /* Overlay preview: a stand-in for the streamer's game picture. */
+  --color-scene: #3b4756;
+  --color-scene-floor: #2f3946;
+  --color-scene-shape: #4a5869;
+  --color-overlay-rgb: 12 15 18;
 
   --font-ui: -apple-system, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: "SF Mono", Menlo, Consolas, monospace;

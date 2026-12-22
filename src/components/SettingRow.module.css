@@ -2,17 +2,23 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  min-height: 36px;
 }
 
-.info {
+.text {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
+.title {
+  font-weight: 600;
+}
+
 .sub {
-  margin: 0;
+  font-size: 12px;
   color: var(--color-text-sub);
-  line-height: 1.6;
+  line-height: 1.5;
 }

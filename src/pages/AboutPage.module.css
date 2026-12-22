@@ -4,15 +4,24 @@
 }
 
 .qr {
+  flex: none;
   align-self: center;
   width: 220px;
   height: 220px;
   border-radius: 12px;
-  background: #ffffff;
-  color: #55606b;
+  background: var(--color-qr-surface);
+  color: var(--color-qr-text);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.qrImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .centered {
@@ -22,6 +31,26 @@
   line-height: 1.6;
 }
 
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 26px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .appName {
   font-size: 20px;
   font-weight: 700;
@@ -29,6 +58,12 @@
 
 .sub {
   margin: 6px 0 0;
+  max-width: 720px;
   color: var(--color-text-sub);
   line-height: 1.6;
+}
+
+.links {
+  display: flex;
+  gap: 10px;
 }

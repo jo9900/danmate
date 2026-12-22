@@ -25,3 +25,41 @@ button {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="search"] {
+  user-select: text;
+}
+
+progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: none;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--color-line);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--color-line);
+}
+
+progress::-webkit-progress-value {
+  background: var(--color-accent);
+  border-radius: 4px;
+}
+
+progress::-moz-progress-bar {
+  background: var(--color-accent);
+}

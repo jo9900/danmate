@@ -1,0 +1,54 @@
+{
+  "title": "设置",
+  "general": {
+    "panel": "通用",
+    "language": "语言"
+  },
+  "account": {
+    "panel": "账号与连接",
+    "bilibili": "B 站账号",
+    "loggedIn": "已登录 · 存在系统钥匙串",
+    "loggedInUid": "已登录 · UID {{uid}} · 存在系统钥匙串",
+    "loggedOut": "未登录",
+    "signOut": "退出登录",
+    "signOutQuestion": "确定退出登录？",
+    "goLogin": "去登录",
+    "chatSource": "弹幕来源",
+    "chatSourceSub": "接收弹幕不需要另外的身份码",
+    "sameLogin": "和开播用同一个登录",
+    "obs": "OBS 连接",
+    "obsConnected": "{{host}} 的 {{port}} 端口 · 密码存在系统钥匙串",
+    "obsDisconnected": "未连接",
+    "edit": "修改"
+  },
+  "shortcuts": {
+    "panel": "快捷键",
+    "toggleLock": "锁定 / 解锁悬浮窗",
+    "toggleOverlay": "显示 / 隐藏悬浮窗",
+    "togglePause": "暂停 / 继续朗读",
+    "skipLine": "跳过当前这条",
+    "hint": "点右侧的按键组合可以改；在别的程序里也能用。组合键要带 Ctrl、Alt 或 Shift（Mac 上是 ⌘、⌥ 或 ⇧）。",
+    "capturing": "按下新的组合键…（Esc 取消）",
+    "conflict": "和另一个快捷键重复，两个都不会生效",
+    "failed": "没有注册成功，可能被别的程序占用了，换一个试试",
+    "change": "{{name}}，当前是 {{shortcut}}，点击修改",
+    "reset": "恢复默认"
+  },
+  "data": {
+    "panel": "数据",
+    "exportLogs": "导出日志",
+    "exportLogsSub": "日志里不包含登录信息、推流码和 API Key",
+    "export": "导出",
+    "exported": "已导出",
+    "exportFailed": "导出失败",
+    "clear": "清除本机全部数据",
+    "clearSub": "删除登录、OBS 密码、所有 Key 和设置，不能恢复",
+    "clearAction": "清除",
+    "clearQuestion": "全部删除且不能恢复，确定？",
+    "clearConfirm": "确定清除"
+  },
+  "facts": {
+    "version": "版本",
+    "system": "系统"
+  }
+}

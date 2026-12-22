@@ -8,53 +8,28 @@
     "settings": "设置",
     "label": "主导航"
   },
-  "room": {
-    "title": "直播间",
-    "notConnected": "未连接",
-    "chat": "弹幕",
-    "chatEmpty": "连接直播间后，弹幕会出现在这里。",
-    "queue": "朗读队列",
-    "queueEmpty": "没有在排队的内容。",
-    "volume": "音量",
-    "goal": "目标",
-    "goalEmpty": "还没有设置目标。",
-    "alerts": "提醒",
-    "alertsEmpty": "礼物、关注和上舰会出现在这里。",
-    "stats": "本场数据",
-    "statsEmpty": "开播后开始统计。"
+  "action": {
+    "copy": "复制",
+    "copied": "已复制",
+    "copyFailed": "复制失败",
+    "cancel": "取消"
   },
-  "goLive": {
-    "title": "开播",
-    "hint": "第一次使用，需要先开启并登录",
-    "enable": "开启开播",
-    "enableBody": "登录后可以直接在这里填标题、选分区、开播和下播，并拿到推流地址和推流码。",
-    "riskTitle": "开启前请知道",
-    "riskBody": "这不是 B 站官方开放给第三方的方式。B 站可能随时让它失效，你的账号也有被处罚的可能。风险由你自己的账号承担。",
-    "login": "扫码登录",
-    "loginEmpty": "开启后，这里会显示登录二维码。",
-    "start": "开始直播",
-    "statusOffline": "未开播",
-    "riskConfirm": "我了解风险，仍然要开启",
-    "keychainNote": "登录信息只存在本机的系统钥匙串里，不会上传到任何地方。随时可以退出登录并删除。",
-    "enableAction": "开启",
-    "enabledBody": "已开启。用右边的二维码登录后，就可以在这里填标题和分区。",
-    "scanHeading": "用 B 站手机端扫码",
-    "qrAlt": "B 站登录二维码",
-    "refreshQr": "刷新二维码",
-    "statusLoggedOut": "未登录",
-    "account": "账号",
-    "loggedIn": "已登录 B 站账号",
-    "uid": "UID {{uid}}",
-    "signOut": "退出登录",
-    "nextStep": "标题、分区和开始直播还在开发中。",
-    "phase": {
-      "loading": "正在获取二维码…",
-      "waiting": "等待扫码",
-      "scanned": "已扫码，请在手机上点确认",
-      "expired": "二维码已过期",
-      "done": "登录成功",
-      "error": "连不上 B 站，请检查网络后重试"
-    }
+  "flow": {
+    "failed": "这次操作没有成功",
+    "partlyFailed": "主要步骤已完成，但有一步没做成"
+  },
+  "errors": {
+    "network": "连不上 B 站。检查一下网络，或者关掉代理后再试一次。",
+    "notLoggedIn": "还没有登录 B 站账号。先到「开播」页扫码登录。",
+    "loginExpired": "登录已过期。请到「开播」页重新扫码登录，标题和分区会保留。",
+    "needFaceAuth": "B 站要求先做人脸验证。用 B 站手机端扫描「开播」页上的二维码完成验证，再点一次「开始直播」。",
+    "areaNotAllowed": "这个分区现在不能开播。换一个分区再试，或者到 B 站直播中心确认这个分区的开播条件。",
+    "rateLimited": "操作太频繁，B 站暂时拒绝了请求。等一两分钟再试，不要连续点。",
+    "obsUnreachable": "连不上 OBS。请确认 OBS 已经打开，并且在 OBS 的「工具 › WebSocket 服务器设置」里开启了服务器，地址和端口和这里填的一致。",
+    "obsAuthFailed": "OBS 密码不对。到 OBS 的「工具 › WebSocket 服务器设置 › 显示连接信息」里查看密码，重新填一次再连接。",
+    "obsNotConnected": "还没有连上 OBS。先在「开播」页连接 OBS，或者用复制按钮把服务器地址和推流码手动填进 OBS。",
+    "keychain": "读写系统钥匙串失败。请在系统弹出的授权窗口里点「允许」，然后再试一次。",
+    "unexpected": "出了点意外，这一步没有完成。可以再试一次；如果一直这样，请到「设置」里导出日志并反馈。"
   },
   "voice": {
     "title": "朗读",
@@ -65,41 +40,6 @@
     "configEmpty": "在左边选一家语音服务。",
     "rules": "读什么",
     "rulesEmpty": "配置好语音服务后，可以在这里选择要读的内容。"
-  },
-  "overlay": {
-    "title": "悬浮窗",
-    "hint": "拖动画面里的组件来摆位置",
-    "preview": "预览",
-    "previewEmpty": "悬浮窗和组件的预览会出现在这里。",
-    "widgets": "组件",
-    "widgetsEmpty": "还没有组件。",
-    "style": "样式",
-    "lock": "锁定悬浮窗"
-  },
-  "settings": {
-    "title": "设置",
-    "general": "通用",
-    "language": "语言",
-    "account": "账号与连接",
-    "accountEmpty": "还没有登录 B 站账号。",
-    "shortcuts": "快捷键",
-    "shortcutsEmpty": "快捷键设置将出现在这里。",
-    "data": "数据",
-    "dataEmpty": "本机还没有保存任何数据。"
-  },
-  "about": {
-    "title": "赞助与关于",
-    "sponsor": "赞助",
-    "sponsorTitle": "请作者喝杯奶茶",
-    "qrPlaceholder": "赞助二维码",
-    "sponsorBody": "Danmate 完全免费，所有功能都不收费。如果它帮到了你，欢迎随意赞助。",
-    "about": "关于",
-    "appName": "Danmate 弹幕搭子",
-    "license": "MIT 许可证开源",
-    "dataTitle": "你的数据在哪里",
-    "dataBody": "登录信息和各家的 API Key 只存在本机的系统钥匙串里。Danmate 没有自己的服务器，不收集任何使用数据。",
-    "disclaimerTitle": "声明",
-    "disclaimerBody": "Danmate 是个人开发的第三方工具，和哔哩哔哩没有隶属或合作关系。"
   },
   "status": {
     "version": "版本"

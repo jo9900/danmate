@@ -1,0 +1,155 @@
+.scene {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  border-radius: var(--radius-panel);
+  background: linear-gradient(to bottom, var(--color-scene) 0 68%, var(--color-scene-floor) 68% 100%);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+
+/* Two blocks standing in for whatever the game is showing. */
+.scene::before,
+.scene::after {
+  content: "";
+  position: absolute;
+  border-radius: 8px;
+  background: var(--color-scene-shape);
+}
+
+.scene::before {
+  left: 12%;
+  bottom: 12%;
+  width: 14%;
+  height: 30%;
+}
+
+.scene::after {
+  left: 40%;
+  bottom: 18%;
+  width: 8%;
+  height: 16%;
+}
+
+.labels {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.sampleTag {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--color-panel);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.widgets {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.alertSlot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.alert {
+  margin-top: 24px;
+  padding: 12px 22px;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.alertHead {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.alertBody {
+  font-size: calc(var(--preview-font-size) * 1.25);
+}
+
+.chatBox {
+  flex: none;
+  width: 300px;
+  max-height: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgb(var(--color-overlay-rgb) / var(--preview-opacity));
+  font-size: var(--preview-font-size);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.chatRow {
+  display: flex;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  flex: none;
+  max-width: 45%;
+  color: var(--color-text-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.superChat {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.superChatHead {
+  font-size: 0.75em;
+}
+
+.goalBar {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgb(var(--color-overlay-rgb) / var(--preview-opacity));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.goalValue {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}

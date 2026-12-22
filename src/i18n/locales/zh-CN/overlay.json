@@ -1,0 +1,84 @@
+{
+  "title": "悬浮窗",
+  "hint": "左边是效果示意；组件的位置在悬浮窗里直接拖动",
+  "preview": {
+    "panel": "预览",
+    "scene": "示意：你的游戏画面",
+    "sample": "示例数据",
+    "thanks": "感谢支持",
+    "goalValue": "{{current}} / {{target}}"
+  },
+  "sample": {
+    "user1": "南方有雨",
+    "text1": "草",
+    "user2": "橘子汽水",
+    "text2": "哈哈哈哈哈哈哈",
+    "user3": "一只咸鱼",
+    "text3": "先打腿啊先打腿",
+    "user4": "阿尔法小狗",
+    "text4": "？？？",
+    "user5": "小熊软糖",
+    "text5": "这都能躲",
+    "superChatUser": "山月记",
+    "superChatText": "生日快乐！今天能唱首歌吗",
+    "giftUser": "夜航船",
+    "giftName": "小花花",
+    "testUser": "测试观众",
+    "testChat": "这是一条测试弹幕",
+    "testSuperChat": "这是一条测试醒目留言"
+  },
+  "widgets": {
+    "panel": "组件",
+    "copyUrl": "复制 OBS 地址",
+    "toggleLabel": "显示{{name}}",
+    "chat": {
+      "title": "弹幕框",
+      "sub": "悬浮窗 · 也可放进 OBS"
+    },
+    "alerts": {
+      "title": "礼物和上舰提醒",
+      "sub": "有人送礼或上舰时弹出"
+    },
+    "superChat": {
+      "title": "醒目留言",
+      "sub": "显示在弹幕框里，用弹幕框的地址"
+    },
+    "goal": {
+      "title": "目标进度条",
+      "sub": "粉丝 {{target}}",
+      "subNone": "还没设目标，到「直播间」页设置"
+    },
+    "follow": {
+      "title": "关注提醒",
+      "sub": "和礼物提醒用同一个地址"
+    }
+  },
+  "style": {
+    "panel": "样式",
+    "opacity": "背景不透明度",
+    "opacityValue": "{{value}}%",
+    "fontSize": "字号",
+    "fontSizeValue": "{{value}} px",
+    "lock": "锁定后鼠标穿过悬浮窗",
+    "lockSub": "锁定时点不到悬浮窗，不会挡住游戏",
+    "lockShortcut": "锁定 / 解锁"
+  },
+  "facts": {
+    "overlay": "悬浮窗",
+    "hidden": "未显示",
+    "unlocked": "未锁定，可拖动",
+    "locked": "已锁定，鼠标可穿过",
+    "widgetAddress": "OBS 组件地址",
+    "port": "本机 {{port}} 端口",
+    "unavailable": "未就绪"
+  },
+  "actions": {
+    "copyAll": "复制 OBS 地址",
+    "test": "发一条测试提醒",
+    "testFailed": "测试提醒没发出去",
+    "show": "显示悬浮窗",
+    "hide": "隐藏悬浮窗",
+    "lock": "锁定悬浮窗",
+    "unlock": "解锁悬浮窗"
+  }
+}
