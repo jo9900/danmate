@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Danmate widget</title>
+    <link rel="stylesheet" href="/assets/widget.css" />
+  </head>
+  <body>
+    <main class="stage">
+      <section id="chat" class="chat" hidden>
+        <ol id="chat-rows" class="chat-rows"></ol>
+      </section>
+      <section id="alert" class="alert" aria-live="polite" hidden>
+        <p id="alert-heading" class="alert-heading"></p>
+        <p id="alert-user" class="alert-user"></p>
+        <p id="alert-detail" class="alert-detail"></p>
+      </section>
+      <section id="goal" class="goal" hidden>
+        <div class="goal-head">
+          <span id="goal-label" class="goal-label"></span>
+          <span id="goal-numbers" class="goal-numbers"></span>
+        </div>
+        <div class="goal-track"><div id="goal-fill" class="goal-fill"></div></div>
+      </section>
+    </main>
+    <div id="move-handle" class="move-handle" data-tauri-drag-region hidden></div>
+    <script src="/assets/widget.js"></script>
+  </body>
+</html>
