@@ -9,6 +9,11 @@ const QR_GENERATE_URL: &str = "https://passport.bilibili.com/x/passport-login/we
 const QR_POLL_URL: &str = "https://passport.bilibili.com/x/passport-login/web/qrcode/poll";
 pub(super) const BROWSER_USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const KEYCHAIN_ACCOUNT: &str = "bilibili-login";
+const REQUEST_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
+
+fn http_client() -> Result<reqwest::Client, LoginError> {
+    Ok(reqwest::Client::builder().timeout(REQUEST_TIMEOUT).build()?)
+}
 
 const POLL_CODE_DONE: i64 = 0;
 const POLL_CODE_EXPIRED: i64 = 86038;
@@ -121,7 +126,7 @@ pub fn stored_cookies() -> Result<Option<LoginCookies>, LoginError> {
 
 #[tauri::command]
 pub async fn login_qr_start() -> Result<QrCode, LoginError> {
-    let envelope: ApiEnvelope<QrCode> = reqwest::Client::new()
+    let envelope: ApiEnvelope<QrCode> = http_client()?
         .get(QR_GENERATE_URL)
         .header(USER_AGENT, BROWSER_USER_AGENT)
         .send()
@@ -136,7 +141,7 @@ pub async fn login_qr_start() -> Result<QrCode, LoginError> {
 
 #[tauri::command]
 pub async fn login_qr_poll(qrcode_key: String) -> Result<QrPollState, LoginError> {
-    let response = reqwest::Client::new()
+    let response = http_client()?
         .get(QR_POLL_URL)
         .query(&[("qrcode_key", qrcode_key.as_str())])
         .header(USER_AGENT, BROWSER_USER_AGENT)

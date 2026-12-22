@@ -1,26 +1,55 @@
 //! Thin wrapper over the OS keychain. Secrets never touch config files.
 
+use std::collections::HashMap;
+use std::sync::{Mutex, OnceLock};
+
 const SERVICE: &str = "com.jo9900.danmate";
+
+/// Values already read or written in this run, so the keychain is asked once
+/// per account instead of on every request. `None` means "no entry".
+fn cache() -> &'static Mutex<HashMap<String, Option<String>>> {
+    static CACHE: OnceLock<Mutex<HashMap<String, Option<String>>>> = OnceLock::new();
+    CACHE.get_or_init(Mutex::default)
+}
+
+fn remember(account: &str, value: Option<&str>) {
+    let mut cache = cache().lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    cache.insert(account.to_owned(), value.map(str::to_owned));
+}
+
+fn remembered(account: &str) -> Option<Option<String>> {
+    cache().lock().unwrap_or_else(|poisoned| poisoned.into_inner()).get(account).cloned()
+}
 
 pub fn save(account: &str, value: &str) -> keyring::Result<()> {
     crate::logs::register_secret(value);
-    keyring::Entry::new(SERVICE, account)?.set_password(value)
+    keyring::Entry::new(SERVICE, account)?.set_password(value)?;
+    remember(account, Some(value));
+    Ok(())
 }
 
 pub fn load(account: &str) -> keyring::Result<Option<String>> {
-    match keyring::Entry::new(SERVICE, account)?.get_password() {
+    if let Some(known) = remembered(account) {
+        return Ok(known);
+    }
+    let value = match keyring::Entry::new(SERVICE, account)?.get_password() {
         Ok(value) => {
             crate::logs::register_secret(&value);
-            Ok(Some(value))
+            Some(value)
         }
-        Err(keyring::Error::NoEntry) => Ok(None),
-        Err(error) => Err(error),
-    }
+        Err(keyring::Error::NoEntry) => None,
+        Err(error) => return Err(error),
+    };
+    remember(account, value.as_deref());
+    Ok(value)
 }
 
 pub fn delete(account: &str) -> keyring::Result<()> {
     match keyring::Entry::new(SERVICE, account)?.delete_credential() {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Ok(()) | Err(keyring::Error::NoEntry) => {
+            remember(account, None);
+            Ok(())
+        }
         Err(error) => Err(error),
     }
 }
@@ -58,6 +87,14 @@ pub fn secret_delete(account: String) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_remembered_value_is_returned_without_asking_the_keychain_again() {
+        remember("test.cached", Some("cached-value"));
+        assert_eq!(load("test.cached").unwrap().as_deref(), Some("cached-value"));
+        remember("test.cached", None);
+        assert_eq!(load("test.cached").unwrap(), None);
+    }
 
     #[test]
     fn only_user_secrets_are_reachable_from_the_front_end() {

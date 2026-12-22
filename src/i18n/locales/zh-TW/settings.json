@@ -45,7 +45,8 @@
     "clearSub": "刪除登入、OBS 密碼、所有 Key 和設定，無法復原",
     "clearAction": "清除",
     "clearQuestion": "全部刪除且無法復原，確定？",
-    "clearConfirm": "確定清除"
+    "clearConfirm": "確定清除",
+    "clearWhileLive": "直播中不能清除：清除會登出，之後就沒辦法在這裡下播了"
   },
   "facts": {
     "version": "版本",
