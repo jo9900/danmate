@@ -1,0 +1,97 @@
+import { useTranslation } from "react-i18next";
+import { Panel } from "../../../components/Panel";
+import { SegmentedControl } from "../../../components/SegmentedControl";
+import type { MinimaxSite } from "../../../services/tts";
+import type { ProviderEditor } from "../hooks/useProviderEditor";
+import { PROVIDER_FIELDS, SPEED_RANGES } from "../providerFields";
+import { useVoiceStore } from "../store";
+import { isKeyedProvider } from "../types";
+import { ApiKeyField } from "./ApiKeyField";
+import { SliderField } from "./SliderField";
+import { SystemVoiceSelect } from "./SystemVoiceSelect";
+import { TextField } from "./TextField";
+import controls from "./controls.module.css";
+import styles from "./ProviderForm.module.css";
+
+const SPEED_STEP = 0.05;
+
+interface ProviderFormProps {
+  editor: ProviderEditor;
+}
+
+export function ProviderForm({ editor }: ProviderFormProps) {
+  const { t } = useTranslation("voice");
+  const hasKey = useVoiceStore((state) => state.hasKey);
+  const { selected, draft, change } = editor;
+  const providerName = t(`providers.${selected}.name`);
+  const speedRange = SPEED_RANGES[selected];
+  const siteOptions: { value: MinimaxSite; label: string }[] = [
+    { value: "cn", label: t("form.siteCn") },
+    { value: "intl", label: t("form.siteIntl") },
+  ];
+
+  return (
+    <Panel title={providerName}>
+      {selected === "minimax" && (
+        <div className={controls.field}>
+          <span className={controls.label}>{t("form.site")}</span>
+          <div>
+            <SegmentedControl
+              label={t("form.site")}
+              options={siteOptions}
+              value={draft.site}
+              onChange={(site) => change({ site })}
+            />
+          </div>
+          <p className={controls.hint}>{t("form.siteHint")}</p>
+        </div>
+      )}
+      {isKeyedProvider(selected) && (
+        <>
+          <ApiKeyField
+            key={`${selected}-${editor.keyRevision}`}
+            isSaved={hasKey[selected]}
+            value={editor.keyInput}
+            onChange={editor.setKeyInput}
+            onRemove={() => void editor.removeKey()}
+          />
+          <div className={styles.grid}>
+            {PROVIDER_FIELDS[selected].map((field) => (
+              <TextField
+                key={field.key}
+                className={field.isHalfWidth ? undefined : styles.wide}
+                label={t(`fields.${selected}.${field.key}.label`)}
+                placeholder={t(`fields.${selected}.${field.key}.placeholder`)}
+                value={draft[field.key]}
+                required={field.isRequired}
+                onChange={(value) => change({ [field.key]: value })}
+              />
+            ))}
+          </div>
+        </>
+      )}
+      {!isKeyedProvider(selected) && (
+        <SystemVoiceSelect value={draft.voice} onChange={(voice) => change({ voice })} />
+      )}
+      <SliderField
+        label={t("form.speed")}
+        value={Math.min(speedRange.max, Math.max(speedRange.min, draft.speed))}
+        min={speedRange.min}
+        max={speedRange.max}
+        step={SPEED_STEP}
+        valueText={t("form.speedValue", { value: draft.speed.toFixed(2) })}
+        onChange={(speed) => change({ speed })}
+      />
+      <p className={controls.hint}>
+        {isKeyedProvider(selected)
+          ? `${t("form.keyNote", { provider: providerName })}${t("form.previewNote")}`
+          : t("form.systemNote")}
+      </p>
+      {editor.notice && (
+        <p className={editor.notice.tone === "error" ? styles.error : styles.ok} role="status">
+          {editor.notice.text}
+        </p>
+      )}
+    </Panel>
+  );
+}

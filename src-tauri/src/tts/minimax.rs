@@ -1,0 +1,238 @@
+//! MiniMax T2A v2 over HTTP. Errors arrive as HTTP 200 with `base_resp.status_code`.
+
+use serde::Deserialize;
+use serde_json::json;
+
+use super::{non_blank, Site, TtsError, TtsErrorCode, TtsRequest};
+
+const CN_BASE_URL: &str = "https://api.minimaxi.com";
+const INTL_BASE_URL: &str = "https://api.minimax.io";
+const PATH: &str = "/v1/t2a_v2";
+const DEFAULT_MODEL: &str = "speech-2.8-turbo";
+const MIN_SPEED: f64 = 0.5;
+const MAX_SPEED: f64 = 2.0;
+
+const STATUS_OK: i64 = 0;
+/// 1004 not authorized, 2049 invalid API key.
+const AUTH_STATUS_CODES: [i64; 2] = [1004, 2049];
+/// Rate limits (1002, 1039, 2045, 2046, 2062), no balance or credit (1008, 2053),
+/// usage limit reached (2056, 2067).
+const QUOTA_STATUS_CODES: [i64; 9] = [1002, 1008, 1039, 2045, 2046, 2053, 2056, 2062, 2067];
+
+/// Mainland and international accounts are separate: a key only works on its own host.
+pub fn base_url(site: Option<Site>) -> &'static str {
+    match site.unwrap_or_default() {
+        Site::Cn => CN_BASE_URL,
+        Site::Intl => INTL_BASE_URL,
+    }
+}
+
+#[derive(Deserialize)]
+struct Envelope {
+    data: Option<AudioData>,
+    base_resp: Option<BaseResp>,
+}
+
+#[derive(Deserialize)]
+struct AudioData {
+    audio: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct BaseResp {
+    status_code: i64,
+    #[serde(default)]
+    status_msg: String,
+}
+
+fn map_status_code(base: &BaseResp) -> TtsError {
+    if AUTH_STATUS_CODES.contains(&base.status_code) {
+        return TtsError::new(TtsErrorCode::AuthFailed);
+    }
+    if QUOTA_STATUS_CODES.contains(&base.status_code) {
+        return TtsError::new(TtsErrorCode::Quota);
+    }
+    TtsError::unexpected(&format!("{} {}", base.status_code, base.status_msg))
+}
+
+fn decode_hex(text: &str) -> Option<Vec<u8>> {
+    if text.len() % 2 != 0 || !text.is_ascii() {
+        return None;
+    }
+    (0..text.len())
+        .step_by(2)
+        .map(|index| u8::from_str_radix(&text[index..index + 2], 16).ok())
+        .collect()
+}
+
+pub async fn synthesize(
+    client: &reqwest::Client,
+    base_url: &str,
+    api_key: &str,
+    request: &TtsRequest,
+) -> Result<Vec<u8>, TtsError> {
+    let body = json!({
+        "model": request.model_or(DEFAULT_MODEL),
+        "text": request.text,
+        "stream": false,
+        "output_format": "hex",
+        "voice_setting": {
+            "voice_id": request.voice,
+            "speed": request.speed.clamp(MIN_SPEED, MAX_SPEED),
+        },
+        "audio_setting": { "format": "mp3", "sample_rate": 32000, "bitrate": 128000, "channel": 1 },
+    });
+
+    let mut builder = client.post(format!("{base_url}{PATH}")).bearer_auth(api_key).json(&body);
+    if let Some(group_id) = non_blank(request.group_id.as_deref()) {
+        builder = builder.query(&[("GroupId", group_id)]);
+    }
+
+    let response = builder.send().await?;
+    let status = response.status();
+    let text = response.text().await?;
+    let envelope = serde_json::from_str::<Envelope>(&text).ok();
+    let base = envelope.as_ref().and_then(|envelope| envelope.base_resp.as_ref());
+
+    if !status.is_success() {
+        let message = base.map(|base| base.status_msg.as_str()).unwrap_or_default();
+        return Err(TtsError::from_status(status, message));
+    }
+    if let Some(base) = base.filter(|base| base.status_code != STATUS_OK) {
+        return Err(map_status_code(base));
+    }
+
+    envelope
+        .and_then(|envelope| envelope.data)
+        .and_then(|data| data.audio)
+        .and_then(|audio| decode_hex(&audio))
+        .filter(|bytes| !bytes.is_empty())
+        .ok_or_else(|| TtsError::unexpected("no audio in response"))
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+    use wiremock::matchers::{body_partial_json, header, method, path, query_param, query_param_is_missing};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    use super::*;
+    use crate::tts::test_support::{request, run};
+    use crate::tts::Provider;
+
+    fn ok_body() -> serde_json::Value {
+        json!({ "data": { "audio": "494433ff", "status": 2 }, "base_resp": { "status_code": 0, "status_msg": "success" } })
+    }
+
+    fn error_body(code: i64) -> serde_json::Value {
+        json!({ "base_resp": { "status_code": code, "status_msg": "something failed" } })
+    }
+
+    async fn error_for(template: ResponseTemplate) -> TtsError {
+        let server = MockServer::start().await;
+        Mock::given(method("POST")).respond_with(template).mount(&server).await;
+        run(&server, &request(Provider::Minimax)).await.unwrap_err()
+    }
+
+    #[test]
+    fn picks_the_host_by_site() {
+        assert_eq!(base_url(None), "https://api.minimaxi.com");
+        assert_eq!(base_url(Some(Site::Cn)), "https://api.minimaxi.com");
+        assert_eq!(base_url(Some(Site::Intl)), "https://api.minimax.io");
+    }
+
+    #[test]
+    fn decodes_hex_and_rejects_garbage() {
+        assert_eq!(decode_hex("00ff10"), Some(vec![0, 255, 16]));
+        assert_eq!(decode_hex("0"), None);
+        assert_eq!(decode_hex("zz"), None);
+    }
+
+    #[tokio::test]
+    async fn sends_bearer_key_and_body_without_group_id() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/v1/t2a_v2"))
+            .and(query_param_is_missing("GroupId"))
+            .and(header("authorization", "Bearer test-key"))
+            .and(body_partial_json(json!({
+                "model": "speech-2.8-turbo",
+                "text": "hello",
+                "stream": false,
+                "output_format": "hex",
+                "voice_setting": { "voice_id": "voice-1", "speed": 1.0 },
+                "audio_setting": { "format": "mp3" },
+            })))
+            .respond_with(ResponseTemplate::new(200).set_body_json(ok_body()))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let audio = run(&server, &request(Provider::Minimax)).await.unwrap();
+        assert_eq!(audio, vec![0x49, 0x44, 0x33, 0xff]);
+    }
+
+    #[tokio::test]
+    async fn sends_group_id_model_and_clamped_speed_when_given() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/v1/t2a_v2"))
+            .and(query_param("GroupId", "group-42"))
+            .and(body_partial_json(json!({ "model": "speech-2.8-hd", "voice_setting": { "speed": 2.0 } })))
+            .respond_with(ResponseTemplate::new(200).set_body_json(ok_body()))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let mut request = request(Provider::Minimax);
+        request.group_id = Some(" group-42 ".into());
+        request.model = Some("speech-2.8-hd".into());
+        request.speed = 9.0;
+        run(&server, &request).await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn blank_group_id_is_not_sent() {
+        let server = MockServer::start().await;
+        Mock::given(query_param_is_missing("GroupId"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(ok_body()))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let mut request = request(Provider::Minimax);
+        request.group_id = Some("  ".into());
+        run(&server, &request).await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn maps_body_status_codes() {
+        for code in [1004, 2049] {
+            let error = error_for(ResponseTemplate::new(200).set_body_json(error_body(code))).await;
+            assert_eq!(error.code, TtsErrorCode::AuthFailed, "status_code {code}");
+        }
+        for code in [1002, 1008, 1039, 2053, 2056] {
+            let error = error_for(ResponseTemplate::new(200).set_body_json(error_body(code))).await;
+            assert_eq!(error.code, TtsErrorCode::Quota, "status_code {code}");
+        }
+        let error = error_for(ResponseTemplate::new(200).set_body_json(error_body(2013))).await;
+        assert_eq!(error.code, TtsErrorCode::Unexpected);
+        assert_eq!(error.detail.as_deref(), Some("2013 something failed"));
+    }
+
+    #[tokio::test]
+    async fn maps_http_statuses() {
+        assert_eq!(error_for(ResponseTemplate::new(401)).await.code, TtsErrorCode::AuthFailed);
+        assert_eq!(error_for(ResponseTemplate::new(429)).await.code, TtsErrorCode::Quota);
+        assert_eq!(error_for(ResponseTemplate::new(500)).await.code, TtsErrorCode::Unexpected);
+    }
+
+    #[tokio::test]
+    async fn missing_or_broken_audio_is_unexpected() {
+        let no_audio = json!({ "data": {}, "base_resp": { "status_code": 0 } });
+        let error = error_for(ResponseTemplate::new(200).set_body_json(no_audio)).await;
+        assert_eq!(error.code, TtsErrorCode::Unexpected);
+        let error = error_for(ResponseTemplate::new(200).set_body_string("not json")).await;
+        assert_eq!(error.code, TtsErrorCode::Unexpected);
+    }
+}

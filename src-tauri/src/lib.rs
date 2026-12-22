@@ -1,6 +1,7 @@
 pub mod events;
 pub mod logs;
 pub mod secrets;
+pub mod tts;
 #[cfg(feature = "unofficial")]
 pub mod unofficial;
 
