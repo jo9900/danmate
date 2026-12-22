@@ -1,0 +1,213 @@
+{
+  "page": {
+    "title": "朗讀",
+    "hint": "選一家語音服務，填入你自己的 API Key",
+    "loading": "正在讀取設定…"
+  },
+  "providers": {
+    "title": "語音服務",
+    "minimax": {
+      "name": "MiniMax"
+    },
+    "azure": {
+      "name": "Azure 語音"
+    },
+    "elevenlabs": {
+      "name": "ElevenLabs"
+    },
+    "openai": {
+      "name": "OpenAI 相容介面"
+    },
+    "system": {
+      "name": "系統內建語音"
+    },
+    "configured": "已設定",
+    "notConfigured": "尚未設定",
+    "free": "免費，不需要 Key",
+    "inUse": "使用中",
+    "fallbackNote": "目前這家出錯或餘額不足時，會自動改用系統內建語音繼續唸。",
+    "siteLabel": {
+      "cn": "MiniMax 中國版",
+      "intl": "MiniMax 國際版"
+    }
+  },
+  "form": {
+    "site": "帳號所在站點",
+    "siteCn": "中國版",
+    "siteIntl": "國際版",
+    "siteHint": "中國版和國際版的帳號、Key 不能共用，選錯會顯示 Key 無效。",
+    "apiKey": "API Key",
+    "apiKeyPlaceholder": "貼上你的 Key",
+    "apiKeySaved": "已儲存在系統鑰匙圈",
+    "replaceKey": "更換",
+    "cancelReplace": "不換了",
+    "removeKey": "刪除 Key",
+    "speed": "語速",
+    "speedValue": "{{value}} 倍",
+    "systemVoice": "語音",
+    "systemVoiceDefault": "跟隨系統預設",
+    "systemVoiceMissing": "這台電腦沒有可用的系統語音。",
+    "keyNote": "Key 只存在本機的系統鑰匙圈裡。朗讀的費用由 {{provider}} 直接向你收取。",
+    "systemNote": "用電腦內建的語音朗讀，不需連網，也不用花錢。",
+    "previewNote": "試聽和儲存時，新填的 Key 會先存進系統鑰匙圈。"
+  },
+  "fields": {
+    "minimax": {
+      "groupId": {
+        "label": "Group ID（選填）",
+        "placeholder": "舊帳號才需要"
+      },
+      "model": {
+        "label": "模型",
+        "placeholder": "speech-2.8-turbo"
+      },
+      "voice": {
+        "label": "音色 ID",
+        "placeholder": "male-qn-qingse"
+      }
+    },
+    "azure": {
+      "region": {
+        "label": "區域",
+        "placeholder": "eastasia"
+      },
+      "voice": {
+        "label": "語音",
+        "placeholder": "zh-CN-YunxiNeural"
+      }
+    },
+    "elevenlabs": {
+      "model": {
+        "label": "模型",
+        "placeholder": "eleven_multilingual_v2"
+      },
+      "voice": {
+        "label": "Voice ID",
+        "placeholder": "到 ElevenLabs 的語音庫複製"
+      }
+    },
+    "openai": {
+      "baseUrl": {
+        "label": "介面位址",
+        "placeholder": "https://api.openai.com/v1"
+      },
+      "model": {
+        "label": "模型",
+        "placeholder": "gpt-4o-mini-tts"
+      },
+      "voice": {
+        "label": "語音",
+        "placeholder": "alloy"
+      }
+    }
+  },
+  "rules": {
+    "title": "唸什麼",
+    "kinds": {
+      "chat": {
+        "title": "彈幕",
+        "example": "芝士年糕 說：主播晚安"
+      },
+      "gift": {
+        "title": "禮物",
+        "example": "感謝 夜航船 送的 小花花 10 個"
+      },
+      "superChat": {
+        "title": "醒目留言",
+        "example": "山月記 的醒目留言：生日快樂"
+      },
+      "guard": {
+        "title": "上艦",
+        "example": "感謝 雲邊小賣部 開通艦長"
+      },
+      "follow": {
+        "title": "追蹤",
+        "example": "感謝 北極光 的追蹤"
+      },
+      "enter": {
+        "title": "進房歡迎",
+        "example": "歡迎 小熊軟糖 進入直播間"
+      }
+    },
+    "limitQueue": "彈幕太多時只唸最新的",
+    "limitQueueHint": "排隊超過 {{count}} 則時捨棄最早的彈幕，禮物、醒目留言和上艦優先",
+    "skipNoise": "略過純表情和洗版",
+    "skipNoiseHint": "只有表情或標點的，同一個人連續發一樣的",
+    "maxLength": "太長的彈幕不唸",
+    "maxLengthHint": "超過這個字數就略過",
+    "capChars": "每場字數上限",
+    "capCharsHint": "唸到這個字數後改用系統內建語音",
+    "charsUnit": "字",
+    "blockedWords": "封鎖詞",
+    "blockedWordsHint": "彈幕或使用者名稱裡有這些詞的不唸",
+    "blockedWordsPlaceholder": "輸入一個詞",
+    "mutedUsers": "不朗讀的使用者",
+    "mutedUsersHint": "填使用者名稱或 UID",
+    "mutedUsersPlaceholder": "使用者名稱或 UID",
+    "add": "新增",
+    "remove": "移除 {{value}}",
+    "empty": "還沒有新增。",
+    "queueLimit": "最多排幾則",
+    "linesUnit": "則",
+    "charCap": "上限是多少字"
+  },
+  "templates": {
+    "chat": "{{user}} 說：{{text}}",
+    "gift": "感謝 {{user}} 送的 {{giftName}} {{count}} 個",
+    "superChat": "{{user}} 的醒目留言：{{text}}",
+    "guard": "感謝 {{user}} 開通{{levelName}}",
+    "enter": "歡迎 {{user}} 進入直播間",
+    "follow": "感謝 {{user}} 的追蹤"
+  },
+  "guardLevels": {
+    "1": "總督",
+    "2": "提督",
+    "3": "艦長"
+  },
+  "actions": {
+    "preview": "試聽",
+    "saveAndUse": "儲存並使用"
+  },
+  "preview": {
+    "sample": "這是一則試聽，直播時彈幕會用這個語音唸出來。",
+    "playing": "正在試聽…"
+  },
+  "notice": {
+    "saved": "已儲存，現在用 {{provider}} 朗讀。",
+    "keyRemoved": "Key 已從系統鑰匙圈刪除。",
+    "previewFailed": "試聽失敗：{{reason}}",
+    "saveFailed": "沒有儲存：{{reason}}"
+  },
+  "errors": {
+    "noKey": "還沒有填 API Key",
+    "authFailed": "Key 無效，或是站點、區域選錯了",
+    "quota": "餘額不足，或是請求太頻繁",
+    "network": "連不上語音服務，請檢查網路",
+    "unexpected": "語音服務回傳了錯誤",
+    "playback": "音訊無法播放",
+    "noSystemVoice": "這台電腦沒有可用的系統語音",
+    "keychain": "系統鑰匙圈讀寫失敗",
+    "keyRequired": "請先填 API Key",
+    "fieldRequired": "請先填「{{field}}」",
+    "detail": "{{message}}（{{detail}}）"
+  },
+  "queue": {
+    "title": "朗讀佇列",
+    "empty": "沒有在排隊的內容。",
+    "reading": "正在唸",
+    "waiting": "排隊",
+    "paused": "已暫停",
+    "fallback": "{{provider}} 出錯：{{reason}}。這一則已改用系統內建語音。"
+  },
+  "volume": {
+    "title": "音量",
+    "readAloud": "朗讀"
+  },
+  "status": {
+    "charsRead": "本場已唸",
+    "charsReadValue": "{{count}} 字",
+    "blockedWords": "封鎖詞",
+    "mutedUsers": "不朗讀的使用者",
+    "countValue": "{{count}} 個"
+  }
+}

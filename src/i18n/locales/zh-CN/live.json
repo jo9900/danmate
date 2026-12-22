@@ -1,0 +1,153 @@
+{
+  "title": "开播",
+  "hintFirstTime": "第一次使用，需要先开启并登录",
+  "hintReady": "填好标题和分区，点右下角开始",
+  "hintLive": "正在直播，下播按钮在右下角",
+  "reminder": "开播用的不是 B 站官方开放的方式，账号有被处罚的可能。你已在首次开启时确认。",
+  "status": {
+    "label": "状态",
+    "loggedOut": "未登录",
+    "offline": "未开播",
+    "live": "直播中",
+    "liveFor": "直播中 {{elapsed}}",
+    "room": "房间号",
+    "chat": "弹幕"
+  },
+  "connection": {
+    "disconnected": "未连接",
+    "connecting": "连接中",
+    "connected": "已连接",
+    "error": "连接出错"
+  },
+  "gate": {
+    "panel": "开启开播",
+    "heading": "在 Danmate 里开播",
+    "body": "开启并登录后，可以直接在这里填标题、选分区、开播和下播，并拿到推流地址和推流码。弹幕也用同一个登录接收。",
+    "riskTitle": "开启前，请先看完这四条",
+    "risk": {
+      "unofficial": {
+        "lead": "这不是 B 站官方提供的开播方式。",
+        "rest": "B 站没有向第三方工具开放开播功能，Danmate 用的是非官方接口，随时可能失效。"
+      },
+      "penalty": {
+        "lead": "你的账号可能被处罚或封禁。",
+        "rest": "包括警告、限制直播，甚至封号。没有人能保证不会发生。"
+      },
+      "yourAccount": {
+        "lead": "风险落在扫码登录的那个账号上。",
+        "rest": "后果由你自己承担，Danmate 和作者没有办法替你申诉或挽回。"
+      },
+      "trySecondary": {
+        "lead": "建议先用小号试。",
+        "rest": "确认没有问题以后，再考虑用主账号。"
+      }
+    },
+    "confirm": "我已经看完上面四条，知道账号可能被处罚或封禁，仍然要开启",
+    "enable": "开启开播",
+    "keychainNote": "登录信息只存在本机的系统钥匙串里（macOS 钥匙串、Windows 凭据管理器），不会上传到任何地方。随时可以退出登录并删除。"
+  },
+  "login": {
+    "panel": "扫码登录",
+    "locked": "勾选确认并开启后，这里会显示登录二维码。",
+    "heading": "已开启，用右边的二维码登录",
+    "step1": "打开 B 站手机端，点右上角的扫一扫",
+    "step2": "扫右边的二维码，然后在手机上点确认",
+    "step3": "登录成功后，这里会变成填标题和分区的页面",
+    "expiredNotice": "登录已过期，需要重新扫码。你填的标题和分区都还在。",
+    "scanHeading": "用 B 站手机端扫码",
+    "qrAlt": "B 站登录二维码",
+    "refreshQr": "刷新二维码",
+    "phase": {
+      "loading": "正在获取二维码…",
+      "waiting": "等待扫码",
+      "scanned": "已扫码，请在手机上点确认",
+      "expired": "二维码已过期",
+      "done": "登录成功",
+      "error": "连不上 B 站，请检查网络后重试"
+    }
+  },
+  "account": {
+    "fallbackName": "你的 B 站账号",
+    "sub": "已扫码登录 · 登录信息存在系统钥匙串里",
+    "subWithUid": "UID {{uid}} · 登录信息存在系统钥匙串里",
+    "signOut": "退出登录",
+    "signOutQuestion": "确定退出登录？"
+  },
+  "info": {
+    "panel": "直播信息",
+    "title": "直播标题",
+    "titlePlaceholder": "给这场直播起个标题",
+    "connectChat": "开播后自动接收弹幕",
+    "connectChatSub": "用同一个登录，不用再粘身份码",
+    "openOverlay": "开播后打开悬浮窗",
+    "openOverlaySub": "下播时自动收起",
+    "startVoice": "开播后开始朗读",
+    "startVoiceSub": "朗读处于暂停时，开播后自动继续"
+  },
+  "area": {
+    "label": "分区",
+    "none": "还没有选分区",
+    "path": "{{parent}} › {{name}}",
+    "change": "更改",
+    "close": "收起",
+    "search": "搜索分区，比如「单机」",
+    "loadFailed": "分区列表没有加载出来。",
+    "retry": "重试",
+    "noMatch": "没有找到这个分区，换个词试试。",
+    "recent": "最近用过"
+  },
+  "stream": {
+    "panel": "推流信息",
+    "server": "服务器地址",
+    "key": "推流码",
+    "afterStart": "开播后显示",
+    "show": "显示",
+    "hide": "隐藏",
+    "keyHint": "推流码默认打码，窗口切到后台会自动重新打码。拿到推流码就能用你的直播间开播，不要给别人看。"
+  },
+  "obs": {
+    "label": "OBS 连接",
+    "connected": "OBS 已连接",
+    "disconnected": "OBS 未连接",
+    "connectedSub": "通过 OBS 自带的 WebSocket，{{host}} 的 {{port}} 端口",
+    "connectedStreaming": "OBS 正在推流 · {{host}} 的 {{port}} 端口",
+    "disconnectedSub": "连上以后，开播时可以自动填好推流信息并开始推流",
+    "edit": "修改",
+    "disconnect": "断开",
+    "host": "地址",
+    "port": "端口",
+    "password": "密码",
+    "passwordSaved": "已保存，留空则不改",
+    "passwordOptional": "没设密码就留空",
+    "connect": "连接",
+    "reconnect": "重新连接",
+    "connecting": "连接中…",
+    "autoPush": "开播时自动填进 OBS 并开始推流",
+    "autoPushSub": "不用复制粘贴，推流码不经过剪贴板",
+    "manualHint": "想自己填时，关掉上面的开关，用复制按钮手动填：OBS 设置 › 直播 › 服务选「自定义」。",
+    "manualHintDisconnected": "没连上 OBS 时，用上面的复制按钮手动填：OBS 设置 › 直播 › 服务选「自定义」。要连接 OBS，先在 OBS 的「工具 › WebSocket 服务器设置」里开启服务器。"
+  },
+  "faceAuth": {
+    "title": "B 站要求先做人脸验证",
+    "step1": "用 B 站手机端扫左边的二维码",
+    "step2": "按手机上的提示完成人脸验证",
+    "step3": "验证通过后，回到这里重新开播",
+    "noLink": "B 站这次没有给出验证链接，请到 B 站手机端的直播中心完成验证。",
+    "retry": "已完成验证，重新开播",
+    "dismiss": "关闭",
+    "qrAlt": "人脸验证二维码"
+  },
+  "blocker": {
+    "noTitle": "先填直播标题",
+    "noArea": "先选分区"
+  },
+  "actions": {
+    "saveTitle": "只改标题",
+    "titleSaved": "标题已更新",
+    "start": "开始直播",
+    "starting": "正在开播…",
+    "stop": "下播",
+    "stopQuestion": "确定现在下播？",
+    "stopConfirm": "确定下播"
+  }
+}

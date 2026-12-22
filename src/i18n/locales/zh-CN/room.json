@@ -1,0 +1,90 @@
+{
+  "title": "直播间",
+  "notLoggedIn": "未登录",
+  "live": "直播中",
+  "offline": "未开播",
+  "loginPrompt": {
+    "panel": "开始之前",
+    "heading": "先登录 B 站账号",
+    "step1": "打开左边的「开播」页",
+    "step2": "看完风险说明，用 B 站手机端扫码登录",
+    "step3": "登录后，弹幕、礼物和提醒就会出现在这里",
+    "action": "去开播页登录"
+  },
+  "chat": {
+    "title": "弹幕",
+    "empty": "连接直播间后，弹幕会出现在这里。",
+    "emptyConnected": "已连接，还没有新消息。",
+    "paused": "鼠标移开后继续滚动"
+  },
+  "filter": {
+    "label": "按类型筛选",
+    "all": "全部",
+    "chat": "弹幕",
+    "gift": "礼物",
+    "superChat": "醒目留言",
+    "guard": "上舰",
+    "enter": "进场"
+  },
+  "event": {
+    "gift": "{{user}} 投喂 {{gift}} ×{{amount}}",
+    "superChat": "{{user}} 醒目留言 ¥{{price}}",
+    "guard": "{{user}} 开通{{tier}}",
+    "follow": "{{user}} 关注了你",
+    "enter": "{{user}} 进入直播间"
+  },
+  "guardTier": {
+    "1": "总督",
+    "2": "提督",
+    "3": "舰长"
+  },
+  "alerts": {
+    "title": "提醒",
+    "empty": "礼物、醒目留言、上舰和新关注会出现在这里。"
+  },
+  "stats": {
+    "title": "本场数据",
+    "chat": "弹幕",
+    "gifts": "礼物",
+    "superChats": "醒目留言",
+    "follows": "新关注",
+    "guards": "上舰"
+  },
+  "goal": {
+    "title": "目标",
+    "widgetLabel": "粉丝目标",
+    "empty": "还没有设置目标。",
+    "set": "设置粉丝目标",
+    "edit": "修改",
+    "targetLabel": "粉丝目标（人数）",
+    "save": "保存",
+    "cancel": "取消",
+    "remove": "不要目标了",
+    "ofTarget": "/ {{target}} 粉丝",
+    "remaining": "本场新增关注 {{follows}}，还差 {{remaining}}",
+    "reached": "目标达成！本场新增关注 {{follows}}"
+  },
+  "facts": {
+    "chat": "弹幕",
+    "chatCount": "本场弹幕",
+    "charsRead": "已读字数",
+    "voice": "朗读"
+  },
+  "connection": {
+    "disconnected": "未连接",
+    "connecting": "连接中",
+    "connected": "已连接",
+    "error": "连接出错"
+  },
+  "actions": {
+    "overlayOn": "悬浮窗 开",
+    "overlayOff": "悬浮窗 关",
+    "pauseVoice": "暂停朗读",
+    "resumeVoice": "继续朗读",
+    "connectChat": "连接弹幕",
+    "disconnectChat": "断开弹幕",
+    "stopLive": "下播",
+    "stopLiveQuestion": "确定现在下播？",
+    "stopLiveConfirm": "确定下播"
+  }
+}

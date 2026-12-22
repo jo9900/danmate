@@ -1,7 +1,5 @@
-import i18n from "i18next";
+import i18n, { type Resource } from "i18next";
 import { initReactI18next } from "react-i18next";
-import zhCN from "./locales/zh-CN.json";
-import zhTW from "./locales/zh-TW.json";
 
 export const LANGUAGES = [
   { code: "zh-CN", label: "简体中文" },
@@ -12,6 +10,24 @@ export type LanguageCode = (typeof LANGUAGES)[number]["code"];
 
 export const LANGUAGE_STORAGE_KEY = "danmate.language";
 const DEFAULT_LANGUAGE: LanguageCode = "zh-CN";
+const DEFAULT_NAMESPACE = "common";
+
+// Every file at locales/<language>/<namespace>.json becomes a namespace.
+const localeModules = import.meta.glob<Record<string, unknown>>("./locales/*/*.json", {
+  eager: true,
+  import: "default",
+});
+
+function buildResources(): Resource {
+  const resources: Resource = {};
+  for (const [path, content] of Object.entries(localeModules)) {
+    const match = /\.\/locales\/([^/]+)\/([^/]+)\.json$/.exec(path);
+    if (!match) continue;
+    const [, language, namespace] = match;
+    resources[language] = { ...resources[language], [namespace]: content };
+  }
+  return resources;
+}
 
 function isLanguageCode(value: string | null): value is LanguageCode {
   return LANGUAGES.some((language) => language.code === value);
@@ -25,12 +41,10 @@ function detectLanguage(): LanguageCode {
 }
 
 void i18n.use(initReactI18next).init({
-  resources: {
-    "zh-CN": { translation: zhCN },
-    "zh-TW": { translation: zhTW },
-  },
+  resources: buildResources(),
   lng: detectLanguage(),
   fallbackLng: DEFAULT_LANGUAGE,
+  defaultNS: DEFAULT_NAMESPACE,
   interpolation: { escapeValue: false },
 });
 

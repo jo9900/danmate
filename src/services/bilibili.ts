@@ -1,0 +1,54 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+
+export { toCommandError, type CommandError } from "./commandError";
+
+export interface RoomInfo {
+  roomId: number;
+  title: string;
+  areaId: number;
+  areaName: string;
+  parentAreaId: number;
+  parentAreaName: string;
+  isLive: boolean;
+  userName: string;
+  followerCount: number;
+}
+
+export interface Area {
+  id: number;
+  name: string;
+}
+
+export interface AreaGroup {
+  id: number;
+  name: string;
+  areas: Area[];
+}
+
+export interface StreamInfo {
+  server: string;
+  key: string;
+}
+
+export type DanmakuState = "disconnected" | "connecting" | "connected" | "error";
+
+export interface DanmakuStatus {
+  state: DanmakuState;
+  detail?: string;
+}
+
+const DANMAKU_STATUS_EVENT = "danmaku-status";
+
+export const getRoomInfo = () => invoke<RoomInfo>("room_info");
+export const getAreaList = () => invoke<AreaGroup[]>("area_list");
+export const startLive = (areaId: number, title: string) => invoke<StreamInfo>("live_start", { areaId, title });
+export const stopLive = () => invoke<void>("live_stop");
+export const updateLiveTitle = (title: string) => invoke<void>("live_update_title", { title });
+export const connectDanmaku = () => invoke<void>("danmaku_connect");
+export const disconnectDanmaku = () => invoke<void>("danmaku_disconnect");
+export const getDanmakuStatus = () => invoke<DanmakuStatus>("danmaku_status");
+
+export function subscribeDanmakuStatus(handler: (status: DanmakuStatus) => void): Promise<UnlistenFn> {
+  return listen<DanmakuStatus>(DANMAKU_STATUS_EVENT, (message) => handler(message.payload));
+}

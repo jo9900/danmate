@@ -1,0 +1,60 @@
+# Architecture and module contracts
+
+Tauri 2 app. Rust backend in `src-tauri/src`, React front end in `src`.
+One event pipeline: every source publishes `LiveEvent` on `events::EventBus`
+(`Arc<EventBus>` in Tauri state); the bus emits the Tauri event `live-event`
+and feeds the local widget server.
+
+All commands return `Result<T, CommandError>` unless noted, where
+`CommandError` serializes as `{ "code": string, "detail"?: string }`.
+Field names are camelCase on the wire.
+
+## Shared (done)
+
+- `events.rs` — `LiveEvent`, `TimedEvent`, `EventBus::{publish, subscribe}`
+- `logs.rs` — `logs::{info, warn, error}(scope, message)`, `logs::register_secret(value)`; commands `log_write`, `logs_export(path)`
+- `secrets.rs` — `secrets::{save, load, delete}(account, …)`; commands `secret_set/has/delete(account)` for `tts.<provider>` and `obs.password`
+- `debug_emit_event(event)` — publishes a made-up event
+- Front end: `types/liveEvent.ts`, `services/{liveEvents,secrets,logs,settings}.ts`, `hooks/useSetting.ts`
+- i18n: one JSON file per namespace at `src/i18n/locales/<lang>/<namespace>.json`, used as `useTranslation("<namespace>")`
+
+## A. Bilibili (`src-tauri/src/unofficial/`)
+
+Error codes: `network`, `notLoggedIn`, `loginExpired`, `needFaceAuth` (detail = URL to show as QR), `areaNotAllowed`, `rateLimited`, `unexpected` (detail = server message).
+
+- `room_info() -> RoomInfo { roomId, title, areaId, areaName, parentAreaId, parentAreaName, isLive, userName, followerCount }`
+- `area_list() -> AreaGroup[] { id, name, areas: { id, name }[] }`
+- `live_start(areaId: number, title: string) -> StreamInfo { server, key }`
+- `live_stop() -> void`
+- `live_update_title(title: string) -> void`
+- `danmaku_connect() -> void`, `danmaku_disconnect() -> void`, `danmaku_status() -> DanmakuStatus`
+- Tauri event `danmaku-status` with `DanmakuStatus { state: "disconnected" | "connecting" | "connected" | "error", detail?: string }`
+
+## B. Platform (`obs.rs`, `overlay.rs`, `widgets/`, static pages in `src-tauri/widgets/`)
+
+Error codes: `obsUnreachable`, `obsAuthFailed`, `obsNotConnected`, `unexpected`.
+
+- `obs_connect(host: string, port: number) -> ObsStatus` (password read from keychain account `obs.password`, may be absent)
+- `obs_status() -> ObsStatus { connected, version?: string, streaming }`
+- `obs_disconnect() -> void`
+- `obs_push_stream(server: string, key: string, start: boolean) -> void`
+- `obs_stop_stream() -> void`
+- `widgets_info() -> WidgetsInfo { port, urls: { chat, alerts, goal, all } }`
+- `widgets_set_config(config: WidgetConfig) -> void`
+  `WidgetConfig { language: "zh-CN" | "zh-TW", opacity: number (0–100, background), fontSize: number (px), showChat, showAlerts, showSuperChat, showGoal, showFollow: boolean, goal: { label: string, current: number, target: number } | null }`
+- `overlay_show() -> void`, `overlay_hide() -> void`, `overlay_set_locked(locked: boolean) -> void`, `overlay_status() -> OverlayStatus { visible, locked }`
+- Rust entry point for wiring: `platform_setup(app: &tauri::AppHandle, bus: Arc<EventBus>)`
+
+## C. Read-aloud (`src-tauri/src/tts/`, `src/features/voice/`, `src/pages/VoicePage.tsx`)
+
+Error codes: `noKey`, `authFailed`, `quota`, `network`, `unexpected`.
+
+- `tts_synthesize(request: TtsRequest) -> raw audio bytes`
+  `TtsRequest { provider: "minimax" | "azure" | "elevenlabs" | "openai", text, voice, model?: string, speed: number (1 = normal), site?: "cn" | "intl", groupId?: string, region?: string, baseUrl?: string }`
+  The API key comes from keychain account `tts.<provider>`.
+- `src/features/voice/index.ts` exports `VoiceEngineHost`, `VoiceQueuePanel`, `VoiceVolumePanel`, `voiceActions { togglePause, skip }`, `useVoiceSummary()`
+
+## D. Screens (`src/pages/`, `src/stores/`, `src/services/{bilibili,obs,overlay,widgets}.ts`)
+
+Live room, go live, overlay, settings, sponsor and about. Imports the voice
+feature only through `src/features/voice/index.ts`.

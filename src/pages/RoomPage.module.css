@@ -1,0 +1,19 @@
+.bottom {
+  flex: none;
+  height: 206px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+/* The read-aloud panels fill these cells; an empty cell still holds its place. */
+.voiceCell {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-panel);
+}
+
+.voiceCell:empty {
+  background: var(--color-panel);
+}

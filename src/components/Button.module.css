@@ -8,11 +8,18 @@
   justify-content: center;
   gap: 8px;
   white-space: nowrap;
+  flex: none;
 }
 
 .button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.small {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
 }
 
 .primary {
@@ -26,6 +33,13 @@
 .ghost {
   background: var(--color-panel-head);
   border-color: var(--color-line);
+}
+
+.ghost[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
 }
 
 .danger {

@@ -1,0 +1,47 @@
+{
+  "nav": {
+    "room": "直播間",
+    "goLive": "開播",
+    "voice": "朗讀",
+    "overlay": "懸浮視窗",
+    "sponsor": "贊助",
+    "settings": "設定",
+    "label": "主導覽"
+  },
+  "action": {
+    "copy": "複製",
+    "copied": "已複製",
+    "copyFailed": "複製失敗",
+    "cancel": "取消"
+  },
+  "flow": {
+    "failed": "這次操作沒有成功",
+    "partlyFailed": "主要步驟已完成，但有一步沒做成"
+  },
+  "errors": {
+    "network": "連不上 B 站。檢查一下網路，或是關掉 Proxy 後再試一次。",
+    "notLoggedIn": "還沒有登入 B 站帳號。先到「開播」頁掃描 QR Code 登入。",
+    "loginExpired": "登入已過期。請到「開播」頁重新掃描登入，標題和分區會保留。",
+    "needFaceAuth": "B 站要求先做臉部驗證。用 B 站手機 App 掃描「開播」頁上的 QR Code 完成驗證，再按一次「開始直播」。",
+    "areaNotAllowed": "這個分區現在不能開播。換一個分區再試，或是到 B 站直播中心確認這個分區的開播條件。",
+    "rateLimited": "操作太頻繁，B 站暫時拒絕了請求。等一兩分鐘再試，不要連續按。",
+    "obsUnreachable": "連不上 OBS。請確認 OBS 已經開啟，並且在 OBS 的「工具 › WebSocket 伺服器設定」裡啟用了伺服器，位址和連接埠和這裡填的一致。",
+    "obsAuthFailed": "OBS 密碼不對。到 OBS 的「工具 › WebSocket 伺服器設定 › 顯示連線資訊」裡查看密碼，重新填一次再連線。",
+    "obsNotConnected": "還沒有連上 OBS。先在「開播」頁連線 OBS，或是用複製按鈕把伺服器位址和串流金鑰手動填進 OBS。",
+    "keychain": "讀寫系統鑰匙圈失敗。請在系統跳出的授權視窗裡按「允許」，然後再試一次。",
+    "unexpected": "出了點意外，這一步沒有完成。可以再試一次；如果一直這樣，請到「設定」裡匯出記錄檔並回報。"
+  },
+  "voice": {
+    "title": "朗讀",
+    "hint": "選一家語音服務，填你自己的 API Key",
+    "providers": "語音服務",
+    "providersEmpty": "還沒有配置語音服務。",
+    "config": "配置",
+    "configEmpty": "在左邊選一家語音服務。",
+    "rules": "讀什麼",
+    "rulesEmpty": "配置好語音服務後，可以在這裡選擇要讀的內容。"
+  },
+  "status": {
+    "version": "版本"
+  }
+}

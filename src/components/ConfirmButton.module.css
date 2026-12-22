@@ -1,0 +1,12 @@
+.confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  white-space: nowrap;
+}
+
+.question {
+  color: var(--color-danger-text);
+  font-weight: 600;
+}

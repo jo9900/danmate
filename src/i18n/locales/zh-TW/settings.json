@@ -1,0 +1,54 @@
+{
+  "title": "設定",
+  "general": {
+    "panel": "一般",
+    "language": "語言"
+  },
+  "account": {
+    "panel": "帳號與連線",
+    "bilibili": "B 站帳號",
+    "loggedIn": "已登入 · 存在系統鑰匙圈",
+    "loggedInUid": "已登入 · UID {{uid}} · 存在系統鑰匙圈",
+    "loggedOut": "未登入",
+    "signOut": "登出",
+    "signOutQuestion": "確定登出？",
+    "goLogin": "前往登入",
+    "chatSource": "彈幕來源",
+    "chatSourceSub": "接收彈幕不需要另外的身分碼",
+    "sameLogin": "和開播用同一個登入",
+    "obs": "OBS 連線",
+    "obsConnected": "{{host}} 的 {{port}} 連接埠 · 密碼存在系統鑰匙圈",
+    "obsDisconnected": "未連線",
+    "edit": "修改"
+  },
+  "shortcuts": {
+    "panel": "快速鍵",
+    "toggleLock": "鎖定 / 解鎖懸浮視窗",
+    "toggleOverlay": "顯示 / 隱藏懸浮視窗",
+    "togglePause": "暫停 / 繼續朗讀",
+    "skipLine": "略過目前這則",
+    "hint": "點右側的按鍵組合可以變更；在其他程式裡也能用。組合鍵要包含 Ctrl、Alt 或 Shift（Mac 上是 ⌘、⌥ 或 ⇧）。",
+    "capturing": "按下新的組合鍵…（Esc 取消）",
+    "conflict": "和另一個快速鍵重複，兩個都不會生效",
+    "failed": "沒有註冊成功，可能被其他程式占用了，換一個試試",
+    "change": "{{name}}，目前是 {{shortcut}}，點一下變更",
+    "reset": "還原預設值"
+  },
+  "data": {
+    "panel": "資料",
+    "exportLogs": "匯出記錄檔",
+    "exportLogsSub": "記錄檔裡不包含登入資訊、串流金鑰和 API Key",
+    "export": "匯出",
+    "exported": "已匯出",
+    "exportFailed": "匯出失敗",
+    "clear": "清除本機全部資料",
+    "clearSub": "刪除登入、OBS 密碼、所有 Key 和設定，無法復原",
+    "clearAction": "清除",
+    "clearQuestion": "全部刪除且無法復原，確定？",
+    "clearConfirm": "確定清除"
+  },
+  "facts": {
+    "version": "版本",
+    "system": "系統"
+  }
+}

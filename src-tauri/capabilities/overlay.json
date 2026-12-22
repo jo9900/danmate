@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "overlay",
+  "description": "Lets the overlay page, served by the local widget server, move its own window",
+  "local": false,
+  "remote": {
+    "urls": ["http://127.0.0.1:*"]
+  },
+  "windows": ["overlay"],
+  "permissions": ["core:window:allow-start-dragging"]
+}

@@ -6,14 +6,21 @@ interface PanelProps {
   children?: ReactNode;
   emptyText?: string;
   className?: string;
+  /** Controls shown at the right end of the panel head. */
+  actions?: ReactNode;
+  /** Removes the body padding, for lists that run edge to edge. */
+  isFlush?: boolean;
 }
 
-export function Panel({ title, children, emptyText, className }: PanelProps) {
+export function Panel({ title, children, emptyText, className, actions, isFlush = false }: PanelProps) {
   const classNames = className ? `${styles.panel} ${className}` : styles.panel;
   return (
     <section className={classNames}>
-      <h2 className={styles.head}>{title}</h2>
-      <div className={styles.body}>
+      <div className={styles.head}>
+        <h2 className={styles.title}>{title}</h2>
+        {actions}
+      </div>
+      <div className={isFlush ? `${styles.body} ${styles.flush}` : styles.body}>
         {children ?? <p className={styles.empty}>{emptyText}</p>}
       </div>
     </section>

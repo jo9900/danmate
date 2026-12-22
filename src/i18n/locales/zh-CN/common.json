@@ -1,0 +1,47 @@
+{
+  "nav": {
+    "room": "直播间",
+    "goLive": "开播",
+    "voice": "朗读",
+    "overlay": "悬浮窗",
+    "sponsor": "赞助",
+    "settings": "设置",
+    "label": "主导航"
+  },
+  "action": {
+    "copy": "复制",
+    "copied": "已复制",
+    "copyFailed": "复制失败",
+    "cancel": "取消"
+  },
+  "flow": {
+    "failed": "这次操作没有成功",
+    "partlyFailed": "主要步骤已完成，但有一步没做成"
+  },
+  "errors": {
+    "network": "连不上 B 站。检查一下网络，或者关掉代理后再试一次。",
+    "notLoggedIn": "还没有登录 B 站账号。先到「开播」页扫码登录。",
+    "loginExpired": "登录已过期。请到「开播」页重新扫码登录，标题和分区会保留。",
+    "needFaceAuth": "B 站要求先做人脸验证。用 B 站手机端扫描「开播」页上的二维码完成验证，再点一次「开始直播」。",
+    "areaNotAllowed": "这个分区现在不能开播。换一个分区再试，或者到 B 站直播中心确认这个分区的开播条件。",
+    "rateLimited": "操作太频繁，B 站暂时拒绝了请求。等一两分钟再试，不要连续点。",
+    "obsUnreachable": "连不上 OBS。请确认 OBS 已经打开，并且在 OBS 的「工具 › WebSocket 服务器设置」里开启了服务器，地址和端口和这里填的一致。",
+    "obsAuthFailed": "OBS 密码不对。到 OBS 的「工具 › WebSocket 服务器设置 › 显示连接信息」里查看密码，重新填一次再连接。",
+    "obsNotConnected": "还没有连上 OBS。先在「开播」页连接 OBS，或者用复制按钮把服务器地址和推流码手动填进 OBS。",
+    "keychain": "读写系统钥匙串失败。请在系统弹出的授权窗口里点「允许」，然后再试一次。",
+    "unexpected": "出了点意外，这一步没有完成。可以再试一次；如果一直这样，请到「设置」里导出日志并反馈。"
+  },
+  "voice": {
+    "title": "朗读",
+    "hint": "选一家语音服务，填你自己的 API Key",
+    "providers": "语音服务",
+    "providersEmpty": "还没有配置语音服务。",
+    "config": "配置",
+    "configEmpty": "在左边选一家语音服务。",
+    "rules": "读什么",
+    "rulesEmpty": "配置好语音服务后，可以在这里选择要读的内容。"
+  },
+  "status": {
+    "version": "版本"
+  }
+}

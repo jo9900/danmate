@@ -1,0 +1,23 @@
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 10px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.ok,
+.error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-line);
+  user-select: text;
+}
+
+.error {
+  border-color: var(--color-danger);
+  color: var(--color-danger-text);
+}

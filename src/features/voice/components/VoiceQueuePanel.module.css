@@ -1,0 +1,52 @@
+/* Rows run edge to edge, so the panel's own body padding is cancelled here. */
+.panel > div {
+  padding: 0;
+  gap: 0;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  height: 36px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.current {
+  background: var(--color-accent-soft);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag {
+  flex: none;
+  font-size: 12px;
+  color: var(--color-text-sub);
+}
+
+.empty {
+  margin: auto;
+  padding: 16px;
+  text-align: center;
+  color: var(--color-text-sub);
+}
+
+.error {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--color-danger-text);
+  border-bottom: 1px solid var(--color-line);
+}

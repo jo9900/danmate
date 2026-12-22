@@ -1,6 +1,17 @@
-mod secrets;
+pub mod events;
+pub mod logs;
+pub mod obs;
+pub mod overlay;
+pub mod platform;
+pub mod secrets;
+pub mod tts;
 #[cfg(feature = "unofficial")]
-mod unofficial;
+pub mod unofficial;
+pub mod widgets;
+
+use std::sync::Arc;
+
+use events::{EventBus, LiveEvent};
 
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -10,25 +21,93 @@ struct AppFeatures {
 
 #[tauri::command]
 fn app_features() -> AppFeatures {
-    AppFeatures {
-        unofficial: cfg!(feature = "unofficial"),
-    }
+    AppFeatures { unofficial: cfg!(feature = "unofficial") }
+}
+
+/// Publishes a made-up event so the user can check overlay, alerts and read-aloud
+/// without being live.
+#[tauri::command]
+fn debug_emit_event(bus: tauri::State<'_, Arc<EventBus>>, event: LiveEvent) {
+    bus.publish(event);
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
+    let bus = Arc::new(EventBus::default());
+
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_store::Builder::default().build())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .manage(bus.clone())
+        .setup(move |app| {
+            bus.attach(app.handle().clone());
+            platform::platform_setup(app.handle(), bus.clone());
+            logs::info("app", "started");
+            Ok(())
+        });
+
+    #[cfg(feature = "unofficial")]
+    let builder = builder.manage(unofficial::danmaku::new_state());
 
     #[cfg(feature = "unofficial")]
     let builder = builder.invoke_handler(tauri::generate_handler![
         app_features,
+        debug_emit_event,
+        logs::log_write,
+        logs::logs_export,
+        secrets::secret_set,
+        secrets::secret_has,
+        secrets::secret_delete,
+        obs::obs_connect,
+        obs::obs_status,
+        obs::obs_disconnect,
+        obs::obs_push_stream,
+        obs::obs_stop_stream,
+        widgets::widgets_info,
+        widgets::widgets_set_config,
+        overlay::overlay_show,
+        overlay::overlay_hide,
+        overlay::overlay_set_locked,
+        overlay::overlay_status,
+        tts::tts_synthesize,
         unofficial::login::login_qr_start,
         unofficial::login::login_qr_poll,
         unofficial::login::login_status,
         unofficial::login::logout,
+        unofficial::room::room_info,
+        unofficial::room::area_list,
+        unofficial::room::live_start,
+        unofficial::room::live_stop,
+        unofficial::room::live_update_title,
+        unofficial::danmaku::danmaku_connect,
+        unofficial::danmaku::danmaku_disconnect,
+        unofficial::danmaku::danmaku_status,
     ]);
     #[cfg(not(feature = "unofficial"))]
-    let builder = builder.invoke_handler(tauri::generate_handler![app_features]);
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        app_features,
+        debug_emit_event,
+        logs::log_write,
+        logs::logs_export,
+        secrets::secret_set,
+        secrets::secret_has,
+        secrets::secret_delete,
+        obs::obs_connect,
+        obs::obs_status,
+        obs::obs_disconnect,
+        obs::obs_push_stream,
+        obs::obs_stop_stream,
+        widgets::widgets_info,
+        widgets::widgets_set_config,
+        overlay::overlay_show,
+        overlay::overlay_hide,
+        overlay::overlay_set_locked,
+        overlay::overlay_status,
+        tts::tts_synthesize,
+    ]);
 
     builder
         .run(tauri::generate_context!())
