@@ -25,7 +25,8 @@
     "giftName": "小花花",
     "testUser": "测试观众",
     "testChat": "这是一条测试弹幕",
-    "testSuperChat": "这是一条测试醒目留言"
+    "testSuperChat": "这是一条测试醒目留言",
+    "enterUser": "路过的猫"
   },
   "widgets": {
     "panel": "组件",
@@ -51,6 +52,10 @@
     "follow": {
       "title": "关注提醒",
       "sub": "和礼物提醒用同一个地址"
+    },
+    "enter": {
+      "title": "进场提示",
+      "sub": "显示在弹幕框里，人多时合并成一条"
     }
   },
   "style": {

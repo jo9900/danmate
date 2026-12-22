@@ -38,14 +38,24 @@ function toTtsRequest(request: SpeakRequest, provider: TtsRequest["provider"]): 
   };
 }
 
-function playAudio(bytes: ArrayBuffer, volume: number, onReady: (audio: HTMLAudioElement) => void): Promise<void> {
+interface Playback {
+  audio: HTMLAudioElement;
+  /** Stops playback and settles `done`; needed because a paused element never fires `ended`. */
+  stop(): void;
+}
+
+function playAudio(bytes: ArrayBuffer, volume: number, onReady: (playback: Playback) => void): Promise<void> {
   const url = URL.createObjectURL(new Blob([bytes], { type: AUDIO_TYPE }));
   const audio = new Audio(url);
   audio.volume = volume / 100;
   return new Promise<void>((resolve, reject) => {
     audio.onended = () => resolve();
     audio.onerror = () => reject(new Error(PLAYBACK_ERROR));
-    onReady(audio);
+    const stop = () => {
+      audio.pause();
+      resolve();
+    };
+    onReady({ audio, stop });
   }).finally(() => URL.revokeObjectURL(url));
 }
 
@@ -60,6 +70,7 @@ export function createSpeaker() {
     let isCancelled = false;
     let isPaused = false;
     let audio: HTMLAudioElement | null = null;
+    let stopAudio: () => void = () => undefined;
     let fallback: SpeakHandle | null = null;
     let settleCancelled: () => void = () => undefined;
     const cancelled = new Promise<SpeakOutcome>((resolve) => {
@@ -80,8 +91,10 @@ export function createSpeaker() {
       try {
         const bytes = await synthesizeSpeech(toTtsRequest(request, provider));
         if (isCancelled) return {};
-        await playAudio(bytes, volume, (element) => {
+        await playAudio(bytes, volume, (playback) => {
+          const element = playback.audio;
           audio = element;
+          stopAudio = playback.stop;
           liveAudio = element;
           if (!isPaused) void element.play().catch(() => element.onerror?.(new Event("error")));
         });
@@ -104,7 +117,7 @@ export function createSpeaker() {
       done: Promise.race([run(), cancelled]),
       cancel() {
         isCancelled = true;
-        audio?.pause();
+        stopAudio();
         fallback?.cancel();
         settleCancelled();
       },

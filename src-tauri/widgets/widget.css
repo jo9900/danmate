@@ -84,6 +84,13 @@ ol {
   color: var(--accent);
 }
 
+.chat-row.is-quiet,
+.chat-row.is-quiet .chat-name {
+  font-size: 0.875em;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
 .chat-row.is-super {
   padding: 6px 8px;
   background: var(--accent);

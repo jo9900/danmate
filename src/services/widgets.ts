@@ -30,6 +30,7 @@ export interface WidgetConfig {
   showSuperChat: boolean;
   showGoal: boolean;
   showFollow: boolean;
+  showEnter: boolean;
   goal: WidgetGoal | null;
 }
 

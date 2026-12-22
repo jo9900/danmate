@@ -5,6 +5,7 @@ import { VoiceQueuePanel, VoiceVolumePanel } from "../features/voice";
 import { useSessionStore } from "../stores/sessionStore";
 import layout from "../components/Layout.module.css";
 import { AlertsPanel } from "./room/AlertsPanel";
+import { ChatConnectionNotice } from "./room/ChatConnectionNotice";
 import { ChatPanel } from "./room/ChatPanel";
 import { GoalPanel } from "./room/GoalPanel";
 import { LoginPrompt } from "./room/LoginPrompt";
@@ -30,6 +31,7 @@ export function RoomPage() {
     <PageFrame title={t("title")} headerExtra={<RoomHeader />} status={<RoomFacts />} actions={<RoomActions />}>
       <div className={layout.column}>
         <FlowNotices />
+        <ChatConnectionNotice />
         <ChatPanel />
         <div className={styles.bottom}>
           <div className={styles.voiceCell}>

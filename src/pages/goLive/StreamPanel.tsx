@@ -14,6 +14,7 @@ import styles from "./StreamPanel.module.css";
 function StreamFields() {
   const { t } = useTranslation("live");
   const stream = useSessionStore((state) => state.stream);
+  const isLive = useSessionStore((state) => state.isLive);
   const [isKeyRevealed, toggleKey] = useAutoMask();
   const placeholder = t("stream.afterStart");
 
@@ -45,7 +46,7 @@ function StreamFields() {
           </>
         }
       />
-      <p className={styles.hint}>{t("stream.keyHint")}</p>
+      <p className={styles.hint}>{t(isLive && !stream ? "stream.notKept" : "stream.keyHint")}</p>
     </>
   );
 }

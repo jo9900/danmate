@@ -57,7 +57,15 @@ export interface VoiceEngine {
 interface ActiveLine {
   line: SpokenLine;
   handle: SpeakHandle;
+  /** Ends the line if it never reports that it finished. */
+  watchdog: ReturnType<typeof setTimeout> | null;
 }
+
+/** Reported when a line never finished and was ended by the engine. */
+export const STALLED_ERROR = "stalled";
+/** Longest a line may take: time to fetch the audio, plus time per character at the slowest speed. */
+const MAX_LINE_BASE_MS = 30_000;
+const MAX_LINE_MS_PER_CHAR = 600;
 
 const PRIORITY_KINDS: readonly LiveEventKind[] = ["gift", "superChat", "guard"];
 const MAX_REMEMBERED_USERS = 500;
@@ -139,7 +147,23 @@ export function createVoiceEngine(deps: EngineDeps, initialRules: ReadRules): Vo
     }
   }
 
+  function disarm(line: ActiveLine): void {
+    if (line.watchdog !== null) clearTimeout(line.watchdog);
+    line.watchdog = null;
+  }
+
+  function arm(line: ActiveLine): void {
+    disarm(line);
+    const limitMs = MAX_LINE_BASE_MS + countCharacters(line.line.text) * MAX_LINE_MS_PER_CHAR;
+    line.watchdog = setTimeout(() => {
+      if (active !== line) return;
+      line.handle.cancel();
+      finish(line, { errorCode: STALLED_ERROR });
+    }, limitMs);
+  }
+
   function finish(finished: ActiveLine, outcome: SpeakOutcome): void {
+    disarm(finished);
     if (isDisposed || active !== finished) return;
     active = null;
     lastErrorCode = outcome.errorCode ?? null;
@@ -153,8 +177,9 @@ export function createVoiceEngine(deps: EngineDeps, initialRules: ReadRules): Vo
     if (!line) return;
     const forceSystemVoice = rules.capChars && charsRead >= rules.charCap;
     charsRead += countCharacters(line.text);
-    const started: ActiveLine = { line, handle: deps.speak(line, { forceSystemVoice }) };
+    const started: ActiveLine = { line, handle: deps.speak(line, { forceSystemVoice }), watchdog: null };
     active = started;
+    arm(started);
     void started.handle.done.then(
       (outcome) => finish(started, outcome),
       () => finish(started, { errorCode: "unexpected" }),
@@ -181,8 +206,10 @@ export function createVoiceEngine(deps: EngineDeps, initialRules: ReadRules): Vo
     togglePause() {
       isPaused = !isPaused;
       if (isPaused) {
+        if (active) disarm(active);
         active?.handle.pause();
       } else if (active) {
+        arm(active);
         active.handle.resume();
       } else {
         startNext();
@@ -194,6 +221,7 @@ export function createVoiceEngine(deps: EngineDeps, initialRules: ReadRules): Vo
       if (!active) return;
       const skipped = active;
       active = null;
+      disarm(skipped);
       skipped.handle.cancel();
       startNext();
       emit();
@@ -203,6 +231,7 @@ export function createVoiceEngine(deps: EngineDeps, initialRules: ReadRules): Vo
 
     dispose() {
       isDisposed = true;
+      if (active) disarm(active);
       active?.handle.cancel();
       active = null;
       queue = [];

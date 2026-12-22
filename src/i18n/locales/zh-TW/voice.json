@@ -49,7 +49,9 @@
     "systemVoiceMissing": "這台電腦沒有可用的系統語音。",
     "keyNote": "Key 只存在本機的系統鑰匙圈裡。朗讀的費用由 {{provider}} 直接向你收取。",
     "systemNote": "用電腦內建的語音朗讀，不需連網，也不用花錢。",
-    "previewNote": "試聽和儲存時，新填的 Key 會先存進系統鑰匙圈。"
+    "previewNote": "試聽和儲存時，新填的 Key 會先存進系統鑰匙圈。",
+    "minimaxLibrary": "開啟 MiniMax 聲音庫",
+    "minimaxLibraryHint": "會用瀏覽器開啟上面所選站點的聲音庫。在那裡挑好聲音，把它的 ID 複製回來填進音色欄。"
   },
   "fields": {
     "minimax": {
@@ -197,7 +199,8 @@
     "reading": "正在唸",
     "waiting": "排隊",
     "paused": "已暫停",
-    "fallback": "{{provider}} 出錯：{{reason}}。這一則已改用系統內建語音。"
+    "fallback": "{{provider}} 出錯：{{reason}}。這一則已改用系統內建語音。",
+    "stalled": "上一句讀了太久沒有結束，已自動跳過。"
   },
   "volume": {
     "title": "音量",
@@ -209,5 +212,17 @@
     "blockedWords": "封鎖詞",
     "mutedUsers": "不朗讀的使用者",
     "countValue": "{{count}} 個"
+  },
+  "recentVoices": {
+    "title": "最近用過的音色",
+    "use": "改用 {{voice}}",
+    "forget": "從清單裡刪掉 {{voice}}",
+    "hint": "點一下填回上面的音色欄。試聽成功或儲存過的才會記在這裡，每家服務各記最近 10 個。備註只是給你自己看的名字。",
+    "addNote": "加備註",
+    "editNote": "改備註",
+    "saveNote": "儲存",
+    "cancelNote": "取消",
+    "notePlaceholder": "例如：清脆少女",
+    "noteFor": "{{voice}} 的備註"
   }
 }

@@ -7,7 +7,7 @@ interface UseTestAlertResult {
   send: () => void;
 }
 
-/** Publishes a made-up gift, chat line and super chat through the real event pipeline. */
+/** Publishes a made-up viewer entering, gift, chat line and super chat through the real event pipeline. */
 export function useTestAlert(): UseTestAlertResult {
   const { t } = useTranslation("overlay");
   const [hasFailed, setHasFailed] = useState(false);
@@ -15,6 +15,7 @@ export function useTestAlert(): UseTestAlertResult {
   const send = useCallback(() => {
     const sender = { user: t("sample.testUser"), uid: 0 };
     const run = async () => {
+      await emitTestEvent({ ...sender, kind: "enter" });
       await emitTestEvent({ ...sender, kind: "gift", giftName: t("sample.giftName"), count: 1, priceCny: 0 });
       await emitTestEvent({ ...sender, kind: "chat", text: t("sample.testChat") });
       await emitTestEvent({ ...sender, kind: "superChat", text: t("sample.testSuperChat"), priceCny: 30 });

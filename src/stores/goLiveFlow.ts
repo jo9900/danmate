@@ -55,6 +55,7 @@ export async function runStartLive(options: StartLiveOptions): Promise<boolean> 
   session.setLive(stream, dayjs().valueOf());
 
   const warnings: CommandError[] = [];
+  if (stream.titleError) warnings.push(stream.titleError);
   if (options.pushToObs) {
     const isPushed = await attempt(warnings, () => pushObsStream(stream.server, stream.key, true));
     useSessionStore.setState({ obsStartedByUs: isPushed });

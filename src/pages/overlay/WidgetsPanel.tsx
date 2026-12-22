@@ -10,7 +10,7 @@ import type { WidgetPrefs, WidgetToggleKey } from "../../utils/widgetConfig";
 import styles from "./WidgetsPanel.module.css";
 
 interface WidgetRow {
-  id: "chat" | "alerts" | "superChat" | "goal" | "follow";
+  id: "chat" | "alerts" | "superChat" | "enter" | "goal" | "follow";
   toggle: WidgetToggleKey;
   /** The address to add in OBS; null for widgets shown inside another widget's page. */
   url: keyof WidgetUrls | null;
@@ -20,6 +20,7 @@ const WIDGET_ROWS: readonly WidgetRow[] = [
   { id: "chat", toggle: "showChat", url: "chat" },
   { id: "alerts", toggle: "showAlerts", url: "alerts" },
   { id: "superChat", toggle: "showSuperChat", url: null },
+  { id: "enter", toggle: "showEnter", url: null },
   { id: "goal", toggle: "showGoal", url: "goal" },
   { id: "follow", toggle: "showFollow", url: null },
 ];

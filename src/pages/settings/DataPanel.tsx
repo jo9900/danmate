@@ -4,6 +4,7 @@ import { ConfirmButton } from "../../components/ConfirmButton";
 import { Panel } from "../../components/Panel";
 import { SettingRow } from "../../components/SettingRow";
 import { useLogExport } from "../../hooks/useLogExport";
+import { useSessionStore } from "../../stores/sessionStore";
 import { clearLocalData } from "../../stores/clearLocalData";
 
 function clearAndReload(): void {
@@ -14,6 +15,8 @@ function clearAndReload(): void {
 export function DataPanel() {
   const { t } = useTranslation("settings");
   const { outcome, exportToFile } = useLogExport();
+  // Clearing signs out, and a signed-out app can no longer end the stream.
+  const isLive = useSessionStore((state) => state.isLive);
   return (
     <Panel title={t("data.panel")}>
       <SettingRow title={t("data.exportLogs")} sub={t("data.exportLogsSub")}>
@@ -21,9 +24,10 @@ export function DataPanel() {
           <span role="status">{t(`data.${outcome ?? "export"}`)}</span>
         </Button>
       </SettingRow>
-      <SettingRow title={t("data.clear")} sub={t("data.clearSub")}>
+      <SettingRow title={t("data.clear")} sub={t(isLive ? "data.clearWhileLive" : "data.clearSub")}>
         <ConfirmButton
           isSmall
+          disabled={isLive}
           label={t("data.clearAction")}
           question={t("data.clearQuestion")}
           confirmLabel={t("data.clearConfirm")}

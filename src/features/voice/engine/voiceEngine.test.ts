@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { LiveEvent } from "../../../types/liveEvent";
 import { DEFAULT_RULES, HARD_QUEUE_LIMIT, type ReadRules } from "../types";
 import { formatLine } from "./formatLine";
 import { isSymbolsOnly } from "./textRules";
 import {
+  STALLED_ERROR,
   createVoiceEngine,
   type EngineSnapshot,
   type SpeakOptions,
@@ -355,5 +356,38 @@ describe("formatLine", () => {
     expect(formatLine(guard(), translate)).toBe("templates.guard|dan,guardLevels.3|");
     const unknown: LiveEvent = { ...base("dan", 4), kind: "guard", level: 9, months: 1 };
     expect(formatLine(unknown, translate)).toBe("templates.guard|dan,guardLevels.3|");
+  });
+});
+
+describe("a line that never finishes", () => {
+  it("is ended after its time limit so the queue keeps moving", async () => {
+    vi.useFakeTimers();
+    try {
+      const { engine, calls, spoken } = setup();
+      engine.handleEvent(chat("stuck"));
+      engine.handleEvent(chat("next", "zed", 9));
+      await vi.advanceTimersByTimeAsync(29_000);
+      expect(spoken()).toEqual(["ann: stuck"]);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(calls[0].log).toEqual(["cancel"]);
+      expect(spoken()).toEqual(["ann: stuck", "zed: next"]);
+      expect(engine.getSnapshot().lastErrorCode).toBe(STALLED_ERROR);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("is not ended while read-aloud is paused", async () => {
+    vi.useFakeTimers();
+    try {
+      const { engine, calls } = setup();
+      engine.handleEvent(chat("held"));
+      engine.togglePause();
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(calls[0].log).toEqual(["pause"]);
+      expect(engine.getSnapshot().current?.text).toBe("ann: held");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

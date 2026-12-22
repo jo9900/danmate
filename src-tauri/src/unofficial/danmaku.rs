@@ -33,11 +33,19 @@ const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(30);
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 const BACKOFF_INITIAL: Duration = Duration::from_secs(1);
 const BACKOFF_MAX: Duration = Duration::from_secs(30);
+/// A connection has to last this long before it counts as working again.
+const STABLE_AFTER: Duration = Duration::from_secs(60);
+/// Consecutive failed attempts (other than plain network errors) before giving up.
+const MAX_FAILURES: usize = 8;
+const RATE_LIMITED_PAUSE: Duration = Duration::from_secs(300);
+/// Upper bound of the random extra wait, as a share of the wait itself.
+const JITTER_SHARE: f64 = 0.25;
 /// The server answers every heartbeat, so this many silent intervals mean a dead socket.
 const SILENT_INTERVALS_BEFORE_DROP: u32 = 3;
 
 const DETAIL_CONNECTION_LOST: &str = "connectionLost";
 const DETAIL_AUTH_REJECTED: &str = "authRejected";
+const DETAIL_GAVE_UP: &str = "gaveUp";
 const LOG_SCOPE: &str = "bilibili";
 
 type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
@@ -49,14 +57,31 @@ pub enum DanmakuStatus {
     Disconnected,
     Connecting,
     Connected,
+    /// The connection is down and will be retried.
     Error { detail: String },
+    /// The connection is down and nothing will retry it until the user connects again.
+    Stopped { detail: String },
 }
 
 impl DanmakuStatus {
     fn error(detail: &str) -> Self {
         Self::Error { detail: detail.to_owned() }
     }
+
+    fn stopped(detail: &str) -> Self {
+        Self::Stopped { detail: detail.to_owned() }
+    }
 }
+
+/// What stays the same for one login: fetched once, then reused by every reconnect.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StreamIdentity {
+    uid: u64,
+    room_id: u64,
+    buvid: String,
+}
+
+pub type IdentityCache = Arc<tokio::sync::Mutex<Option<StreamIdentity>>>;
 
 /// Everything needed to open and authenticate one connection.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -73,6 +98,9 @@ pub struct Timing {
     pub handshake_timeout: Duration,
     pub backoff_initial: Duration,
     pub backoff_max: Duration,
+    pub stable_after: Duration,
+    pub max_failures: usize,
+    pub rate_limited_pause: Duration,
 }
 
 impl Default for Timing {
@@ -82,6 +110,9 @@ impl Default for Timing {
             handshake_timeout: HANDSHAKE_TIMEOUT,
             backoff_initial: BACKOFF_INITIAL,
             backoff_max: BACKOFF_MAX,
+            stable_after: STABLE_AFTER,
+            max_failures: MAX_FAILURES,
+            rate_limited_pause: RATE_LIMITED_PAUSE,
         }
     }
 }
@@ -119,11 +150,25 @@ fn stream_urls(hosts: &[StreamHost]) -> Vec<String> {
     hosts.iter().map(|host| format!("wss://{}:{}/sub", host.host, host.wss_port)).collect()
 }
 
-pub async fn fetch_stream_target(client: &ApiClient) -> Result<StreamTarget, CommandError> {
+async fn stream_identity(client: &ApiClient, cache: &IdentityCache) -> Result<StreamIdentity, CommandError> {
+    let uid = client.uid()?;
+    let mut cached = cache.lock().await;
+    if let Some(identity) = cached.as_ref().filter(|identity| identity.uid == uid) {
+        return Ok(identity.clone());
+    }
+    let identity = StreamIdentity {
+        uid,
+        room_id: own_room_id(client).await?,
+        buvid: fetch_buvid(client).await?,
+    };
+    *cached = Some(identity.clone());
+    Ok(identity)
+}
+
+pub async fn fetch_stream_target(client: &ApiClient, cache: &IdentityCache) -> Result<StreamTarget, CommandError> {
     let nav = fetch_nav(client).await?;
     let keys = nav.wbi_keys.ok_or_else(|| CommandError::unexpected("no signing keys"))?;
-    let room_id = own_room_id(client).await?;
-    let buvid = fetch_buvid(client).await?;
+    let StreamIdentity { uid, room_id, buvid } = stream_identity(client, cache).await?;
     let params = [
         ("id", room_id.to_string()),
         ("type", STREAM_INFO_TYPE.to_owned()),
@@ -142,13 +187,14 @@ pub async fn fetch_stream_target(client: &ApiClient) -> Result<StreamTarget, Com
         urls: stream_urls(&info.host_list),
         token: info.token,
         room_id,
-        uid: client.uid()?,
+        uid,
     })
 }
 
 struct SessionEnd {
     reason: &'static str,
-    was_connected: bool,
+    /// True when the connection lasted long enough to count as working.
+    was_stable: bool,
 }
 
 fn publish_commands(packets: Vec<Packet>, bus: &EventBus) {
@@ -237,13 +283,18 @@ async fn run_session(
     let opened = tokio::time::timeout(timing.handshake_timeout, open_socket(url, target)).await;
     let socket = match opened {
         Ok(Ok(socket)) => socket,
-        Ok(Err(reason)) => return SessionEnd { reason, was_connected: false },
-        Err(_) => return SessionEnd { reason: DETAIL_CONNECTION_LOST, was_connected: false },
+        Ok(Err(reason)) => return SessionEnd { reason, was_stable: false },
+        Err(_) => return SessionEnd { reason: DETAIL_CONNECTION_LOST, was_stable: false },
     };
     logs::info(LOG_SCOPE, &format!("message stream connected to room {}", target.room_id));
     report(DanmakuStatus::Connected);
+    let connected_at = Instant::now();
     let reason = pump(socket, bus, timing.heartbeat).await;
-    SessionEnd { reason, was_connected: true }
+    SessionEnd { reason, was_stable: connected_at.elapsed() >= timing.stable_after }
+}
+
+fn with_jitter(wait: Duration) -> Duration {
+    wait.mul_f64(1.0 + rand::random::<f64>() * JITTER_SHARE)
 }
 
 fn is_login_problem(error: &CommandError) -> bool {
@@ -251,7 +302,9 @@ fn is_login_problem(error: &CommandError) -> bool {
 }
 
 /// Keeps a connection alive: reconnects with exponential backoff when the
-/// socket drops, and gives up only when the login itself is no longer usable.
+/// socket drops. Stops for good when the login is no longer usable, or after
+/// `max_failures` attempts in a row that did not produce a lasting connection,
+/// so a broken setup cannot keep sending requests forever.
 pub async fn supervise<F, Fut>(
     provider: F,
     bus: Arc<EventBus>,
@@ -263,28 +316,46 @@ pub async fn supervise<F, Fut>(
 {
     let mut backoff = timing.backoff_initial;
     let mut attempt = 0usize;
+    let mut failures = 0usize;
     loop {
         report(DanmakuStatus::Connecting);
+        let mut fixed_wait = None;
         let reason = match provider().await {
             Ok(target) => {
                 let url = target.urls.get(attempt % target.urls.len().max(1)).map_or(FALLBACK_STREAM_URL, String::as_str);
                 let end = run_session(url, &target, &bus, &timing, &report).await;
-                if end.was_connected {
+                if end.was_stable {
                     backoff = timing.backoff_initial;
+                    failures = 0;
                 }
+                failures += 1;
                 end.reason
             }
             Err(error) if is_login_problem(&error) => {
                 logs::warn(LOG_SCOPE, &format!("message stream stopped: {}", error.code.as_str()));
-                report(DanmakuStatus::error(error.code.as_str()));
+                report(DanmakuStatus::stopped(error.code.as_str()));
                 return;
             }
-            Err(error) => error.code.as_str(),
+            // Nothing reached the server, so waiting for the network to come back is harmless.
+            Err(error) if error.code == ErrorCode::Network => error.code.as_str(),
+            Err(error) => {
+                failures += 1;
+                if error.code == ErrorCode::RateLimited {
+                    fixed_wait = Some(timing.rate_limited_pause);
+                }
+                error.code.as_str()
+            }
         };
         attempt += 1;
-        logs::warn(LOG_SCOPE, &format!("message stream down ({reason}), retrying in {backoff:?}"));
+        if failures >= timing.max_failures {
+            logs::warn(LOG_SCOPE, &format!("message stream gave up after {failures} failed attempts ({reason})"));
+            report(DanmakuStatus::stopped(DETAIL_GAVE_UP));
+            return;
+        }
+        let wait = fixed_wait.unwrap_or_else(|| with_jitter(backoff));
+        logs::warn(LOG_SCOPE, &format!("message stream down ({reason}), retrying in {wait:?}"));
         report(DanmakuStatus::error(reason));
-        tokio::time::sleep(backoff).await;
+        tokio::time::sleep(wait).await;
         backoff = (backoff * 2).min(timing.backoff_max);
     }
 }
@@ -365,10 +436,6 @@ fn status_emitter(app: AppHandle) -> StatusListener {
     })
 }
 
-async fn stored_login_target() -> Result<StreamTarget, CommandError> {
-    fetch_stream_target(&ApiClient::from_keychain()?).await
-}
-
 #[tauri::command]
 pub async fn danmaku_connect(
     app: AppHandle,
@@ -376,7 +443,12 @@ pub async fn danmaku_connect(
     bus: State<'_, Arc<EventBus>>,
 ) -> Result<(), CommandError> {
     ApiClient::from_keychain()?;
-    state.connect(stored_login_target, Arc::clone(bus.inner()), Timing::default(), status_emitter(app));
+    let cache = IdentityCache::default();
+    let provider = move || {
+        let cache = Arc::clone(&cache);
+        async move { fetch_stream_target(&ApiClient::from_keychain()?, &cache).await }
+    };
+    state.connect(provider, Arc::clone(bus.inner()), Timing::default(), status_emitter(app));
     Ok(())
 }
 
@@ -421,6 +493,9 @@ mod tests {
             handshake_timeout: Duration::from_secs(2),
             backoff_initial: Duration::from_millis(20),
             backoff_max: Duration::from_millis(80),
+            stable_after: Duration::ZERO,
+            max_failures: usize::MAX,
+            rate_limited_pause: Duration::from_millis(20),
         }
     }
 
@@ -506,7 +581,9 @@ mod tests {
             .expect(1)
             .mount(&server)
             .await;
-        let target = fetch_stream_target(&test_client(&server.uri())).await.unwrap();
+        let client = test_client(&server.uri());
+        let cache = IdentityCache::default();
+        let target = fetch_stream_target(&client, &cache).await.unwrap();
         assert_eq!(
             target,
             StreamTarget {
@@ -622,10 +699,10 @@ mod tests {
         let manager = new_state();
         manager.connect(provider, Arc::new(EventBus::default()), fast_timing(), status_listener);
         assert_eq!(next_status(&mut statuses).await, DanmakuStatus::Connecting);
-        assert_eq!(next_status(&mut statuses).await, DanmakuStatus::error("loginExpired"));
+        assert_eq!(next_status(&mut statuses).await, DanmakuStatus::stopped("loginExpired"));
         tokio::time::sleep(Duration::from_millis(200)).await;
         assert_eq!(calls.load(Ordering::SeqCst), 1);
-        assert_eq!(manager.status(), DanmakuStatus::error("loginExpired"));
+        assert_eq!(manager.status(), DanmakuStatus::stopped("loginExpired"));
     }
 
     #[tokio::test]
@@ -651,5 +728,82 @@ mod tests {
         let (status_listener, mut statuses) = recording_listener();
         new_state().disconnect(&status_listener);
         assert!(statuses.try_recv().is_err());
+    }
+
+    async fn wait_for_stop(statuses: &mut mpsc::UnboundedReceiver<DanmakuStatus>) -> DanmakuStatus {
+        loop {
+            let status = next_status(statuses).await;
+            if matches!(status, DanmakuStatus::Stopped { .. }) {
+                return status;
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn connections_that_drop_at_once_end_in_giving_up() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let target = target_for(listener.local_addr().unwrap());
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = Arc::clone(&calls);
+        let provider = move || {
+            counter.fetch_add(1, Ordering::SeqCst);
+            std::future::ready(Ok(target.clone()))
+        };
+        let timing = Timing { stable_after: Duration::from_secs(60), max_failures: 3, ..fast_timing() };
+        let (status_listener, mut statuses) = recording_listener();
+        let manager = new_state();
+        manager.connect(provider, Arc::new(EventBus::default()), timing, status_listener);
+        for _ in 0..3 {
+            drop(accept_and_authenticate(&listener, 0).await);
+        }
+        assert_eq!(wait_for_stop(&mut statuses).await, DanmakuStatus::stopped(DETAIL_GAVE_UP));
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        assert_eq!(calls.load(Ordering::SeqCst), 3);
+    }
+
+    #[tokio::test]
+    async fn repeated_server_errors_end_in_giving_up_but_network_errors_do_not() {
+        for (code, gives_up) in [(ErrorCode::Unexpected, true), (ErrorCode::Network, false)] {
+            let calls = Arc::new(AtomicUsize::new(0));
+            let counter = Arc::clone(&calls);
+            let provider = move || {
+                counter.fetch_add(1, Ordering::SeqCst);
+                std::future::ready(Err(CommandError::new(code)))
+            };
+            let timing = Timing { max_failures: 3, ..fast_timing() };
+            let (status_listener, _statuses) = recording_listener();
+            let manager = new_state();
+            manager.connect(provider, Arc::new(EventBus::default()), timing, status_listener.clone());
+            tokio::time::sleep(Duration::from_millis(600)).await;
+            if gives_up {
+                assert_eq!(calls.load(Ordering::SeqCst), 3);
+                assert_eq!(manager.status(), DanmakuStatus::stopped(DETAIL_GAVE_UP));
+            } else {
+                assert!(calls.load(Ordering::SeqCst) > 3);
+            }
+            manager.disconnect(&status_listener);
+        }
+    }
+
+    #[tokio::test]
+    async fn room_and_device_ids_are_fetched_once_per_login() {
+        let server = MockServer::start().await;
+        mount_nav(&server).await;
+        mount_own_room(&server).await;
+        Mock::given(method("GET")).and(path(BUVID_PATH)).respond_with(ok(json!({ "buvid": "TEST-BUVID" }))).mount(&server).await;
+        Mock::given(method("GET"))
+            .and(path(STREAM_INFO_PATH))
+            .respond_with(ok(json!({ "token": TEST_TOKEN, "host_list": [] })))
+            .mount(&server)
+            .await;
+        let client = test_client(&server.uri());
+        let cache = IdentityCache::default();
+        fetch_stream_target(&client, &cache).await.unwrap();
+        fetch_stream_target(&client, &cache).await.unwrap();
+        let requests = server.received_requests().await.unwrap();
+        let count = |wanted: &str| requests.iter().filter(|request| request.url.path() == wanted).count();
+        assert_eq!(count(BUVID_PATH), 1);
+        assert_eq!(count(STREAM_INFO_PATH), 2);
+        assert_eq!(requests.len(), 7);
     }
 }

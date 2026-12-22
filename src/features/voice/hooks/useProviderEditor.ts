@@ -40,7 +40,7 @@ export function useProviderEditor(): ProviderEditor {
   const errorText = useErrorText();
   const settings = useVoiceStore((state) => state.settings);
   const hasKey = useVoiceStore((state) => state.hasKey);
-  const { saveKey, removeKey: removeStoredKey, activateProvider } = useVoiceStore.getState();
+  const { saveKey, removeKey: removeStoredKey, activateProvider, rememberVoice } = useVoiceStore.getState();
 
   const [selected, setSelected] = useState<ProviderId>(settings.activeProvider);
   const [draft, setDraft] = useState<ProviderConfig>(settings.providers[settings.activeProvider]);
@@ -130,6 +130,7 @@ export function useProviderEditor(): ProviderEditor {
         setPreviewHandle(handle);
         const outcome = await handle.done;
         if (outcome.errorCode) return { code: outcome.errorCode, detail: outcome.errorDetail };
+        if (isKeyedProvider(selected)) rememberVoice(selected, draft.voice);
         setNotice(null);
         return null;
       }),
@@ -137,6 +138,7 @@ export function useProviderEditor(): ProviderEditor {
     save: () =>
       run("notice.saveFailed", async () => {
         activateProvider(selected, draft);
+        if (isKeyedProvider(selected)) rememberVoice(selected, draft.voice);
         setNotice({ tone: "ok", text: t("notice.saved", { provider: providerName }) });
         return null;
       }),

@@ -10,9 +10,10 @@ export interface WidgetPrefs {
   showSuperChat: boolean;
   showGoal: boolean;
   showFollow: boolean;
+  showEnter: boolean;
 }
 
-export type WidgetToggleKey = "showChat" | "showAlerts" | "showSuperChat" | "showGoal" | "showFollow";
+export type WidgetToggleKey = "showChat" | "showAlerts" | "showSuperChat" | "showGoal" | "showFollow" | "showEnter";
 
 export const OPACITY_RANGE = { min: 0, max: 100 } as const;
 export const FONT_SIZE_RANGE = { min: 12, max: 28 } as const;
@@ -25,6 +26,7 @@ export const DEFAULT_WIDGET_PREFS: WidgetPrefs = {
   showSuperChat: true,
   showGoal: true,
   showFollow: false,
+  showEnter: true,
 };
 
 function clamp(value: number, range: { min: number; max: number }): number {
@@ -41,6 +43,7 @@ export function buildWidgetConfig(prefs: WidgetPrefs, language: LanguageCode, go
     showSuperChat: prefs.showSuperChat,
     showGoal: prefs.showGoal,
     showFollow: prefs.showFollow,
+    showEnter: prefs.showEnter,
     goal: goal && goal.target > 0 ? goal : null,
   };
 }

@@ -73,7 +73,7 @@ export function LiveConsole() {
       actions={<GoLiveActions form={form} />}
     >
       <LiveInfoPanel form={form} />
-      <StreamPanel onRetry={form.start} />
+      <StreamPanel onRetry={form.startAfterFaceAuth} />
     </PageFrame>
   );
 }

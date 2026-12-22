@@ -11,6 +11,8 @@ pub mod widgets;
 
 use std::sync::Arc;
 
+use tauri::Manager;
+
 use events::{EventBus, LiveEvent};
 
 #[derive(serde::Serialize)]
@@ -31,11 +33,23 @@ fn debug_emit_event(bus: tauri::State<'_, Arc<EventBus>>, event: LiveEvent) {
     bus.publish(event);
 }
 
+fn focus_main_window(app: &tauri::AppHandle) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let _ = window.unminimize();
+    let _ = window.show();
+    let _ = window.set_focus();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let bus = Arc::new(EventBus::default());
 
     let builder = tauri::Builder::default()
+        // Must be the first plugin. A second copy would open a second chat
+        // connection, read every line twice and move the widget server to another port.
+        .plugin(tauri_plugin_single_instance::init(|app, _arguments, _directory| focus_main_window(app)))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
@@ -80,6 +94,7 @@ pub fn run() {
         unofficial::room::room_info,
         unofficial::room::area_list,
         unofficial::room::live_start,
+        unofficial::room::live_face_auth_done,
         unofficial::room::live_stop,
         unofficial::room::live_update_title,
         unofficial::danmaku::danmaku_connect,

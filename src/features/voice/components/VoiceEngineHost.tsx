@@ -1,7 +1,9 @@
 import { useEffect } from "react";
+import dayjs from "dayjs";
 import i18n from "../../../i18n";
 import { subscribeLiveEvents } from "../../../services/liveEvents";
 import { formatLine } from "../engine/formatLine";
+import { createProviderHealth } from "../engine/providerHealth";
 import { createVoiceEngine } from "../engine/voiceEngine";
 import { buildSpeakRequest, setActiveEngine, speaker } from "../runtime";
 import { useVoiceStore } from "../store";
@@ -11,13 +13,16 @@ const NAMESPACE = "voice";
 
 function startEngine(): () => void {
   const store = useVoiceStore;
+  const health = createProviderHealth();
   const engine = createVoiceEngine(
     {
       formatLine: (event) => formatLine(event, (key, values) => i18n.t(key, { ...values, ns: NAMESPACE })),
       speak(line, { forceSystemVoice }) {
         const { settings } = store.getState();
-        const provider = forceSystemVoice ? SYSTEM_PROVIDER : settings.activeProvider;
-        return speaker.speak(
+        const isKeyed = settings.activeProvider !== SYSTEM_PROVIDER;
+        const isProviderSkipped = isKeyed && !forceSystemVoice && !health.isUsable(dayjs().valueOf());
+        const provider = forceSystemVoice || isProviderSkipped ? SYSTEM_PROVIDER : settings.activeProvider;
+        const handle = speaker.speak(
           buildSpeakRequest({
             text: line.text,
             provider,
@@ -26,6 +31,14 @@ function startEngine(): () => void {
             fallBackToSystem: true,
           }),
         );
+        if (provider === SYSTEM_PROVIDER) {
+          if (!isProviderSkipped) return handle;
+          // Keeps the reason on screen while the system voice stands in for the provider.
+          const skippedFor = health.lastErrorCode() ?? undefined;
+          return { ...handle, done: handle.done.then((outcome) => ({ ...outcome, errorCode: outcome.errorCode ?? skippedFor })) };
+        }
+        void handle.done.then((outcome) => health.report(outcome.errorCode, dayjs().valueOf()));
+        return handle;
       },
       onChange: (snapshot) => store.getState().setPlayback(snapshot),
     },
@@ -36,6 +49,11 @@ function startEngine(): () => void {
   const stopWatchingSettings = store.subscribe((state, previous) => {
     if (state.settings.rules !== previous.settings.rules) engine.setRules(state.settings.rules);
     if (state.settings.volume !== previous.settings.volume) speaker.setVolume(state.settings.volume);
+    const isProviderChanged =
+      state.settings.activeProvider !== previous.settings.activeProvider ||
+      state.settings.providers !== previous.settings.providers ||
+      state.hasKey !== previous.hasKey;
+    if (isProviderChanged) health.reset();
   });
 
   let isStopped = false;

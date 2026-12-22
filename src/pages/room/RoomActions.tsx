@@ -11,11 +11,13 @@ import { useSessionStore } from "../../stores/sessionStore";
 function ChatConnectionButton() {
   const { t } = useTranslation("room");
   const connectionState = useLiveStore((state) => state.connection.state);
-  const isActive = connectionState === "connected" || connectionState === "connecting";
+  // While an attempt is running or waiting to be retried, the button ends it.
+  const isActive = connectionState === "connected" || connectionState === "connecting" || connectionState === "error";
+  const label = connectionState === "error" ? "actions.stopRetrying" : isActive ? "actions.disconnectChat" : "actions.connectChat";
   const toggle = () => {
     void (isActive ? disconnectDanmaku() : connectDanmaku()).catch(() => undefined);
   };
-  return <Button onClick={toggle}>{t(isActive ? "actions.disconnectChat" : "actions.connectChat")}</Button>;
+  return <Button onClick={toggle}>{t(label)}</Button>;
 }
 
 /** Footer buttons of the live room. */
@@ -35,7 +37,7 @@ export function RoomActions() {
       <Button onClick={() => voiceActions.togglePause()}>
         {t(isPaused ? "actions.resumeVoice" : "actions.pauseVoice")}
       </Button>
-      {!isLive && <ChatConnectionButton />}
+      <ChatConnectionButton />
       {isLive && (
         <ConfirmButton
           label={t("actions.stopLive")}

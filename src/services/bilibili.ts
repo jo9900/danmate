@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
+import type { CommandError } from "./commandError";
+
 export { toCommandError, type CommandError } from "./commandError";
 
 export interface RoomInfo {
@@ -29,9 +31,12 @@ export interface AreaGroup {
 export interface StreamInfo {
   server: string;
   key: string;
+  /** Set when the stream started but the new title could not be saved. */
+  titleError?: CommandError;
 }
 
-export type DanmakuState = "disconnected" | "connecting" | "connected" | "error";
+/** `error` is still being retried; `stopped` stays down until the user connects again. */
+export type DanmakuState = "disconnected" | "connecting" | "connected" | "error" | "stopped";
 
 export interface DanmakuStatus {
   state: DanmakuState;
@@ -43,6 +48,8 @@ const DANMAKU_STATUS_EVENT = "danmaku-status";
 export const getRoomInfo = () => invoke<RoomInfo>("room_info");
 export const getAreaList = () => invoke<AreaGroup[]>("area_list");
 export const startLive = (areaId: number, title: string) => invoke<StreamInfo>("live_start", { areaId, title });
+/** Whether the face check asked for by the last refused start has been completed. */
+export const isFaceAuthDone = () => invoke<boolean>("live_face_auth_done");
 export const stopLive = () => invoke<void>("live_stop");
 export const updateLiveTitle = (title: string) => invoke<void>("live_update_title", { title });
 export const connectDanmaku = () => invoke<void>("danmaku_connect");

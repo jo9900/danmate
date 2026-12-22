@@ -1,6 +1,6 @@
 [package]
 name = "danmate"
-version = "0.1.0"
+version = "0.1.4"
 description = "Desktop danmaku companion for Bilibili live streamers"
 authors = ["jo9900"]
 license = "MIT"
@@ -43,6 +43,7 @@ tauri-plugin-dialog = "2.9.0"
 tauri-plugin-global-shortcut = "2.4.1"
 tauri-plugin-clipboard-manager = "2.5.0"
 chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+tauri-plugin-single-instance = "2"
 
 [features]
 default = ["unofficial"]

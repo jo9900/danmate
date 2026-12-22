@@ -2,6 +2,8 @@
 
 const MAX_CHAT_ROWS = 40;
 const MAX_QUEUED_ALERTS = 20;
+// Viewers who enter within this time share one line, so a busy room cannot push chat out.
+const ENTER_MERGE_MS = 2000;
 const ALERT_VISIBLE_MS = 4000;
 const ALERT_LEAVE_MS = 240;
 const ALERT_GAP_MS = 200;
@@ -16,6 +18,8 @@ const WORDS = {
     followHeading: "新的关注",
     sent: "赠送",
     followed: "关注了直播间",
+    entered: "进入直播间",
+    enteredWithOthers: (others) => `等 ${others} 人进入直播间`,
     guard: { 1: "总督", 2: "提督", 3: "舰长" },
     months: "个月",
     moveHint: "拖动移动位置",
@@ -26,6 +30,8 @@ const WORDS = {
     followHeading: "新的關注",
     sent: "贈送",
     followed: "關注了直播間",
+    entered: "進入直播間",
+    enteredWithOthers: (others) => `等 ${others} 人進入直播間`,
     guard: { 1: "總督", 2: "提督", 3: "艦長" },
     months: "個月",
     moveHint: "拖曳移動位置",
@@ -52,6 +58,11 @@ const elements = {
 let config = null;
 const alertQueue = [];
 let isAlertShowing = false;
+// At most one "entered" line is on screen; a newer one replaces it.
+let enterRow = null;
+let waitingEnters = [];
+let enterTimer = null;
+let lastEnterShownAt = 0;
 
 function words() {
   return WORDS[config?.language] ?? WORDS[DEFAULT_LANGUAGE];
@@ -95,6 +106,35 @@ function appendChatRow(className, parts) {
     elements.chatRows.firstElementChild.remove();
   }
   renderChatVisibility();
+  return row;
+}
+
+function clearEnters() {
+  window.clearTimeout(enterTimer);
+  enterTimer = null;
+  waitingEnters = [];
+  enterRow?.remove();
+  enterRow = null;
+  if (config) renderChatVisibility();
+}
+
+function showWaitingEnters() {
+  enterTimer = null;
+  if (waitingEnters.length === 0) return;
+  const latest = waitingEnters[waitingEnters.length - 1];
+  const others = waitingEnters.length - 1;
+  waitingEnters = [];
+  lastEnterShownAt = Date.now();
+  enterRow?.remove();
+  const text = others > 0 ? words().enteredWithOthers(others) : words().entered;
+  enterRow = appendChatRow("is-quiet", [span("chat-name", latest), span("chat-text", text)]);
+}
+
+function queueEnter(event) {
+  waitingEnters.push(event.user);
+  if (enterTimer !== null) return;
+  const wait = Math.max(0, ENTER_MERGE_MS - (Date.now() - lastEnterShownAt));
+  enterTimer = window.setTimeout(showWaitingEnters, wait);
 }
 
 function chatRowFor(event) {
@@ -161,6 +201,10 @@ function queueAlert(alert) {
 
 function handleLiveEvent(event) {
   if (!config) return;
+  if (hasPart("chat") && config.showChat && config.showEnter && event.kind === "enter") {
+    queueEnter(event);
+    return;
+  }
   if (hasPart("chat") && config.showChat) {
     const row = chatRowFor(event);
     if (row) appendChatRow(row.className, row.parts);
@@ -191,6 +235,7 @@ function applyConfig(nextConfig) {
   renderChatVisibility();
   elements.moveHandle.textContent = words().moveHint;
   if (!config.showAlerts) alertQueue.length = 0;
+  if (!config.showChat || !config.showEnter) clearEnters();
   renderGoal();
 }
 
@@ -200,13 +245,13 @@ function applyOverlayLock(state) {
 
 function start() {
   document.body.classList.add(`mode-${mode}`);
-  const configSource = new EventSource("/config");
-  configSource.addEventListener("config", (message) => applyConfig(JSON.parse(message.data)));
+  // One connection per page: a browser allows six to this server, shared by all widget pages.
+  const source = new EventSource("/stream");
+  source.addEventListener("config", (message) => applyConfig(JSON.parse(message.data)));
   if (isOverlay) {
-    configSource.addEventListener("overlay", (message) => applyOverlayLock(JSON.parse(message.data)));
+    source.addEventListener("overlay", (message) => applyOverlayLock(JSON.parse(message.data)));
   }
-  const eventSource = new EventSource("/events");
-  eventSource.onmessage = (message) => handleLiveEvent(JSON.parse(message.data));
+  source.onmessage = (message) => handleLiveEvent(JSON.parse(message.data));
 }
 
 start();

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { useGoal } from "../../hooks/useGoal";
 import { usePreviewEvents, type PreviewRow } from "../../hooks/usePreviewEvents";
+import type { EnterEvent } from "../../types/liveEvent";
 import { describeEvent } from "../../utils/eventText";
 import { formatCount } from "../../utils/format";
 import { goalProgress } from "../../utils/goal";
@@ -19,9 +20,10 @@ const PERCENT = 100;
 
 interface PreviewRowsProps {
   rows: readonly PreviewRow[];
+  enter: EnterEvent | null;
 }
 
-function PreviewRows({ rows }: PreviewRowsProps) {
+function PreviewRows({ rows, enter }: PreviewRowsProps) {
   const { t } = useTranslation("room");
   return (
     <div className={styles.chatBox}>
@@ -38,6 +40,7 @@ function PreviewRows({ rows }: PreviewRowsProps) {
           </div>
         ),
       )}
+      {enter && <div className={styles.enterRow}>{describeEvent(t, enter)}</div>}
     </div>
   );
 }
@@ -65,7 +68,7 @@ interface OverlayPreviewProps {
 export function OverlayPreview({ prefs }: OverlayPreviewProps) {
   const { t } = useTranslation("overlay");
   const { t: roomT } = useTranslation("room");
-  const { rows, alert, isSample } = usePreviewEvents(prefs);
+  const { rows, alert, enter, isSample } = usePreviewEvents(prefs);
   const variables: PreviewVariables = {
     "--preview-opacity": prefs.opacity / PERCENT,
     "--preview-font-size": `${prefs.fontSize}px`,
@@ -86,7 +89,7 @@ export function OverlayPreview({ prefs }: OverlayPreviewProps) {
             </div>
           )}
         </div>
-        {prefs.showChat && <PreviewRows rows={rows} />}
+        {prefs.showChat && <PreviewRows rows={rows} enter={enter} />}
       </div>
       {prefs.showGoal && <PreviewGoal />}
     </section>

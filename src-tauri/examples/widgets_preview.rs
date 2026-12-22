@@ -18,6 +18,8 @@ fn sample_events() -> Vec<LiveEvent> {
         LiveEvent::Chat { user: "Long".into(), uid: 5, text: "a long message that has to wrap onto a second line in the box".into() },
         LiveEvent::Guard { user: "Aoi".into(), uid: 6, level: GUARD_LEVEL_CAPTAIN, months: 1 },
         LiveEvent::Follow { user: "Sora".into(), uid: 7 },
+        LiveEvent::Enter { user: "Nori".into(), uid: 8 },
+        LiveEvent::Enter { user: "Tama".into(), uid: 9 },
     ]
 }
 

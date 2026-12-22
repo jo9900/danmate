@@ -1,5 +1,7 @@
 //! The logged-in user's own live room: info, areas, title, start and stop.
 
+use std::sync::{Mutex, OnceLock};
+
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -18,6 +20,10 @@ const AREA_LIST_PATH: &str = "/room/v1/Area/getList";
 const ROOM_UPDATE_PATH: &str = "/room/v1/Room/update";
 const START_LIVE_PATH: &str = "/room/v1/Room/startLive";
 const STOP_LIVE_PATH: &str = "/room/v1/Room/stopLive";
+const FACE_AUTH_STATUS_PATH: &str = "/xlive/app-blink/v1/preLive/IsUserIdentifiedByFaceAuth";
+/// Bilibili's own verification page, opened in its phone app by scanning the address as a QR code.
+const FACE_AUTH_PAGE: &str = "https://www.bilibili.com/blackboard/live/face-auth-middle.html";
+const FACE_AUTH_SOURCE_EVENT: &str = "400";
 const CLIENT_VERSION_PATH: &str = "/xlive/app-blink/v1/liveVersionInfo/getHomePageLiveVersion";
 
 const STREAMING_CLIENT_PLATFORM: &str = "pc_link";
@@ -57,9 +63,13 @@ pub struct AreaGroup {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct StreamInfo {
     pub server: String,
     pub key: String,
+    /// Set when the stream started but the new title could not be saved.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title_error: Option<CommandError>,
 }
 
 /// What the nav interface says about the session. The signing keys are
@@ -139,6 +149,71 @@ struct ClientVersionData {
 struct ClientVersion {
     version: String,
     build: u64,
+}
+
+/// The face check Bilibili asked for last, kept so its outcome can be looked up
+/// without fetching the room again.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct PendingFaceAuth {
+    room_id: u64,
+    code: i64,
+}
+
+fn pending_face_auth() -> &'static Mutex<Option<PendingFaceAuth>> {
+    static PENDING: OnceLock<Mutex<Option<PendingFaceAuth>>> = OnceLock::new();
+    PENDING.get_or_init(Mutex::default)
+}
+
+fn set_pending_face_auth(pending: Option<PendingFaceAuth>) {
+    *pending_face_auth().lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = pending;
+}
+
+#[derive(Deserialize)]
+struct FaceAuthStatusData {
+    #[serde(default)]
+    is_identified: bool,
+}
+
+/// The address to show as a QR code when the answer carried none.
+fn face_auth_page_url(uid: u64) -> String {
+    format!("{FACE_AUTH_PAGE}?source_event={FACE_AUTH_SOURCE_EVENT}&mid={uid}")
+}
+
+/// A refused start that asks for a face check: remembers it and makes sure
+/// there is an address the account owner can open on their phone.
+fn with_face_auth_link(error: CommandError, client: &ApiClient, room_id: u64, code: i64) -> CommandError {
+    if error.code != ErrorCode::NeedFaceAuth {
+        return error;
+    }
+    set_pending_face_auth(Some(PendingFaceAuth { room_id, code }));
+    let source = if error.detail.is_some() { "sent by the server" } else { "built here" };
+    logs::warn(LOG_SCOPE, &format!("start refused with code {code}: face verification required, link {source}"));
+    let detail = error.detail.or_else(|| client.uid().ok().map(face_auth_page_url));
+    CommandError { code: ErrorCode::NeedFaceAuth, detail }
+}
+
+/// Whether the account owner has finished the face check asked for by the last refused start.
+pub async fn face_auth_done(client: &ApiClient) -> Result<bool, CommandError> {
+    let pending = *pending_face_auth().lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    match pending {
+        Some(pending) => face_auth_status(client, pending).await,
+        None => Ok(false),
+    }
+}
+
+async fn face_auth_status(client: &ApiClient, pending: PendingFaceAuth) -> Result<bool, CommandError> {
+    let body = form_encode(&[
+        ("room_id", &pending.room_id.to_string()),
+        ("face_auth_code", &pending.code.to_string()),
+        ("csrf", client.csrf()),
+        ("csrf_token", client.csrf()),
+        ("visit_id", ""),
+    ]);
+    let status: FaceAuthStatusData = client
+        .post_form(&client.endpoints().live, FACE_AUTH_STATUS_PATH, body)
+        .await?
+        .into_data()?;
+    Ok(status.is_identified)
 }
 
 fn now_secs() -> u64 {
@@ -263,12 +338,34 @@ fn stream_info_from(data: Value) -> Result<StreamInfo, CommandError> {
         });
     };
     logs::register_secret(&target.code);
-    Ok(StreamInfo { server: target.addr, key: target.code })
+    Ok(StreamInfo { server: target.addr, key: target.code, title_error: None })
+}
+
+/// Saves the title only when it differs from the current one. A refused title
+/// must not keep the stream from starting, so only a lost login is an error.
+async fn save_title_before_start(
+    client: &ApiClient,
+    room: &RoomData,
+    title: &str,
+) -> Result<Option<CommandError>, CommandError> {
+    if room.title == title {
+        return Ok(None);
+    }
+    match update_room_title(client, room.room_id, title).await {
+        Ok(()) => Ok(None),
+        Err(error) if matches!(error.code, ErrorCode::LoginExpired | ErrorCode::NotLoggedIn) => Err(error),
+        Err(error) => {
+            logs::warn(LOG_SCOPE, &format!("title not saved before start: {}", error.code.as_str()));
+            Ok(Some(error))
+        }
+    }
 }
 
 pub async fn start_live(client: &ApiClient, area_id: u64, title: &str) -> Result<StreamInfo, CommandError> {
-    let room_id = own_room_id(client).await?;
-    update_room_title(client, room_id, title).await?;
+    let master = fetch_master(client).await?;
+    let room = fetch_room(client, master.room_id).await?;
+    let room_id = room.room_id;
+    let title_error = save_title_before_start(client, &room, title).await?;
     let version = fetch_client_version(client).await;
     let body = signed_form(
         &[
@@ -284,13 +381,15 @@ pub async fn start_live(client: &ApiClient, area_id: u64, title: &str) -> Result
         STREAMING_CLIENT_APP_KEY,
         STREAMING_CLIENT_APP_SECRET,
     );
-    let data = client
-        .post_form(&client.endpoints().live, START_LIVE_PATH, body)
-        .await?
-        .into_result()?;
-    let stream = stream_info_from(data)?;
+    let response = client.post_form(&client.endpoints().live, START_LIVE_PATH, body).await?;
+    let code = response.code;
+    let stream = response
+        .into_result()
+        .and_then(stream_info_from)
+        .map_err(|error| with_face_auth_link(error, client, room_id, code))?;
+    set_pending_face_auth(None);
     logs::info(LOG_SCOPE, &format!("stream started in area {area_id}"));
-    Ok(stream)
+    Ok(StreamInfo { title_error, ..stream })
 }
 
 pub async fn stop_live(client: &ApiClient) -> Result<(), CommandError> {
@@ -322,6 +421,11 @@ pub async fn area_list() -> Result<Vec<AreaGroup>, CommandError> {
 #[tauri::command]
 pub async fn live_start(area_id: u64, title: String) -> Result<StreamInfo, CommandError> {
     start_live(&ApiClient::from_keychain()?, area_id, &title).await
+}
+
+#[tauri::command]
+pub async fn live_face_auth_done() -> Result<bool, CommandError> {
+    face_auth_done(&ApiClient::from_keychain()?).await
 }
 
 #[tauri::command]
@@ -540,7 +644,7 @@ mod tests {
             .mount(&server)
             .await;
         let stream = start_live(&test_client(&server.uri()), 236, "Game night #2").await.unwrap();
-        assert_eq!(stream, StreamInfo { server: STREAM_SERVER.into(), key: STREAM_KEY.into() });
+        assert_eq!(stream, StreamInfo { server: STREAM_SERVER.into(), key: STREAM_KEY.into(), title_error: None });
         logs::info("test", &format!("pushing to {STREAM_KEY}"));
         assert!(!logs::dump().contains(STREAM_KEY));
     }
@@ -594,6 +698,35 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn per_start_identity_check_gets_a_link_and_can_be_followed_up() {
+        let server = MockServer::start().await;
+        mount_own_room(&server).await;
+        mount_title_update(&server).await;
+        mount_client_version(&server).await;
+        Mock::given(method("POST"))
+            .and(path(START_LIVE_PATH))
+            .respond_with(failure(60043, "identity check needed for this start", json!({})))
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .and(path(FACE_AUTH_STATUS_PATH))
+            .and(body_string_contains(format!("room_id={TEST_ROOM_ID}")))
+            .and(body_string_contains("face_auth_code=60043"))
+            .and(body_string_contains(csrf_field()))
+            .respond_with(ok(json!({ "is_identified": true })))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let client = test_client(&server.uri());
+        let error = start_live(&client, 236, "Game night #2").await.unwrap_err();
+        let expected = format!("https://www.bilibili.com/blackboard/live/face-auth-middle.html?source_event=400&mid={}", crate::unofficial::api::test_support::TEST_UID);
+        assert_eq!(error, CommandError::with_detail(ErrorCode::NeedFaceAuth, expected));
+        // Asked with the pending check spelled out: other tests share the remembered one.
+        let pending = PendingFaceAuth { room_id: TEST_ROOM_ID, code: 60043 };
+        assert!(face_auth_status(&client, pending).await.unwrap());
+    }
+
+    #[tokio::test]
     async fn live_start_maps_unavailable_area() {
         let server = MockServer::start().await;
         mount_own_room(&server).await;
@@ -609,17 +742,45 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn live_start_stops_when_the_title_is_rejected() {
+    async fn live_start_goes_on_when_the_title_is_rejected() {
         let server = MockServer::start().await;
         mount_own_room(&server).await;
+        mount_client_version(&server).await;
         Mock::given(method("POST"))
             .and(path(ROOM_UPDATE_PATH))
             .respond_with(failure(-1, "too frequent", json!([])))
             .mount(&server)
             .await;
+        Mock::given(method("POST")).and(path(START_LIVE_PATH)).respond_with(ok(start_live_success())).expect(1).mount(&server).await;
+        let stream = start_live(&test_client(&server.uri()), 236, "title").await.unwrap();
+        assert_eq!(stream.title_error, Some(CommandError::new(ErrorCode::RateLimited)));
+        let wire = serde_json::to_value(&stream).unwrap();
+        assert_eq!(wire["titleError"], json!({ "code": "rateLimited" }));
+    }
+
+    #[tokio::test]
+    async fn live_start_stops_when_the_login_expired_while_saving_the_title() {
+        let server = MockServer::start().await;
+        mount_own_room(&server).await;
+        Mock::given(method("POST"))
+            .and(path(ROOM_UPDATE_PATH))
+            .respond_with(failure(-101, "not logged in", json!([])))
+            .mount(&server)
+            .await;
         Mock::given(method("POST")).and(path(START_LIVE_PATH)).respond_with(ok(start_live_success())).expect(0).mount(&server).await;
         let error = start_live(&test_client(&server.uri()), 236, "title").await.unwrap_err();
-        assert_eq!(error, CommandError::new(ErrorCode::RateLimited));
+        assert_eq!(error, CommandError::new(ErrorCode::LoginExpired));
+    }
+
+    #[tokio::test]
+    async fn live_start_leaves_an_unchanged_title_alone() {
+        let server = MockServer::start().await;
+        mount_own_room(&server).await;
+        mount_client_version(&server).await;
+        Mock::given(method("POST")).and(path(ROOM_UPDATE_PATH)).respond_with(ok(json!({}))).expect(0).mount(&server).await;
+        Mock::given(method("POST")).and(path(START_LIVE_PATH)).respond_with(ok(start_live_success())).expect(1).mount(&server).await;
+        let stream = start_live(&test_client(&server.uri()), 236, "Game night").await.unwrap();
+        assert_eq!(stream.title_error, None);
     }
 
     #[tokio::test]

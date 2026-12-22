@@ -13,6 +13,7 @@ describe("buildWidgetConfig", () => {
       showSuperChat: true,
       showGoal: true,
       showFollow: false,
+      showEnter: true,
       goal,
     });
   });

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "../../components/Button";
+import { useFaceAuthWatch } from "../../hooks/useFaceAuthWatch";
 import { useQrImage } from "../../hooks/useQrImage";
 import { useSessionStore } from "../../stores/sessionStore";
 import styles from "./FaceAuthNotice.module.css";
@@ -15,6 +16,7 @@ export function FaceAuthNotice({ url, onRetry }: FaceAuthNoticeProps) {
   const { t } = useTranslation("live");
   const qrImage = useQrImage(url);
   const setFlowResult = useSessionStore((state) => state.setFlowResult);
+  const isWatching = useFaceAuthWatch(url !== null, onRetry);
 
   return (
     <div className={styles.notice} role="alert">
@@ -27,6 +29,7 @@ export function FaceAuthNotice({ url, onRetry }: FaceAuthNoticeProps) {
           <li>{t("faceAuth.step3")}</li>
         </ol>
         {!url && <span>{t("faceAuth.noLink")}</span>}
+        {url && <span role="status">{t(isWatching ? "faceAuth.watching" : "faceAuth.notWatching")}</span>}
         <div className={styles.buttons}>
           <Button isSmall onClick={onRetry}>
             {t("faceAuth.retry")}
