@@ -48,6 +48,8 @@ const DANMAKU_STATUS_EVENT = "danmaku-status";
 export const getRoomInfo = () => invoke<RoomInfo>("room_info");
 export const getAreaList = () => invoke<AreaGroup[]>("area_list");
 export const startLive = (areaId: number, title: string) => invoke<StreamInfo>("live_start", { areaId, title });
+/** Whether the face check asked for by the last refused start has been completed. */
+export const isFaceAuthDone = () => invoke<boolean>("live_face_auth_done");
 export const stopLive = () => invoke<void>("live_stop");
 export const updateLiveTitle = (title: string) => invoke<void>("live_update_title", { title });
 export const connectDanmaku = () => invoke<void>("danmaku_connect");

@@ -10,8 +10,10 @@ import { useTransientValue } from "./useTransientValue";
 
 const NO_RECENT_AREAS: AreaChoice[] = [];
 const TITLE_SAVED_MS = 2500;
+/** After a refused start the button rests, so a failure is read before it is retried. */
+const START_COOLDOWN_MS = 10_000;
 
-export type StartBlocker = "noTitle" | "noArea";
+export type StartBlocker = "noTitle" | "noArea" | "cooldown";
 
 export interface GoLiveForm {
   title: string;
@@ -30,6 +32,8 @@ export interface GoLiveForm {
   isBusy: boolean;
   isTitleSaved: boolean;
   start: () => void;
+  /** Starts again once Bilibili confirmed the face check, without the wait after a refused start. */
+  startAfterFaceAuth: () => void;
   saveTitle: () => void;
 }
 
@@ -46,6 +50,7 @@ export function useGoLiveForm(): GoLiveForm {
   const { isPaused } = useVoiceSummary();
   const [isBusy, setIsBusy] = useState(false);
   const [titleSaved, showTitleSaved] = useTransientValue<true>(TITLE_SAVED_MS);
+  const [isCoolingDown, startCooldown] = useTransientValue<true>(START_COOLDOWN_MS);
 
   const title = savedTitle ?? room?.title ?? "";
   const roomArea = useMemo<AreaChoice | null>(() => {
@@ -54,9 +59,10 @@ export function useGoLiveForm(): GoLiveForm {
   }, [room]);
   const area = savedArea ?? roomArea;
   const trimmedTitle = title.trim();
-  const blocker: StartBlocker | null = trimmedTitle.length === 0 ? "noTitle" : area === null ? "noArea" : null;
+  const inputBlocker: StartBlocker | null = trimmedTitle.length === 0 ? "noTitle" : area === null ? "noArea" : null;
+  const blocker: StartBlocker | null = inputBlocker ?? (isCoolingDown ? "cooldown" : null);
 
-  const start = useCallback(() => {
+  const launch = useCallback(() => {
     if (area === null || trimmedTitle.length === 0) return;
     const session = useSessionStore.getState();
     setIsBusy(true);
@@ -68,12 +74,16 @@ export function useGoLiveForm(): GoLiveForm {
       pushToObs: autoPush && session.obs.connected,
     })
       .then((isStarted) => {
-        if (!isStarted) return;
+        if (!isStarted) return startCooldown(true);
         setRecentAreas(rememberArea(recentAreas, area));
         if (startVoice && isPaused) voiceActions.togglePause();
       })
       .finally(() => setIsBusy(false));
-  }, [area, trimmedTitle, connectChat, openOverlay, autoPush, recentAreas, setRecentAreas, startVoice, isPaused]);
+  }, [area, trimmedTitle, connectChat, openOverlay, autoPush, recentAreas, setRecentAreas, startVoice, isPaused, startCooldown]);
+
+  const start = useCallback(() => {
+    if (!isCoolingDown) launch();
+  }, [isCoolingDown, launch]);
 
   const saveTitle = useCallback(() => {
     if (trimmedTitle.length === 0) return;
@@ -109,6 +119,7 @@ export function useGoLiveForm(): GoLiveForm {
     isBusy,
     isTitleSaved: titleSaved === true,
     start,
+    startAfterFaceAuth: launch,
     saveTitle,
   };
 }

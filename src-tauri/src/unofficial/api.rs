@@ -22,6 +22,8 @@ const CODE_CSRF_REJECTED: i64 = -111;
 const CODE_LIVE_AUTH_FAILED: i64 = 3;
 const CODE_LIVE_TOKEN_INVALID: i64 = 65530;
 const CODE_NEED_FACE_AUTH: i64 = 60024;
+/// "This start needs identity verification": the same face check, asked per start.
+const CODE_NEED_FACE_AUTH_THIS_START: i64 = 60043;
 const CODE_AREA_UNAVAILABLE: i64 = 60009;
 const CODE_REQUEST_BLOCKED: i64 = -412;
 const CODE_OVER_LIMIT: i64 = -509;
@@ -137,7 +139,7 @@ pub fn map_error_code(code: i64, message: &str, data: &Value) -> CommandError {
     match code {
         CODE_NOT_LOGGED_IN | CODE_CSRF_REJECTED | CODE_LIVE_AUTH_FAILED
         | CODE_LIVE_TOKEN_INVALID => CommandError::new(ErrorCode::LoginExpired),
-        CODE_NEED_FACE_AUTH => CommandError {
+        CODE_NEED_FACE_AUTH | CODE_NEED_FACE_AUTH_THIS_START => CommandError {
             code: ErrorCode::NeedFaceAuth,
             detail: face_auth_url(data),
         },
@@ -340,6 +342,14 @@ mod tests {
         let error = map_error_code(60024, "", &data);
         assert_eq!(error.code, ErrorCode::NeedFaceAuth);
         assert_eq!(error.detail.as_deref(), Some("https://example.test/face?token=1"));
+    }
+
+    #[test]
+    fn the_per_start_identity_check_is_a_face_auth_request_too() {
+        let data = json!({ "qr": "https://example.test/face?token=2" });
+        let error = map_error_code(60043, "", &data);
+        assert_eq!(error, CommandError::with_detail(ErrorCode::NeedFaceAuth, "https://example.test/face?token=2"));
+        assert_eq!(map_error_code(60043, "", &json!({})).code, ErrorCode::NeedFaceAuth);
     }
 
     #[test]

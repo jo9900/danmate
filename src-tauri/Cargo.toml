@@ -1,6 +1,6 @@
 [package]
 name = "danmate"
-version = "0.1.1"
+version = "0.1.2"
 description = "Desktop danmaku companion for Bilibili live streamers"
 authors = ["jo9900"]
 license = "MIT"

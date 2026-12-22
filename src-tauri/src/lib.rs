@@ -94,6 +94,7 @@ pub fn run() {
         unofficial::room::room_info,
         unofficial::room::area_list,
         unofficial::room::live_start,
+        unofficial::room::live_face_auth_done,
         unofficial::room::live_stop,
         unofficial::room::live_update_title,
         unofficial::danmaku::danmaku_connect,

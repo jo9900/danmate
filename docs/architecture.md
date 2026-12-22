@@ -25,6 +25,7 @@ Error codes: `network`, `notLoggedIn`, `loginExpired`, `needFaceAuth` (detail = 
 - `room_info() -> RoomInfo { roomId, title, areaId, areaName, parentAreaId, parentAreaName, isLive, userName, followerCount }`
 - `area_list() -> AreaGroup[] { id, name, areas: { id, name }[] }`
 - `live_start(areaId: number, title: string) -> StreamInfo { server, key, titleError?: CommandError }` (the title is saved only when it changed; a refused title does not stop the start and comes back as `titleError`)
+- `live_face_auth_done() -> boolean` — whether the face check asked for by the last refused `live_start` is finished. Bilibili asks for it with code 60024 or 60043; both come back as `needFaceAuth` with the address of Bilibili's own verification page as detail (the one in the answer, or the standard page for the account when the answer has none). The account owner completes it in the Bilibili phone app; nothing here replaces or skips it.
 - `live_stop() -> void`
 - `live_update_title(title: string) -> void`
 - `danmaku_connect() -> void`, `danmaku_disconnect() -> void`, `danmaku_status() -> DanmakuStatus`
