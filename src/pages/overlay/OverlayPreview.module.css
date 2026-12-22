@@ -112,6 +112,12 @@
   overflow-wrap: anywhere;
 }
 
+.enterRow {
+  font-size: 0.875em;
+  color: var(--color-text-sub);
+  overflow-wrap: anywhere;
+}
+
 .user {
   flex: none;
   max-width: 45%;

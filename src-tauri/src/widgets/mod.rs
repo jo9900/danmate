@@ -48,7 +48,14 @@ pub struct WidgetConfig {
     pub show_super_chat: bool,
     pub show_goal: bool,
     pub show_follow: bool,
+    /// "Someone entered the room" lines in the chat box.
+    #[serde(default = "shown_by_default")]
+    pub show_enter: bool,
     pub goal: Option<Goal>,
+}
+
+fn shown_by_default() -> bool {
+    true
 }
 
 impl Default for WidgetConfig {
@@ -62,6 +69,7 @@ impl Default for WidgetConfig {
             show_super_chat: true,
             show_goal: true,
             show_follow: true,
+            show_enter: true,
             goal: None,
         }
     }
@@ -209,7 +217,7 @@ mod tests {
             json!({
                 "language": "zh-TW", "opacity": 60.0, "fontSize": 16.0,
                 "showChat": true, "showAlerts": true, "showSuperChat": true,
-                "showGoal": true, "showFollow": true,
+                "showGoal": true, "showFollow": true, "showEnter": true,
                 "goal": { "label": "fans", "current": 3.0, "target": 10.0 },
             })
         );

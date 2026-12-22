@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { isAlertEvent, type AlertEvent } from "../stores/liveReducer";
 import { useLiveStore } from "../stores/liveStore";
-import type { ChatEvent, LiveEvent, SuperChatEvent } from "../types/liveEvent";
+import type { ChatEvent, EnterEvent, LiveEvent, SuperChatEvent } from "../types/liveEvent";
 import type { WidgetPrefs } from "../utils/widgetConfig";
 
 const MAX_PREVIEW_ROWS = 7;
@@ -15,6 +15,8 @@ export type PreviewRow = ChatEvent | SuperChatEvent;
 interface PreviewEvents {
   rows: PreviewRow[];
   alert: AlertEvent | null;
+  /** The viewer who entered last; null when entries are switched off or none happened. */
+  enter: EnterEvent | null;
   /** True when nothing has happened yet and made-up rows are shown instead. */
   isSample: boolean;
 }
@@ -34,6 +36,7 @@ function buildSampleEvents(t: TFunction<"overlay">): LiveEvent[] {
       priceCny: 30,
     });
   }
+  events.push({ ...base, id: -102, kind: "enter", user: t("sample.enterUser") });
   events.push({
     ...base,
     id: -101,
@@ -65,6 +68,12 @@ export function usePreviewEvents(prefs: WidgetPrefs): PreviewEvents {
     const source = isSample ? buildSampleEvents(t) : events;
     const rows = source.filter((event) => isPreviewRow(event, prefs)).slice(-MAX_PREVIEW_ROWS);
     const alerts = source.filter((event) => isShownAlert(event, prefs));
-    return { rows, alert: alerts.length > 0 ? alerts[alerts.length - 1] : null, isSample };
+    const enters = prefs.showEnter ? source.filter((event) => event.kind === "enter") : [];
+    return {
+      rows,
+      alert: alerts.length > 0 ? alerts[alerts.length - 1] : null,
+      enter: enters.length > 0 ? enters[enters.length - 1] : null,
+      isSample,
+    };
   }, [events, prefs, t]);
 }

@@ -44,7 +44,7 @@ Error codes: `obsUnreachable`, `obsAuthFailed`, `obsNotConnected`, `unexpected`.
 - `widgets_info() -> WidgetsInfo { port, urls: { chat, alerts, goal, all } }`
   Each widget page holds one connection (`/stream`: config, overlay lock and live events). Browsers allow six per host, shared by all browser sources in OBS, so a page must never open a second one.
 - `widgets_set_config(config: WidgetConfig) -> void`
-  `WidgetConfig { language: "zh-CN" | "zh-TW", opacity: number (0–100, background), fontSize: number (px), showChat, showAlerts, showSuperChat, showGoal, showFollow: boolean, goal: { label: string, current: number, target: number } | null }`
+  `WidgetConfig { language: "zh-CN" | "zh-TW", opacity: number (0–100, background), fontSize: number (px), showChat, showAlerts, showSuperChat, showGoal, showFollow, showEnter: boolean, goal: { label: string, current: number, target: number } | null }`
 - `overlay_show() -> void`, `overlay_hide() -> void`, `overlay_set_locked(locked: boolean) -> void`, `overlay_status() -> OverlayStatus { visible, locked }`
 - Rust entry point for wiring: `platform_setup(app: &tauri::AppHandle, bus: Arc<EventBus>)`
 
