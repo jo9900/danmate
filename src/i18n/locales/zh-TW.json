@@ -33,7 +33,28 @@
     "login": "掃碼登入",
     "loginEmpty": "開啟後，這裡會顯示登入 QR Code。",
     "start": "開始直播",
-    "statusOffline": "未開播"
+    "statusOffline": "未開播",
+    "riskConfirm": "我了解風險，仍然要開啟",
+    "keychainNote": "登入資訊只存在本機的系統鑰匙圈裡，不會上傳到任何地方。隨時可以登出並刪除。",
+    "enableAction": "開啟",
+    "enabledBody": "已開啟。用右邊的 QR Code 登入後，就可以在這裡填標題和分區。",
+    "scanHeading": "用 B 站手機端掃碼",
+    "qrAlt": "B 站登入 QR Code",
+    "refreshQr": "重新整理 QR Code",
+    "statusLoggedOut": "未登入",
+    "account": "帳號",
+    "loggedIn": "已登入 B 站帳號",
+    "uid": "UID {{uid}}",
+    "signOut": "登出",
+    "nextStep": "標題、分區和開始直播還在開發中。",
+    "phase": {
+      "loading": "正在取得 QR Code…",
+      "waiting": "等待掃碼",
+      "scanned": "已掃碼，請在手機上點確認",
+      "expired": "QR Code 已過期",
+      "done": "登入成功",
+      "error": "連不上 B 站，請檢查網路後重試"
+    }
   },
   "voice": {
     "title": "朗讀",

@@ -1,0 +1,33 @@
+.heading {
+  text-align: center;
+  font-size: 15px;
+}
+
+.qr {
+  align-self: center;
+  width: 220px;
+  height: 220px;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.dimmed {
+  opacity: 0.25;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.phase {
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-sub);
+}
+
+.restart {
+  align-self: center;
+}
