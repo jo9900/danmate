@@ -24,11 +24,12 @@ Error codes: `network`, `notLoggedIn`, `loginExpired`, `needFaceAuth` (detail = 
 
 - `room_info() -> RoomInfo { roomId, title, areaId, areaName, parentAreaId, parentAreaName, isLive, userName, followerCount }`
 - `area_list() -> AreaGroup[] { id, name, areas: { id, name }[] }`
-- `live_start(areaId: number, title: string) -> StreamInfo { server, key }`
+- `live_start(areaId: number, title: string) -> StreamInfo { server, key, titleError?: CommandError }` (the title is saved only when it changed; a refused title does not stop the start and comes back as `titleError`)
 - `live_stop() -> void`
 - `live_update_title(title: string) -> void`
 - `danmaku_connect() -> void`, `danmaku_disconnect() -> void`, `danmaku_status() -> DanmakuStatus`
-- Tauri event `danmaku-status` with `DanmakuStatus { state: "disconnected" | "connecting" | "connected" | "error", detail?: string }`
+- Tauri event `danmaku-status` with `DanmakuStatus { state: "disconnected" | "connecting" | "connected" | "error" | "stopped", detail?: string }`
+  `error` is retried with backoff; `stopped` is final until the next `danmaku_connect` (detail `loginExpired`, `notLoggedIn` or `gaveUp`). The backoff only resets after a connection lasted a minute, and eight failed attempts in a row end in `gaveUp`, so a broken setup cannot keep requesting Bilibili.
 
 ## B. Platform (`obs.rs`, `overlay.rs`, `widgets/`, static pages in `src-tauri/widgets/`)
 
@@ -40,6 +41,7 @@ Error codes: `obsUnreachable`, `obsAuthFailed`, `obsNotConnected`, `unexpected`.
 - `obs_push_stream(server: string, key: string, start: boolean) -> void`
 - `obs_stop_stream() -> void`
 - `widgets_info() -> WidgetsInfo { port, urls: { chat, alerts, goal, all } }`
+  Each widget page holds one connection (`/stream`: config, overlay lock and live events). Browsers allow six per host, shared by all browser sources in OBS, so a page must never open a second one.
 - `widgets_set_config(config: WidgetConfig) -> void`
   `WidgetConfig { language: "zh-CN" | "zh-TW", opacity: number (0–100, background), fontSize: number (px), showChat, showAlerts, showSuperChat, showGoal, showFollow: boolean, goal: { label: string, current: number, target: number } | null }`
 - `overlay_show() -> void`, `overlay_hide() -> void`, `overlay_set_locked(locked: boolean) -> void`, `overlay_status() -> OverlayStatus { visible, locked }`
