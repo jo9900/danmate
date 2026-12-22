@@ -7,17 +7,8 @@ on:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            bundle: src-tauri/target/release/bundle/nsis/*.exe
-            name: danmate-windows
-          - os: macos-latest
-            bundle: src-tauri/target/release/bundle/dmg/*.dmg
-            name: danmate-macos-arm64
-    runs-on: ${{ matrix.os }}
+    # macOS installers are built locally; hosted macOS minutes cost ten times more.
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +26,6 @@ jobs:
       - run: npm run tauri build
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.name }}
-          path: ${{ matrix.bundle }}
+          name: danmate-windows
+          path: src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
