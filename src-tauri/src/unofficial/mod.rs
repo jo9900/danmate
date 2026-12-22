@@ -3,4 +3,11 @@
 //! Everything in here is gated behind the `unofficial` cargo feature so that
 //! public builds can leave it out entirely.
 
+pub mod api;
+pub mod app_sign;
+pub mod danmaku;
 pub mod login;
+pub mod messages;
+pub mod packet;
+pub mod room;
+pub mod wbi;
