@@ -197,7 +197,8 @@
     "reading": "正在唸",
     "waiting": "排隊",
     "paused": "已暫停",
-    "fallback": "{{provider}} 出錯：{{reason}}。這一則已改用系統內建語音。"
+    "fallback": "{{provider}} 出錯：{{reason}}。這一則已改用系統內建語音。",
+    "stalled": "上一句讀了太久沒有結束，已自動跳過。"
   },
   "volume": {
     "title": "音量",

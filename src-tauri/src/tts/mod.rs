@@ -12,7 +12,8 @@ use std::time::{Duration, Instant};
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(20);
+/// A line that takes longer than this is read by the system voice instead.
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_DETAIL_CHARS: usize = 160;
 const LOG_SCOPE: &str = "tts";
 

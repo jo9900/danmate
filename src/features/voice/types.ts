@@ -68,7 +68,8 @@ export const DEFAULT_RULES: ReadRules = {
   queueLimit: 5,
   blockedWords: [],
   mutedUsers: [],
-  capChars: false,
+  // On by default: a keyed provider bills per character, and a long stream adds up.
+  capChars: true,
   charCap: 20000,
 };
 

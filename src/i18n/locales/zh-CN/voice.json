@@ -197,7 +197,8 @@
     "reading": "正在读",
     "waiting": "排队",
     "paused": "已暂停",
-    "fallback": "{{provider}} 出错：{{reason}}。这一条已改用系统自带声音。"
+    "fallback": "{{provider}} 出错：{{reason}}。这一条已改用系统自带声音。",
+    "stalled": "上一句读了太久没有结束，已自动跳过。"
   },
   "volume": {
     "title": "音量",

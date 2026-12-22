@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../../components/Panel";
+import { STALLED_ERROR } from "../engine/voiceEngine";
 import { useErrorText } from "../hooks/useErrorText";
 import { useVoiceStore } from "../store";
 import styles from "./VoiceQueuePanel.module.css";
@@ -15,7 +16,12 @@ export function VoiceQueuePanel() {
 
   return (
     <Panel title={t("queue.title")} className={styles.panel}>
-      {lastErrorCode && (
+      {lastErrorCode === STALLED_ERROR && (
+        <p className={styles.error} role="status">
+          {t("queue.stalled")}
+        </p>
+      )}
+      {lastErrorCode && lastErrorCode !== STALLED_ERROR && (
         <p className={styles.error} role="status">
           {t("queue.fallback", {
             provider: t(`providers.${activeProvider}.name`),
