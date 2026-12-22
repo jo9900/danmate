@@ -294,4 +294,24 @@ mod tests {
         assert!(buffer.contains("event: overlay\n"));
         assert_eq!(third[3], json!({ "locked": true }));
     }
+
+    #[tokio::test]
+    async fn combined_stream_carries_settings_and_live_events_on_one_connection() {
+        let bus = Arc::new(EventBus::default());
+        let (widgets, info) = started(bus.clone());
+        let url = format!("http://127.0.0.1:{}/stream", info.port);
+        let mut response = reqwest::get(&url).await.unwrap();
+        let mut buffer = String::new();
+        let first = read_sse(&mut response, &mut buffer, 2).await;
+        assert!(first.contains(&serde_json::to_value(WidgetConfig::default()).unwrap()));
+        assert!(first.contains(&json!({ "locked": false })));
+
+        let published = bus.publish(LiveEvent::Follow { user: "viewer".into(), uid: 7 });
+        let second = read_sse(&mut response, &mut buffer, 3).await;
+        assert_eq!(second[2], serde_json::to_value(&published).unwrap());
+
+        widgets.set_overlay_locked(true);
+        let third = read_sse(&mut response, &mut buffer, 4).await;
+        assert_eq!(third[3], json!({ "locked": true }));
+    }
 }

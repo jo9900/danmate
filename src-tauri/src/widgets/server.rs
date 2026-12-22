@@ -51,6 +51,7 @@ fn router(state: ServerState) -> Router {
         .route("/widget/all", get(page))
         .route("/assets/widget.css", get(style_sheet))
         .route("/assets/widget.js", get(script))
+        .route("/stream", get(combined))
         .route("/events", get(events))
         .route("/config", get(config))
         .layer(middleware::from_fn(require_local_host))
@@ -92,9 +93,8 @@ fn json_event(name: Option<&'static str>, payload: &impl Serialize) -> Event {
     }
 }
 
-async fn events(State(state): State<ServerState>) -> Response {
-    let receiver = state.bus.subscribe();
-    sse(stream::unfold(receiver, |mut receiver| async move {
+fn live_events(bus: &EventBus) -> impl Stream<Item = Result<Event, Infallible>> + Send + use<> {
+    stream::unfold(bus.subscribe(), |mut receiver| async move {
         loop {
             match receiver.recv().await {
                 Ok(event) => return Some((Ok(json_event(None, &event)), receiver)),
@@ -103,7 +103,11 @@ async fn events(State(state): State<ServerState>) -> Response {
                 Err(RecvError::Closed) => return None,
             }
         }
-    }))
+    })
+}
+
+async fn events(State(state): State<ServerState>) -> Response {
+    sse(live_events(&state.bus))
 }
 
 /// Emits the current value at once, then again after every change.
@@ -125,8 +129,19 @@ where
     })
 }
 
-async fn config(State(state): State<ServerState>) -> Response {
+fn settings(state: &ServerState) -> impl Stream<Item = Result<Event, Infallible>> + Send + use<> {
     let configs = watch_events(state.config.subscribe(), CONFIG_EVENT, WidgetConfig::clone);
     let locks = watch_events(state.overlay_locked.subscribe(), OVERLAY_EVENT, |locked| json!({ "locked": locked }));
-    sse(stream::select(configs, locks))
+    stream::select(configs, locks)
+}
+
+async fn config(State(state): State<ServerState>) -> Response {
+    sse(settings(&state))
+}
+
+/// Settings and live events on one connection. A browser allows only six
+/// connections to this server, shared by every widget page in OBS, so each
+/// page must hold no more than one.
+async fn combined(State(state): State<ServerState>) -> Response {
+    sse(stream::select(settings(&state), live_events(&state.bus)))
 }

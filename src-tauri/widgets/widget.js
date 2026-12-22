@@ -200,13 +200,13 @@ function applyOverlayLock(state) {
 
 function start() {
   document.body.classList.add(`mode-${mode}`);
-  const configSource = new EventSource("/config");
-  configSource.addEventListener("config", (message) => applyConfig(JSON.parse(message.data)));
+  // One connection per page: a browser allows six to this server, shared by all widget pages.
+  const source = new EventSource("/stream");
+  source.addEventListener("config", (message) => applyConfig(JSON.parse(message.data)));
   if (isOverlay) {
-    configSource.addEventListener("overlay", (message) => applyOverlayLock(JSON.parse(message.data)));
+    source.addEventListener("overlay", (message) => applyOverlayLock(JSON.parse(message.data)));
   }
-  const eventSource = new EventSource("/events");
-  eventSource.onmessage = (message) => handleLiveEvent(JSON.parse(message.data));
+  source.onmessage = (message) => handleLiveEvent(JSON.parse(message.data));
 }
 
 start();
