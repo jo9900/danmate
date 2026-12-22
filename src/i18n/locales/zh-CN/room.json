@@ -74,7 +74,8 @@
     "disconnected": "未连接",
     "connecting": "连接中",
     "connected": "已连接",
-    "error": "连接出错"
+    "error": "连接出错",
+    "stopped": "已停止"
   },
   "actions": {
     "overlayOn": "悬浮窗 开",
@@ -85,6 +86,19 @@
     "disconnectChat": "断开弹幕",
     "stopLive": "下播",
     "stopLiveQuestion": "确定现在下播？",
-    "stopLiveConfirm": "确定下播"
+    "stopLiveConfirm": "确定下播",
+    "stopRetrying": "停止重连"
+  },
+  "connectionNotice": {
+    "error": "弹幕连接断了，正在自动重连。",
+    "stopped": "弹幕连接已停止，不会再自动重连。",
+    "reason": {
+      "connectionLost": "原因：和弹幕服务器的连接断开了。",
+      "authRejected": "原因：弹幕服务器没有接受这次登录。",
+      "gaveUp": "连续多次没有连上，为了不反复请求 B 站已经停下。过几分钟再点「连接弹幕」；一直连不上的话，到「设置」里导出日志并反馈。",
+      "network": "原因：连不上 B 站。检查一下网络，或者关掉代理。",
+      "rateLimited": "原因：B 站暂时拒绝了请求，会等几分钟再试。这段时间不要反复点连接。",
+      "other": "原因：B 站返回了没有预料到的结果。"
+    }
   }
 }

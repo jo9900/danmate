@@ -1,3 +1,4 @@
+import { useCloseGuard } from "../hooks/useCloseGuard";
 import { useGlobalShortcuts } from "../hooks/useGlobalShortcuts";
 import { useLiveEventsFeed } from "../hooks/useLiveEventsFeed";
 import { useSessionBootstrap } from "../hooks/useSessionBootstrap";
@@ -9,5 +10,6 @@ export function AppHosts(): null {
   useSessionBootstrap();
   useWidgetConfigSync();
   useGlobalShortcuts();
+  useCloseGuard();
   return null;
 }

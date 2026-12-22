@@ -74,7 +74,8 @@
     "disconnected": "未連線",
     "connecting": "連線中",
     "connected": "已連線",
-    "error": "連線出錯"
+    "error": "連線出錯",
+    "stopped": "已停止"
   },
   "actions": {
     "overlayOn": "懸浮視窗 開",
@@ -85,6 +86,19 @@
     "disconnectChat": "中斷彈幕",
     "stopLive": "下播",
     "stopLiveQuestion": "確定現在下播？",
-    "stopLiveConfirm": "確定下播"
+    "stopLiveConfirm": "確定下播",
+    "stopRetrying": "停止重連"
+  },
+  "connectionNotice": {
+    "error": "彈幕連線斷了，正在自動重連。",
+    "stopped": "彈幕連線已停止，不會再自動重連。",
+    "reason": {
+      "connectionLost": "原因：和彈幕伺服器的連線斷開了。",
+      "authRejected": "原因：彈幕伺服器沒有接受這次登入。",
+      "gaveUp": "連續多次沒有連上，為了不反覆請求 B 站已經停下。過幾分鐘再點「連線彈幕」；一直連不上的話，到「設定」裡匯出記錄檔並回報。",
+      "network": "原因：連不上 B 站。檢查一下網路，或者關掉代理。",
+      "rateLimited": "原因：B 站暫時拒絕了請求，會等幾分鐘再試。這段時間不要反覆點連線。",
+      "other": "原因：B 站回傳了沒有預料到的結果。"
+    }
   }
 }

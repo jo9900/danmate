@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
+import type { CommandError } from "./commandError";
+
 export { toCommandError, type CommandError } from "./commandError";
 
 export interface RoomInfo {
@@ -29,9 +31,12 @@ export interface AreaGroup {
 export interface StreamInfo {
   server: string;
   key: string;
+  /** Set when the stream started but the new title could not be saved. */
+  titleError?: CommandError;
 }
 
-export type DanmakuState = "disconnected" | "connecting" | "connected" | "error";
+/** `error` is still being retried; `stopped` stays down until the user connects again. */
+export type DanmakuState = "disconnected" | "connecting" | "connected" | "error" | "stopped";
 
 export interface DanmakuStatus {
   state: DanmakuState;
