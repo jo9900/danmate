@@ -38,6 +38,38 @@ The app has no server of its own. A sponsor QR code sits on the About screen.
   Chats take priority.
 - Hovering the message list pauses auto-scroll.
 
+## Go live (added 2026-12-22, decided by the owner)
+
+The first version includes going live. There is no official API for it, so it
+uses the same unofficial web interfaces other third-party tools use. It is
+implemented independently; no code from other projects.
+
+Navigation becomes: Go live · Live room · Read aloud · Overlay · Settings.
+
+Flow:
+
+1. **Enable** — the Go live screen starts locked. It explains in plain words
+   that this is not an official method and the account may be penalised. The
+   user ticks a confirmation and enables it. People who only want chat and
+   read-aloud never see a login.
+2. **Log in** — QR code shown in-app, scanned with the Bilibili mobile app.
+   States: waiting, scanned (confirm on phone), expired (refresh), done.
+   The login is stored only in the OS keychain. "Log out" deletes it.
+3. **Prepare** — title (remembers the last one), category picker (search,
+   recent categories first), then one "Go live" button.
+4. **Live** — server address and stream key, each with a copy button. The key
+   is masked by default with a "show" toggle and re-masks when the window loses
+   focus. Elapsed time. "Change title" works while live. "End stream" asks for
+   confirmation.
+5. **Errors** — login expired (back to step 2, title and category kept), face
+   verification required (show the QR or link Bilibili returns), category not
+   allowed, rate limited. Each says what to do next.
+
+The message source is replaceable behind one interface (connect, disconnect,
+message events), so chat can come either from the official Live Open Platform
+(identity code) or from the same login used to go live. When the user is
+logged in, the Connect step is skipped.
+
 ## Open questions
 
 - Danmaku source: the official Bilibili Live Open Platform welcomes individual
@@ -45,7 +77,8 @@ The app has no server of its own. A sponsor QR code sits on the About screen.
   ship inside an open-source client. Options: a tiny signing relay run by the
   author, or each user registers their own developer key. Needs a decision
   after registering on the platform.
-- Going live and fetching the stream key are left out of the first version:
-  there is no official API for them, and the unofficial route is what carries
-  the account-ban risk.
+- Which message source is the default: official platform (needs a signing
+  relay or per-user developer keys) or the go-live login (no extra setup, but
+  chat then also depends on unofficial interfaces).
+- Visual style is not chosen yet.
 - Tech stack is not chosen yet.
