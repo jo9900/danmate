@@ -1,0 +1,22 @@
+:root {
+  --color-bg: #0f1317;
+  --color-rail: #090c0f;
+  --color-panel: #171d23;
+  --color-panel-head: #1e262e;
+  --color-line: #2b353f;
+  --color-text: #eef2f5;
+  --color-text-sub: #93a0ac;
+  --color-accent: #ff6b3d;
+  --color-on-accent: #1f0a02;
+  --color-accent-soft: #3d1e12;
+  --color-danger: #e0364b;
+  --color-danger-text: #ff8a98;
+  --color-ok: #3ddc84;
+
+  --font-ui: -apple-system, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", Menlo, Consolas, monospace;
+
+  --radius-panel: 8px;
+  --radius-control: 8px;
+  --gap: 10px;
+}

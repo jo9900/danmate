@@ -1,0 +1,86 @@
+{
+  "nav": {
+    "room": "直播間",
+    "goLive": "開播",
+    "voice": "朗讀",
+    "overlay": "懸浮視窗",
+    "sponsor": "贊助",
+    "settings": "設定",
+    "label": "主導覽"
+  },
+  "room": {
+    "title": "直播間",
+    "notConnected": "未連線",
+    "chat": "彈幕",
+    "chatEmpty": "連線直播間後，彈幕會出現在這裡。",
+    "queue": "朗讀佇列",
+    "queueEmpty": "沒有在排隊的內容。",
+    "volume": "音量",
+    "goal": "目標",
+    "goalEmpty": "還沒有設定目標。",
+    "alerts": "提醒",
+    "alertsEmpty": "禮物、追蹤和上艦會出現在這裡。",
+    "stats": "本場資料",
+    "statsEmpty": "開播後開始統計。"
+  },
+  "goLive": {
+    "title": "開播",
+    "hint": "第一次使用，需要先開啟並登入",
+    "enable": "開啟開播",
+    "enableBody": "登入後可以直接在這裡填標題、選分區、開播和下播，並拿到推流位址和推流碼。",
+    "riskTitle": "開啟前請知道",
+    "riskBody": "這不是 B 站官方開放給第三方的方式。B 站可能隨時讓它失效，你的帳號也有被處罰的可能。風險由你自己的帳號承擔。",
+    "login": "掃碼登入",
+    "loginEmpty": "開啟後，這裡會顯示登入 QR Code。",
+    "start": "開始直播",
+    "statusOffline": "未開播"
+  },
+  "voice": {
+    "title": "朗讀",
+    "hint": "選一家語音服務，填你自己的 API Key",
+    "providers": "語音服務",
+    "providersEmpty": "還沒有配置語音服務。",
+    "config": "配置",
+    "configEmpty": "在左邊選一家語音服務。",
+    "rules": "讀什麼",
+    "rulesEmpty": "配置好語音服務後，可以在這裡選擇要讀的內容。"
+  },
+  "overlay": {
+    "title": "懸浮視窗",
+    "hint": "拖曳畫面裡的元件來擺位置",
+    "preview": "預覽",
+    "previewEmpty": "懸浮視窗和元件的預覽會出現在這裡。",
+    "widgets": "元件",
+    "widgetsEmpty": "還沒有元件。",
+    "style": "樣式",
+    "lock": "鎖定懸浮視窗"
+  },
+  "settings": {
+    "title": "設定",
+    "general": "通用",
+    "language": "語言",
+    "account": "帳號與連線",
+    "accountEmpty": "還沒有登入 B 站帳號。",
+    "shortcuts": "快速鍵",
+    "shortcutsEmpty": "快速鍵設定將出現在這裡。",
+    "data": "資料",
+    "dataEmpty": "本機還沒有儲存任何資料。"
+  },
+  "about": {
+    "title": "贊助與關於",
+    "sponsor": "贊助",
+    "sponsorTitle": "請作者喝杯奶茶",
+    "qrPlaceholder": "贊助 QR Code",
+    "sponsorBody": "Danmate 完全免費，所有功能都不收費。如果它幫到了你，歡迎隨意贊助。",
+    "about": "關於",
+    "appName": "Danmate 彈幕搭子",
+    "license": "MIT 授權條款開源",
+    "dataTitle": "你的資料在哪裡",
+    "dataBody": "登入資訊和各家的 API Key 只存在本機的系統鑰匙圈裡。Danmate 沒有自己的伺服器，不蒐集任何使用資料。",
+    "disclaimerTitle": "聲明",
+    "disclaimerBody": "Danmate 是個人開發的第三方工具，和哔哩哔哩沒有隸屬或合作關係。"
+  },
+  "status": {
+    "version": "版本"
+  }
+}
