@@ -1,6 +1,6 @@
 import type { LiveEventKind } from "../../types/liveEvent";
 import type { MinimaxSite, TtsProviderId } from "../../services/tts";
-import { sanitizeRecentVoices } from "./recentVoices";
+import { sanitizeRecentVoices, type RecentVoice } from "./recentVoices";
 
 export const SYSTEM_PROVIDER = "system";
 export type ProviderId = TtsProviderId | typeof SYSTEM_PROVIDER;
@@ -48,7 +48,7 @@ export interface VoiceSettings {
   /** 0–100 */
   volume: number;
   /** Voice ids that were saved or previewed successfully, newest first, per provider. Never keys. */
-  recentVoices: Record<TtsProviderId, string[]>;
+  recentVoices: Record<TtsProviderId, RecentVoice[]>;
 }
 
 export const HARD_QUEUE_LIMIT = 30;

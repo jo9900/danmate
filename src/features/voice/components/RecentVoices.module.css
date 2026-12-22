@@ -3,14 +3,16 @@
   padding: 0;
   list-style: none;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 6px;
 }
 
 .item {
-  max-width: 100%;
-  display: inline-flex;
+  min-height: 36px;
+  padding: 0 4px 0 0;
+  display: flex;
   align-items: center;
+  gap: 6px;
   border-radius: var(--radius-control);
   background: var(--color-panel-head);
   border: 1px solid var(--color-line);
@@ -21,21 +23,60 @@
 }
 
 .pick {
+  flex: 1;
   min-width: 0;
-  height: 26px;
-  padding: 0 4px 0 10px;
+  min-height: 34px;
+  padding: 0 10px;
   border: none;
   background: transparent;
   color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.pick:hover .note,
+.pick:hover .id {
+  color: var(--color-accent);
+}
+
+.note {
+  flex: none;
+  max-width: 50%;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.pick:hover {
-  color: var(--color-accent);
+.id {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick .id:only-child {
+  color: var(--color-text);
+}
+
+.noteForm {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 0 3px 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.noteInput {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
 }
 
 .forget {

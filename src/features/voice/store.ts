@@ -3,7 +3,7 @@ import { deleteSecret, hasSecret, setSecret } from "../../services/secrets";
 import { readSetting, writeSetting } from "../../services/settings";
 import type { TtsProviderId } from "../../services/tts";
 import { EMPTY_SNAPSHOT, type EngineSnapshot } from "./engine/voiceEngine";
-import { forgetVoice, rememberVoice } from "./recentVoices";
+import { forgetVoice, noteVoice, rememberVoice } from "./recentVoices";
 import {
   DEFAULT_SETTINGS,
   KEYED_PROVIDER_IDS,
@@ -34,6 +34,8 @@ interface VoiceState {
   /** Adds a voice id that just worked to the provider's recent list. */
   rememberVoice(provider: TtsProviderId, voice: string): void;
   forgetVoice(provider: TtsProviderId, voice: string): void;
+  /** Sets the user's own name for a remembered voice id; blank clears it. */
+  noteVoice(provider: TtsProviderId, voice: string, note: string): void;
   saveKey(provider: TtsProviderId, value: string): Promise<void>;
   removeKey(provider: TtsProviderId): Promise<void>;
   setPlayback(playback: EngineSnapshot): void;
@@ -97,6 +99,11 @@ export const useVoiceStore = create<VoiceState>()((set, get) => {
     forgetVoice(provider, voice) {
       const { recentVoices } = get().settings;
       updateSettings({ recentVoices: { ...recentVoices, [provider]: forgetVoice(recentVoices[provider], voice) } });
+    },
+
+    noteVoice(provider, voice, note) {
+      const { recentVoices } = get().settings;
+      updateSettings({ recentVoices: { ...recentVoices, [provider]: noteVoice(recentVoices[provider], voice, note) } });
     },
 
     async saveKey(provider, value) {

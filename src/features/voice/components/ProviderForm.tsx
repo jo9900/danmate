@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { Button } from "../../../components/Button";
 import { Panel } from "../../../components/Panel";
 import { SegmentedControl } from "../../../components/SegmentedControl";
+import { openExternal } from "../../../services/links";
 import type { MinimaxSite } from "../../../services/tts";
 import type { ProviderEditor } from "../hooks/useProviderEditor";
 import { PROVIDER_FIELDS, SPEED_RANGES } from "../providerFields";
@@ -15,6 +17,11 @@ import controls from "./controls.module.css";
 import styles from "./ProviderForm.module.css";
 
 const SPEED_STEP = 0.05;
+/** Where MiniMax lists its voices and their ids; the two sites have separate libraries. */
+const MINIMAX_VOICE_LIBRARY: Record<MinimaxSite, string> = {
+  cn: "https://www.minimax.cn/audio/voices",
+  intl: "https://www.minimax.io/audio/voices",
+};
 
 interface ProviderFormProps {
   editor: ProviderEditor;
@@ -25,6 +32,7 @@ export function ProviderForm({ editor }: ProviderFormProps) {
   const hasKey = useVoiceStore((state) => state.hasKey);
   const recentVoices = useVoiceStore((state) => state.settings.recentVoices);
   const forgetVoice = useVoiceStore((state) => state.forgetVoice);
+  const noteVoice = useVoiceStore((state) => state.noteVoice);
   const { selected, draft, change } = editor;
   const providerName = t(`providers.${selected}.name`);
   const speedRange = SPEED_RANGES[selected];
@@ -71,11 +79,22 @@ export function ProviderForm({ editor }: ProviderFormProps) {
               />
             ))}
           </div>
+          {selected === "minimax" && (
+            <div className={controls.field}>
+              <div>
+                <Button isSmall onClick={() => void openExternal(MINIMAX_VOICE_LIBRARY[draft.site]).catch(() => undefined)}>
+                  {t("form.minimaxLibrary")}
+                </Button>
+              </div>
+              <p className={controls.hint}>{t("form.minimaxLibraryHint")}</p>
+            </div>
+          )}
           <RecentVoices
             voices={recentVoices[selected]}
             current={draft.voice}
             onPick={(voice) => change({ voice })}
             onForget={(voice) => forgetVoice(selected, voice)}
+            onNote={(voice, note) => noteVoice(selected, voice, note)}
           />
         </>
       )}

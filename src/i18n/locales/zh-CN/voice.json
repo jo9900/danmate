@@ -49,7 +49,9 @@
     "systemVoiceMissing": "这台电脑没有可用的系统声音。",
     "keyNote": "Key 只存在本机的系统钥匙串里。朗读的费用由 {{provider}} 直接向你收取。",
     "systemNote": "用电脑自带的声音朗读，不联网，也不花钱。",
-    "previewNote": "试听和保存时，新填的 Key 会先存进系统钥匙串。"
+    "previewNote": "试听和保存时，新填的 Key 会先存进系统钥匙串。",
+    "minimaxLibrary": "打开 MiniMax 声音库",
+    "minimaxLibraryHint": "会用浏览器打开上面所选站点的声音库。在那里挑好声音，把它的 ID 复制回来填进音色栏。"
   },
   "fields": {
     "minimax": {
@@ -215,6 +217,12 @@
     "title": "最近用过的音色",
     "use": "改用 {{voice}}",
     "forget": "从列表里删掉 {{voice}}",
-    "hint": "点一下填回上面的音色栏。试听成功或保存过的才会记在这里，每家服务各记最近 10 个。"
+    "hint": "点一下填回上面的音色栏。试听成功或保存过的才会记在这里，每家服务各记最近 10 个。备注只是给你自己看的名字。",
+    "addNote": "加备注",
+    "editNote": "改备注",
+    "saveNote": "保存",
+    "cancelNote": "取消",
+    "notePlaceholder": "比如：清脆少女",
+    "noteFor": "{{voice}} 的备注"
   }
 }
