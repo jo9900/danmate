@@ -1,8 +1,12 @@
 pub mod events;
 pub mod logs;
+pub mod obs;
+pub mod overlay;
+pub mod platform;
 pub mod secrets;
 #[cfg(feature = "unofficial")]
 pub mod unofficial;
+pub mod widgets;
 
 use std::sync::Arc;
 

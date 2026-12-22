@@ -1,0 +1,299 @@
+:root {
+  --accent: #ff6b3d;
+  --on-accent: #1f0a02;
+  --text: #ffffff;
+  --name: #c5ccd3;
+  --backing-alpha: 0.6;
+  --backing: rgba(10, 10, 12, var(--backing-alpha));
+  --font-size: 16px;
+  --goal-progress: 0%;
+  --radius: 8px;
+  --gap: 12px;
+  --chat-width: 340px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  color: var(--text);
+  font-family: -apple-system, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: var(--font-size);
+  line-height: 1.4;
+}
+
+p,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.stage {
+  position: relative;
+  height: 100%;
+  padding: var(--gap);
+}
+
+/* Chat: rows are pinned to the bottom, so older rows leave through the top edge. */
+.chat {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-height: 100%;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--backing);
+  overflow: hidden;
+}
+
+.chat-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+}
+
+.chat-row {
+  padding: 2px 6px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  animation: row-in 180ms ease-out;
+}
+
+.chat-name {
+  margin-right: 0.5em;
+  color: var(--name);
+  font-weight: 600;
+}
+
+.chat-row.is-accent,
+.chat-row.is-accent .chat-name {
+  color: var(--accent);
+}
+
+.chat-row.is-super {
+  padding: 6px 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.chat-row.is-super .chat-name {
+  color: var(--on-accent);
+}
+
+.chat-price {
+  margin-right: 0.5em;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--on-accent);
+  color: var(--accent);
+}
+
+.alert {
+  width: fit-content;
+  min-width: 240px;
+  max-width: min(480px, 100%);
+  margin: 0 auto;
+  padding: 14px 24px 16px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  /* An alert has to stay readable even when the backing is set fully transparent. */
+  background: rgba(10, 10, 12, max(var(--backing-alpha), 0.85));
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: alert-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.alert.is-leaving {
+  opacity: 0;
+  transition: opacity 220ms ease-in;
+}
+
+.alert-heading {
+  color: var(--accent);
+  font-size: 0.9em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.alert-user {
+  font-size: 1.5em;
+  font-weight: 700;
+}
+
+.alert-detail {
+  color: var(--name);
+}
+
+.goal {
+  padding: 10px 14px 12px;
+  border-radius: var(--radius);
+  background: var(--backing);
+}
+
+.goal-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.goal-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goal-numbers {
+  color: var(--name);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.goal-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.goal-fill {
+  width: var(--goal-progress);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 400ms ease-out;
+}
+
+/* Single-part pages: the part fills the browser source. */
+.mode-alerts .stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mode-alerts .alert {
+  margin: 0;
+}
+
+.mode-chat .stage,
+.mode-goal .stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* Combined page: chat top right, alert top center, goal along the bottom. */
+.mode-all .chat {
+  position: absolute;
+  top: var(--gap);
+  right: var(--gap);
+  width: min(var(--chat-width), calc(100% - 2 * var(--gap)));
+  max-height: 62%;
+}
+
+.mode-all .alert {
+  position: absolute;
+  top: var(--gap);
+  left: 50%;
+  z-index: 1;
+  translate: -50% 0;
+}
+
+.mode-all .goal {
+  position: absolute;
+  right: var(--gap);
+  bottom: var(--gap);
+  left: var(--gap);
+}
+
+/* Narrow combined page (a small overlay window): stack the parts so the alert does not cover chat. */
+@media (max-width: 720px) {
+  .mode-all .stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .mode-all .chat,
+  .mode-all .alert,
+  .mode-all .goal {
+    position: static;
+    translate: none;
+  }
+
+  .mode-all .alert {
+    flex: none;
+    order: -1;
+  }
+
+  .mode-all .chat {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: none;
+    margin-left: auto;
+  }
+
+  .mode-all .goal {
+    flex: none;
+    margin-top: auto;
+  }
+}
+
+/* Overlay window while unlocked: show where it is and let the whole surface move it. */
+.move-handle {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  padding: 6px 10px;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: move;
+  user-select: none;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes alert-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-row,
+  .alert {
+    animation: none;
+  }
+
+  .alert.is-leaving,
+  .goal-fill {
+    transition: none;
+  }
+}
