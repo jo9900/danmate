@@ -1,0 +1,19 @@
+.facts {
+  margin: 0;
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fact {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.value {
+  margin: 0;
+  font-family: var(--font-mono);
+  color: var(--color-text);
+}

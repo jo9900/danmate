@@ -1,0 +1,153 @@
+{
+  "title": "開播",
+  "hintFirstTime": "第一次使用，需要先開啟並登入",
+  "hintReady": "填好標題和分區，按右下角開始",
+  "hintLive": "正在直播，下播按鈕在右下角",
+  "reminder": "開播用的不是 B 站官方開放的方式，帳號有被處罰的可能。你已在首次開啟時確認。",
+  "status": {
+    "label": "狀態",
+    "loggedOut": "未登入",
+    "offline": "未開播",
+    "live": "直播中",
+    "liveFor": "直播中 {{elapsed}}",
+    "room": "房間號",
+    "chat": "彈幕"
+  },
+  "connection": {
+    "disconnected": "未連線",
+    "connecting": "連線中",
+    "connected": "已連線",
+    "error": "連線出錯"
+  },
+  "gate": {
+    "panel": "開啟開播",
+    "heading": "在 Danmate 裡開播",
+    "body": "開啟並登入後，可以直接在這裡填標題、選分區、開播和下播，並取得伺服器位址和串流金鑰。彈幕也用同一個登入接收。",
+    "riskTitle": "開啟前，請先看完這四點",
+    "risk": {
+      "unofficial": {
+        "lead": "這不是 B 站官方提供的開播方式。",
+        "rest": "B 站沒有向第三方工具開放開播功能，Danmate 用的是非官方介面，隨時可能失效。"
+      },
+      "penalty": {
+        "lead": "你的帳號可能被處罰或停權。",
+        "rest": "包括警告、限制直播，甚至永久停權。沒有人能保證不會發生。"
+      },
+      "yourAccount": {
+        "lead": "風險落在掃描登入的那個帳號上。",
+        "rest": "後果由你自己承擔，Danmate 和作者沒有辦法替你申訴或挽回。"
+      },
+      "trySecondary": {
+        "lead": "建議先用分身帳號試。",
+        "rest": "確認沒有問題以後，再考慮用主要帳號。"
+      }
+    },
+    "confirm": "我已經看完上面四點，知道帳號可能被處罰或停權，仍然要開啟",
+    "enable": "開啟開播",
+    "keychainNote": "登入資訊只存在本機的系統鑰匙圈裡（macOS 鑰匙圈、Windows 認證管理員），不會上傳到任何地方。隨時可以登出並刪除。"
+  },
+  "login": {
+    "panel": "掃描登入",
+    "locked": "勾選確認並開啟後，這裡會顯示登入 QR Code。",
+    "heading": "已開啟，用右邊的 QR Code 登入",
+    "step1": "打開 B 站手機 App，點右上角的掃一掃",
+    "step2": "掃描右邊的 QR Code，然後在手機上按確認",
+    "step3": "登入成功後，這裡會變成填標題和分區的頁面",
+    "expiredNotice": "登入已過期，需要重新掃描。你填的標題和分區都還在。",
+    "scanHeading": "用 B 站手機 App 掃描",
+    "qrAlt": "B 站登入 QR Code",
+    "refreshQr": "重新整理 QR Code",
+    "phase": {
+      "loading": "正在取得 QR Code…",
+      "waiting": "等待掃描",
+      "scanned": "已掃描，請在手機上按確認",
+      "expired": "QR Code 已過期",
+      "done": "登入成功",
+      "error": "連不上 B 站，請檢查網路後重試"
+    }
+  },
+  "account": {
+    "fallbackName": "你的 B 站帳號",
+    "sub": "已掃描登入 · 登入資訊存在系統鑰匙圈裡",
+    "subWithUid": "UID {{uid}} · 登入資訊存在系統鑰匙圈裡",
+    "signOut": "登出",
+    "signOutQuestion": "確定登出？"
+  },
+  "info": {
+    "panel": "直播資訊",
+    "title": "直播標題",
+    "titlePlaceholder": "幫這場直播取個標題",
+    "connectChat": "開播後自動接收彈幕",
+    "connectChatSub": "用同一個登入，不用再貼身分碼",
+    "openOverlay": "開播後開啟懸浮視窗",
+    "openOverlaySub": "下播時自動收起",
+    "startVoice": "開播後開始朗讀",
+    "startVoiceSub": "朗讀處於暫停時，開播後自動繼續"
+  },
+  "area": {
+    "label": "分區",
+    "none": "還沒有選分區",
+    "path": "{{parent}} › {{name}}",
+    "change": "變更",
+    "close": "收合",
+    "search": "搜尋分區，例如「單機」",
+    "loadFailed": "分區清單沒有載入成功。",
+    "retry": "重試",
+    "noMatch": "找不到這個分區，換個關鍵字試試。",
+    "recent": "最近用過"
+  },
+  "stream": {
+    "panel": "串流資訊",
+    "server": "伺服器位址",
+    "key": "串流金鑰",
+    "afterStart": "開播後顯示",
+    "show": "顯示",
+    "hide": "隱藏",
+    "keyHint": "串流金鑰預設會遮蔽，視窗切到背景時會自動重新遮蔽。拿到串流金鑰就能用你的直播間開播，不要給別人看。"
+  },
+  "obs": {
+    "label": "OBS 連線",
+    "connected": "OBS 已連線",
+    "disconnected": "OBS 未連線",
+    "connectedSub": "透過 OBS 內建的 WebSocket，{{host}} 的 {{port}} 連接埠",
+    "connectedStreaming": "OBS 正在串流 · {{host}} 的 {{port}} 連接埠",
+    "disconnectedSub": "連上以後，開播時可以自動填好串流資訊並開始串流",
+    "edit": "修改",
+    "disconnect": "中斷連線",
+    "host": "位址",
+    "port": "連接埠",
+    "password": "密碼",
+    "passwordSaved": "已儲存，留空則不變更",
+    "passwordOptional": "沒設密碼就留空",
+    "connect": "連線",
+    "reconnect": "重新連線",
+    "connecting": "連線中…",
+    "autoPush": "開播時自動填進 OBS 並開始串流",
+    "autoPushSub": "不用複製貼上，串流金鑰不經過剪貼簿",
+    "manualHint": "想自己填時，關掉上面的開關，用複製按鈕手動填：OBS 設定 › 串流 › 服務選「自訂」。",
+    "manualHintDisconnected": "沒連上 OBS 時，用上面的複製按鈕手動填：OBS 設定 › 串流 › 服務選「自訂」。要連線 OBS，先在 OBS 的「工具 › WebSocket 伺服器設定」裡啟用伺服器。"
+  },
+  "faceAuth": {
+    "title": "B 站要求先做臉部驗證",
+    "step1": "用 B 站手機 App 掃描左邊的 QR Code",
+    "step2": "依手機上的提示完成臉部驗證",
+    "step3": "驗證通過後，回到這裡重新開播",
+    "noLink": "B 站這次沒有提供驗證連結，請到 B 站手機 App 的直播中心完成驗證。",
+    "retry": "已完成驗證，重新開播",
+    "dismiss": "關閉",
+    "qrAlt": "臉部驗證 QR Code"
+  },
+  "blocker": {
+    "noTitle": "先填直播標題",
+    "noArea": "先選分區"
+  },
+  "actions": {
+    "saveTitle": "只改標題",
+    "titleSaved": "標題已更新",
+    "start": "開始直播",
+    "starting": "正在開播…",
+    "stop": "下播",
+    "stopQuestion": "確定現在下播？",
+    "stopConfirm": "確定下播"
+  }
+}

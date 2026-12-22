@@ -8,6 +8,9 @@ const ICON_PATHS = {
     "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
     "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1",
   ],
+  copy: ["M9 9h10v10H9z", "M5 15V5h10"],
+  eye: ["M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z", "M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"],
+  lock: ["M6 11h12v9H6z", "M8.5 11V8a3.5 3.5 0 0 1 7 0v3"],
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

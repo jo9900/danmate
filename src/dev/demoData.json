@@ -1,0 +1,46 @@
+{
+  "room": {
+    "roomId": 23456789,
+    "title": "今晚把最终 boss 打掉",
+    "areaId": 236,
+    "areaName": "主机游戏",
+    "parentAreaId": 6,
+    "parentAreaName": "单机游戏",
+    "userName": "芝士年糕",
+    "followerCount": 4789
+  },
+  "areaGroups": [
+    { "id": 6, "name": "单机游戏", "areas": [
+      { "id": 236, "name": "主机游戏" }, { "id": 283, "name": "独立游戏" }, { "id": 795, "name": "动作游戏" }, { "id": 578, "name": "怀旧游戏" }
+    ] },
+    { "id": 2, "name": "网游", "areas": [ { "id": 86, "name": "英雄联盟" }, { "id": 107, "name": "其他网游" } ] },
+    { "id": 1, "name": "娱乐", "areas": [ { "id": 145, "name": "聊天室" }, { "id": 207, "name": "舞见" } ] }
+  ],
+  "recentAreas": [
+    { "id": 236, "name": "主机游戏", "parentId": 6, "parentName": "单机游戏" },
+    { "id": 107, "name": "其他网游", "parentId": 2, "parentName": "网游" },
+    { "id": 145, "name": "聊天室", "parentId": 1, "parentName": "娱乐" }
+  ],
+  "events": [
+    { "kind": "enter", "user": "路过的风" },
+    { "kind": "chat", "user": "芝士年糕", "text": "来了来了" },
+    { "kind": "chat", "user": "半糖去冰", "text": "主播晚上好" },
+    { "kind": "chat", "user": "阿尔法小狗", "text": "这把能过吗" },
+    { "kind": "gift", "user": "一只咸鱼", "giftName": "小心心", "count": 1, "priceCny": 0 },
+    { "kind": "follow", "user": "小熊软糖" },
+    { "kind": "gift", "user": "夜航船", "giftName": "小花花", "count": 10, "priceCny": 1 },
+    { "kind": "chat", "user": "南方有雨", "text": "草" },
+    { "kind": "chat", "user": "橘子汽水", "text": "哈哈哈哈哈哈哈" },
+    { "kind": "follow", "user": "北极光" },
+    { "kind": "chat", "user": "一只咸鱼", "text": "先打腿啊先打腿" },
+    { "kind": "guard", "user": "云边小卖部", "level": 3, "months": 1 },
+    { "kind": "superChat", "user": "山月记", "text": "生日快乐！今天能唱首歌吗", "priceCny": 30 },
+    { "kind": "chat", "user": "阿尔法小狗", "text": "？？？" },
+    { "kind": "chat", "user": "小熊软糖", "text": "这都能躲 awsl" },
+    { "kind": "chat", "user": "半糖去冰", "text": "下饭" },
+    { "kind": "chat", "user": "橘子汽水", "text": "背景音乐叫什么" },
+    { "kind": "gift", "user": "芝士年糕", "giftName": "辣条", "count": 5, "priceCny": 0 },
+    { "kind": "chat", "user": "南方有雨", "text": "再来一把" },
+    { "kind": "chat", "user": "一只咸鱼", "text": "稳了稳了" }
+  ]
+}

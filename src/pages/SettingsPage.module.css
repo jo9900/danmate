@@ -1,9 +1,0 @@
-.row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.rowLabel {
-  flex: 1;
-}

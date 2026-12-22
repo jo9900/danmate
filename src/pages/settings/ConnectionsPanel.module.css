@@ -1,0 +1,7 @@
+.tag {
+  padding: 4px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}

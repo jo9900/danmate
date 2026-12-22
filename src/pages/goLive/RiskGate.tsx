@@ -4,28 +4,39 @@ import { Button } from "../../components/Button";
 import { Panel } from "../../components/Panel";
 import styles from "./RiskGate.module.css";
 
+const RISK_POINTS = ["unofficial", "penalty", "yourAccount", "trySecondary"] as const;
+
 interface RiskGateProps {
   onAccept: () => void;
 }
 
+/** Go-live stays locked until the streamer has read the risks and ticked the box. */
 export function RiskGate({ onAccept }: RiskGateProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("live");
   const [isChecked, setIsChecked] = useState(false);
   return (
-    <Panel title={t("goLive.enable")}>
-      <p className={styles.text}>{t("goLive.enableBody")}</p>
+    <Panel title={t("gate.panel")}>
+      <strong className={styles.heading}>{t("gate.heading")}</strong>
+      <p className={styles.text}>{t("gate.body")}</p>
       <div className={styles.risk}>
-        <strong className={styles.riskTitle}>{t("goLive.riskTitle")}</strong>
-        <span>{t("goLive.riskBody")}</span>
+        <strong className={styles.riskTitle}>{t("gate.riskTitle")}</strong>
+        <ol className={styles.points}>
+          {RISK_POINTS.map((point) => (
+            <li key={point}>
+              <strong>{t(`gate.risk.${point}.lead`)}</strong>
+              {t(`gate.risk.${point}.rest`)}
+            </li>
+          ))}
+        </ol>
       </div>
       <label className={styles.confirm}>
         <input type="checkbox" checked={isChecked} onChange={(event) => setIsChecked(event.target.checked)} />
-        {t("goLive.riskConfirm")}
+        {t("gate.confirm")}
       </label>
-      <p className={styles.text}>{t("goLive.keychainNote")}</p>
       <Button variant="primary" className={styles.enable} disabled={!isChecked} onClick={onAccept}>
-        {t("goLive.enableAction")}
+        {t("gate.enable")}
       </Button>
+      <p className={styles.text}>{t("gate.keychainNote")}</p>
     </Panel>
   );
 }

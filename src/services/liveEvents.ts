@@ -2,6 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { LiveEvent, LiveEventInput } from "../types/liveEvent";
 
+export type { UnlistenFn };
+
 const LIVE_EVENT_NAME = "live-event";
 
 export function subscribeLiveEvents(handler: (event: LiveEvent) => void): Promise<UnlistenFn> {

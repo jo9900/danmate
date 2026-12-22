@@ -1,0 +1,38 @@
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.keys {
+  min-width: 96px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.capturing {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-family: var(--font-ui);
+}
+
+.problem {
+  font-size: 12px;
+  color: var(--color-danger-text);
+}

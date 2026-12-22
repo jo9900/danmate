@@ -1,0 +1,26 @@
+.list {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+}
+
+.item {
+  padding: 7px 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-sub);
+}

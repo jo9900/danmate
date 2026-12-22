@@ -12,3 +12,8 @@ export async function writeSetting<T>(key: string, value: T): Promise<void> {
   await store.set(key, value);
   await store.save();
 }
+
+export async function clearSettings(): Promise<void> {
+  await store.clear();
+  await store.save();
+}

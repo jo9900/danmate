@@ -1,0 +1,7 @@
+import { openUrl } from "@tauri-apps/plugin-opener";
+
+export const REPO_URL = "https://github.com/jo9900/danmate";
+export const ISSUES_URL = `${REPO_URL}/issues`;
+export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
+
+export const openExternal = (url: string) => openUrl(url);
