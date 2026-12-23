@@ -50,6 +50,9 @@ pub fn run() {
         // Must be the first plugin. A second copy would open a second chat
         // connection, read every line twice and move the widget server to another port.
         .plugin(tauri_plugin_single_instance::init(|app, _arguments, _directory| focus_main_window(app)))
+        // Remembers where each window was and how big, and puts it back when the
+        // window is created again, unless no connected display shows that spot any more.
+        .plugin(tauri_plugin_window_state::Builder::default().with_state_flags(overlay::REMEMBERED_WINDOW_STATE).build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
