@@ -20,6 +20,8 @@ const AREA_LIST_PATH: &str = "/room/v1/Area/getList";
 const ROOM_UPDATE_PATH: &str = "/room/v1/Room/update";
 const START_LIVE_PATH: &str = "/room/v1/Room/startLive";
 const STOP_LIVE_PATH: &str = "/room/v1/Room/stopLive";
+pub const DEVICE_ID_PATH: &str = "/x/web-frontend/getbuvid";
+const DEVICE_ID_COOKIE: &str = "buvid3";
 const FACE_AUTH_STATUS_PATH: &str = "/xlive/app-blink/v1/preLive/IsUserIdentifiedByFaceAuth";
 /// Bilibili's own verification page, opened in its phone app by scanning the address as a QR code.
 const FACE_AUTH_PAGE: &str = "https://www.bilibili.com/blackboard/live/face-auth-middle.html";
@@ -216,6 +218,25 @@ async fn face_auth_status(client: &ApiClient, pending: PendingFaceAuth) -> Resul
     Ok(status.is_identified)
 }
 
+#[derive(Deserialize)]
+struct DeviceIdData {
+    buvid: String,
+}
+
+/// The device id this install presents to Bilibili: asked for once, then kept
+/// and reused, the way a browser keeps the one it was given on its first visit.
+pub async fn ensure_device_id(client: &ApiClient) -> Result<String, CommandError> {
+    if let Some(known) = client.device_cookie(DEVICE_ID_COOKIE) {
+        return Ok(known);
+    }
+    let data: DeviceIdData = client
+        .get(&client.endpoints().main, DEVICE_ID_PATH, "", None)
+        .await?
+        .into_data()?;
+    client.remember_device_cookies([(DEVICE_ID_COOKIE.to_owned(), data.buvid.clone())]);
+    Ok(data.buvid)
+}
+
 fn now_secs() -> u64 {
     now_ms() / 1000
 }
@@ -366,6 +387,8 @@ pub async fn start_live(client: &ApiClient, area_id: u64, title: &str) -> Result
     let room = fetch_room(client, master.room_id).await?;
     let room_id = room.room_id;
     let title_error = save_title_before_start(client, &room, title).await?;
+    // A start without a known device id still works, so a failed lookup is not an error.
+    let _ = ensure_device_id(client).await;
     let version = fetch_client_version(client).await;
     let body = signed_form(
         &[
@@ -724,6 +747,32 @@ mod tests {
         // Asked with the pending check spelled out: other tests share the remembered one.
         let pending = PendingFaceAuth { room_id: TEST_ROOM_ID, code: 60043 };
         assert!(face_auth_status(&client, pending).await.unwrap());
+    }
+
+    #[tokio::test]
+    async fn live_start_presents_a_device_id_it_asked_for_once() {
+        let server = MockServer::start().await;
+        mount_own_room(&server).await;
+        mount_client_version(&server).await;
+        Mock::given(method("GET"))
+            .and(path(DEVICE_ID_PATH))
+            .respond_with(ok(json!({ "buvid": "DEVICE-1" })))
+            .expect(1)
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .and(path(START_LIVE_PATH))
+            .and(wiremock::matchers::header(
+                "cookie",
+                "SESSDATA=sessdata-for-tests; bili_jct=csrf-token-for-tests; DedeUserID=42; buvid3=DEVICE-1",
+            ))
+            .respond_with(ok(start_live_success()))
+            .expect(2)
+            .mount(&server)
+            .await;
+        let client = test_client(&server.uri());
+        start_live(&client, 236, "Game night").await.unwrap();
+        start_live(&client, 236, "Game night").await.unwrap();
     }
 
     #[tokio::test]

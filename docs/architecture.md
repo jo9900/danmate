@@ -32,6 +32,8 @@ Error codes: `network`, `notLoggedIn`, `loginExpired`, `needFaceAuth` (detail = 
 - Tauri event `danmaku-status` with `DanmakuStatus { state: "disconnected" | "connecting" | "connected" | "error" | "stopped", detail?: string }`
   `error` is retried with backoff; `stopped` is final until the next `danmaku_connect` (detail `loginExpired`, `notLoggedIn` or `gaveUp`). The backoff only resets after a connection lasted a minute, and eight failed attempts in a row end in `gaveUp`, so a broken setup cannot keep requesting Bilibili.
 
+Device identity: answers from Bilibili may set device cookies (`buvid3`, `buvid4`, `b_nut`, `LIVE_BUVID`). `ApiClient` keeps them in the same keychain entry as the login and sends them back on every request; when no `buvid3` is known, one is asked for once (`room::ensure_device_id`). Without this every start looked like a new device. Logging out forgets them.
+
 ## B. Platform (`obs.rs`, `overlay.rs`, `widgets/`, static pages in `src-tauri/widgets/`)
 
 Error codes: `obsUnreachable`, `obsAuthFailed`, `obsNotConnected`, `unexpected`.

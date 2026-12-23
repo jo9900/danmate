@@ -1,5 +1,7 @@
 //! QR code login, the same flow the Bilibili website uses.
 
+use std::collections::BTreeMap;
+
 use reqwest::header::{HeaderMap, SET_COOKIE, USER_AGENT};
 use serde::{Deserialize, Serialize};
 
@@ -60,6 +62,28 @@ pub struct LoginCookies {
     pub bili_jct: String,
     pub dede_user_id: String,
     pub refresh_token: String,
+    /// Device cookies Bilibili handed out (see `DEVICE_COOKIE_NAMES`), kept and
+    /// sent back the way a browser does, so this install stays the same device
+    /// to Bilibili from one run to the next.
+    #[serde(default)]
+    pub device: BTreeMap<String, String>,
+}
+
+/// The cookies by which Bilibili recognizes a device. Only these are kept from answers.
+pub const DEVICE_COOKIE_NAMES: [&str; 4] = ["buvid3", "buvid4", "b_nut", "LIVE_BUVID"];
+
+/// The device cookies among the `Set-Cookie` headers of an answer.
+pub fn device_cookies_in(headers: &HeaderMap) -> BTreeMap<String, String> {
+    let set_cookies = set_cookie_values(headers);
+    DEVICE_COOKIE_NAMES
+        .iter()
+        .filter_map(|name| Some(((*name).to_owned(), cookie_value(&set_cookies, name)?.to_owned())))
+        .collect()
+}
+
+pub fn save_cookies(cookies: &LoginCookies) -> Result<(), LoginError> {
+    let serialized = serde_json::to_string(cookies).map_err(|_| LoginError::Unexpected)?;
+    Ok(secrets::save(KEYCHAIN_ACCOUNT, &serialized)?)
 }
 
 #[derive(Debug, Serialize)]
@@ -106,6 +130,7 @@ fn extract_login_cookies(set_cookie_headers: &[&str], refresh_token: &str) -> Op
         bili_jct: cookie_value(set_cookie_headers, "bili_jct")?.to_owned(),
         dede_user_id: cookie_value(set_cookie_headers, "DedeUserID")?.to_owned(),
         refresh_token: refresh_token.to_owned(),
+        device: BTreeMap::new(),
     })
 }
 
@@ -152,10 +177,12 @@ pub async fn login_qr_poll(qrcode_key: String) -> Result<QrPollState, LoginError
     let data = envelope.data.ok_or(LoginError::Unexpected)?;
     let state = map_poll_code(data.code)?;
     if state == QrPollState::Done {
-        let cookies = extract_login_cookies(&set_cookie_values(&headers), &data.refresh_token)
+        let mut cookies = extract_login_cookies(&set_cookie_values(&headers), &data.refresh_token)
             .ok_or(LoginError::Unexpected)?;
-        let serialized = serde_json::to_string(&cookies).map_err(|_| LoginError::Unexpected)?;
-        secrets::save(KEYCHAIN_ACCOUNT, &serialized)?;
+        // Scanning again on the same computer is still the same device.
+        cookies.device = stored_cookies().ok().flatten().map(|stored| stored.device).unwrap_or_default();
+        cookies.device.extend(device_cookies_in(&headers));
+        save_cookies(&cookies)?;
     }
     Ok(state)
 }
@@ -207,6 +234,7 @@ mod tests {
                 bili_jct: "csrf-token".into(),
                 dede_user_id: "42".into(),
                 refresh_token: "refresh".into(),
+                device: BTreeMap::new(),
             }
         );
     }

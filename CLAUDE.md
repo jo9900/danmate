@@ -21,6 +21,7 @@ Tauri 2 (Rust, `src-tauri/`) + React 19 + TypeScript strict + Vite (`src/`).
 - Module boundaries and the command contract: `docs/architecture.md`. Design notes: `docs/design.md`.
 - State lives in zustand stores under `src/stores/`; the read-aloud feature is only imported through `src/features/voice/index.ts`.
 - Every live event goes through `events::EventBus`; never emit `live-event` directly.
+- Device cookies Bilibili sets (`buvid3`, `buvid4`, `b_nut`, `LIVE_BUVID`) are kept with the login and sent back on every request, like a browser; never invent, rotate or drop them, and never work around an identity check Bilibili asks for.
 - Requests to Bilibili are rationed: anything that retries must back off, cache what does not change, and stop after repeated failures (see `unofficial/danmaku.rs`).
 - Log through `logs::{info,warn,error}` and register any secret with `logs::register_secret` before it can reach a log line.
 - Dev-only URL switches: `?page=<id>`, `?demo=1|offline|login|faceAuth`, `&lang=zh-TW`. They do not exist in production builds.
