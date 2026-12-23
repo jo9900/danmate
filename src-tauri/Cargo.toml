@@ -48,8 +48,8 @@ tauri-plugin-window-state = "2"
 
 [features]
 default = ["unofficial"]
-# Bilibili login and go-live through non-public web interfaces.
-# Personal use only: build public releases with `--no-default-features`.
+# Login, chat connection and room management. Build with
+# `--no-default-features` to leave them out.
 unofficial = []
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
