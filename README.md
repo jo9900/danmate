@@ -49,6 +49,11 @@ npm test               # 前端测试；Rust 测试在 src-tauri 目录下运行
 
 觉得好用的话，欢迎[点个 Star ⭐](https://github.com/jo9900/danmate)，这是对作者最直接的鼓励。遇到问题或有想法，请到 [Issues](https://github.com/jo9900/danmate/issues) 反馈。
 
+## Jetstream Labs 的其他作品
+
+- [Rill](https://github.com/jo9900/Rill)：在 Windows 上把应用声音和麦克风混成一个虚拟麦克风。
+- [Auvra](https://auvra.jetstreamlabs.app/)：Mac 上的虚拟音频设备，把应用声音、麦克风和系统声音任意组合成一个设备，自带效果、场景、自动化和录音。
+
 ## 说明
 
 Danmate 是 Jetstream Labs 开发的第三方工具，和哔哩哔哩没有隶属或合作关系。部分功能使用非官方接口，使用前应用里会说明风险。付费语音服务的费用由服务商直接向你收取。
