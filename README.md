@@ -18,7 +18,7 @@
 
 ![悬浮窗](docs/images/overlay.png)
 
-觉得好用的话，欢迎点个 Star ⭐，这是对作者最直接的鼓励。
+觉得好用的话，欢迎[点个 Star ⭐](https://github.com/jo9900/danmate)，这是对作者最直接的鼓励。
 
 Danmate 是 Jetstream Labs 开发的第三方工具，和哔哩哔哩没有隶属或合作关系。开播功能用的不是 B 站官方开放的方式，使用前应用里会说明风险。
 
