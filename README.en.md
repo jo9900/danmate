@@ -2,7 +2,7 @@
 
 [简体中文](README.md) | English
 
-A desktop danmaku companion for Bilibili live streamers, on macOS and Windows. OBS does the capture and the streaming; Danmate does the rest. The interface is in Simplified and Traditional Chinese.
+A danmaku companion for Bilibili streamers who use OBS, on macOS and Windows. OBS does the capture and the streaming; Danmate does chat, read-aloud, the overlay and going live. The interface is in Simplified and Traditional Chinese.
 
 ![Live room](docs/images/room.png)
 
