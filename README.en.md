@@ -18,7 +18,7 @@ A danmaku companion for Bilibili streamers who use OBS, on macOS and Windows. OB
 
 ![Overlay](docs/images/overlay.png)
 
-If Danmate helps you, a Star ⭐ on this repository is the simplest way to say so.
+If Danmate helps you, [a Star ⭐ on this repository](https://github.com/jo9900/danmate) is the simplest way to say so.
 
 Danmate is a third-party tool developed by Jetstream Labs and is not affiliated with Bilibili. Going live uses interfaces Bilibili does not officially open to third parties; the app explains the risk before you turn it on.
 
