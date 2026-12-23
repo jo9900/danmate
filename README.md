@@ -2,7 +2,7 @@
 
 简体中文 | [English](README.en.md)
 
-B 站直播的桌面弹幕助手，支持 macOS 和 Windows。画面和推流交给 OBS，其余的交给 Danmate。
+给用 OBS 的 B 站主播的弹幕搭子，支持 macOS 和 Windows。画面和推流交给 OBS，弹幕、朗读、悬浮窗和开播交给 Danmate。
 
 ![直播间](docs/images/room.png)
 
