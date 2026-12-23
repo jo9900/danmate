@@ -4,7 +4,7 @@ Written from scratch. No code, assets or icons from any other danmaku tool are u
 
 ## What it is
 
-A free, MIT-licensed desktop app for Bilibili streamers on macOS and Windows.
+A free desktop app under the Apache License 2.0 for Bilibili streamers on macOS and Windows.
 Users pay their own text-to-speech provider directly with their own API key.
 The app has no server of its own. A sponsor QR code sits on the About screen.
 

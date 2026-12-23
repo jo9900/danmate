@@ -17,4 +17,4 @@ Danmate is an independent third-party tool and is not affiliated with Bilibili.
 
 ## License
 
-MIT
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
