@@ -8,7 +8,6 @@ import { SPONSOR_QR_SRC } from "./about/sponsorQr";
 import styles from "./AboutPage.module.css";
 
 const LINKS = [
-  { id: "repo", url: REPO_URL },
   { id: "issues", url: ISSUES_URL },
   { id: "license", url: LICENSE_URL },
 ] as const;
