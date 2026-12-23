@@ -1,10 +1,5 @@
 {
-  "title": "贊助與關於",
-  "sponsor": "贊助",
-  "sponsorTitle": "請作者喝杯熱美式",
-  "qrPlaceholder": "贊助 QR Code",
-  "qrAlt": "贊助 QR Code",
-  "sponsorBody": "Danmate 完全免費，所有功能都不收費。如果它幫到了你，歡迎隨意贊助。",
+  "title": "關於",
   "about": "關於",
   "appName": "Danmate 彈幕搭子",
   "versionLine": "版本 {{version}} · © 2026 Jetstream Labs · 以 Apache 2.0 授權條款開源",
@@ -15,6 +10,5 @@
   "issues": "回報問題",
   "license": "查看授權條款",
   "status": "版本 {{version}}",
-  "star": "去 GitHub 點個 Star",
-  "starHint": "不花錢，也是很大的支持。"
+  "star": "去 GitHub 點個 Star"
 }

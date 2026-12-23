@@ -2,11 +2,11 @@ import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "./Icon";
 import styles from "./NavRail.module.css";
 
-export const PAGE_IDS = ["room", "goLive", "voice", "overlay", "sponsor", "settings"] as const;
+export const PAGE_IDS = ["room", "goLive", "voice", "overlay", "about", "settings"] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 
 const PRIMARY_PAGES: readonly PageId[] = ["room", "goLive", "voice", "overlay"];
-const SECONDARY_PAGES: readonly PageId[] = ["sponsor", "settings"];
+const SECONDARY_PAGES: readonly PageId[] = ["about", "settings"];
 
 interface NavRailProps {
   current: PageId;
