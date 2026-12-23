@@ -15,5 +15,7 @@
   "repo": "GitHub 仓库",
   "issues": "反馈问题",
   "license": "查看许可证",
-  "status": "版本 {{version}}"
+  "status": "版本 {{version}}",
+  "star": "去 GitHub 点个 Star",
+  "starHint": "不花钱，也是很大的支持。"
 }

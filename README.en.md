@@ -16,6 +16,8 @@ A desktop danmaku companion for Bilibili live streamers, on macOS and Windows. O
 
 ![Overlay](docs/images/overlay.png)
 
+If Danmate helps you, a Star ⭐ on this repository is the simplest way to say so.
+
 Danmate is an independent third-party tool and is not affiliated with Bilibili. Going live uses interfaces Bilibili does not officially open to third parties; the app explains the risk before you turn it on.
 
 ## License

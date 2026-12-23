@@ -15,5 +15,7 @@
   "repo": "GitHub 儲存庫",
   "issues": "回報問題",
   "license": "查看授權條款",
-  "status": "版本 {{version}}"
+  "status": "版本 {{version}}",
+  "star": "去 GitHub 點個 Star",
+  "starHint": "不花錢，也是很大的支持。"
 }
