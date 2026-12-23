@@ -2,7 +2,7 @@
 name = "danmate"
 version = "0.1.5"
 description = "Desktop danmaku companion for Bilibili live streamers"
-authors = ["jo9900"]
+authors = ["Jetstream Labs"]
 license = "Apache-2.0"
 edition = "2024"
 

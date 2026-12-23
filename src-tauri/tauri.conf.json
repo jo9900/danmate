@@ -33,6 +33,8 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "publisher": "Jetstream Labs",
+    "copyright": "Copyright 2026 Jetstream Labs"
   }
 }
