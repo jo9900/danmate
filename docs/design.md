@@ -6,7 +6,7 @@ Written from scratch. No code, assets or icons from any other danmaku tool are u
 
 A free desktop app under the Apache License 2.0 for Bilibili streamers on macOS and Windows.
 Users pay their own text-to-speech provider directly with their own API key.
-The app has no server of its own. A sponsor QR code sits on the About screen.
+The app has no server of its own and takes no payments; the About screen links to the repository for a star.
 
 ## Screens
 
@@ -25,7 +25,7 @@ The app has no server of its own. A sponsor QR code sits on the About screen.
 4. **Overlay** — always-on-top translucent window. Unlocked: drag and resize.
    Locked: click-through, no border. Opacity and font size sliders. Global
    shortcuts on both platforms. A local URL for an OBS browser source.
-5. **About and sponsor** — sponsor QR placeholder, update status, data
+5. **About** — star link, update status, data
    handling, non-affiliation statement, links.
 
 ## Rules that matter

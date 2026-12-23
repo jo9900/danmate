@@ -15,7 +15,7 @@ const PAGES: Record<PageId, () => React.JSX.Element> = {
   goLive: GoLivePage,
   voice: VoicePage,
   overlay: OverlayPage,
-  sponsor: AboutPage,
+  about: AboutPage,
   settings: SettingsPage,
 };
 

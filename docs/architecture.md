@@ -62,5 +62,5 @@ Error codes: `noKey`, `authFailed`, `quota`, `network`, `unexpected`.
 
 ## D. Screens (`src/pages/`, `src/stores/`, `src/services/{bilibili,obs,overlay,widgets}.ts`)
 
-Live room, go live, overlay, settings, sponsor and about. Imports the voice
+Live room, go live, overlay, settings and about. Imports the voice
 feature only through `src/features/voice/index.ts`.

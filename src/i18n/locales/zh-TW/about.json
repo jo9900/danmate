@@ -1,20 +1,14 @@
 {
-  "title": "贊助與關於",
-  "sponsor": "贊助",
-  "sponsorTitle": "請作者喝杯熱美式",
-  "qrPlaceholder": "贊助 QR Code",
-  "qrAlt": "贊助 QR Code",
-  "sponsorBody": "Danmate 完全免費，所有功能都不收費。如果它幫到了你，歡迎隨意贊助。",
+  "title": "關於",
   "about": "關於",
   "appName": "Danmate 彈幕搭子",
   "versionLine": "版本 {{version}} · © 2026 Jetstream Labs · 以 Apache 2.0 授權條款開源",
   "dataTitle": "你的資料在哪裡",
   "dataBody": "登入資訊和各家的 API Key 只存在本機的系統鑰匙圈裡。彈幕文字只會傳給你自己選的語音服務用來合成聲音。Danmate 沒有自己的伺服器，不蒐集任何使用資料。",
   "disclaimerTitle": "聲明",
-  "disclaimerBody": "Danmate 是個人開發的第三方工具，和嗶哩嗶哩沒有隸屬或合作關係。開播功能用的不是 B 站官方開放的方式，帳號有被處罰的可能，風險由登入的帳號承擔。朗讀的費用由你選的語音服務商收取。",
+  "disclaimerBody": "Danmate 是 Jetstream Labs 開發的第三方工具，和嗶哩嗶哩沒有隸屬或合作關係。開播功能用的不是 B 站官方開放的方式，帳號有被處罰的可能，風險由登入的帳號承擔。朗讀的費用由你選的語音服務商收取。",
   "issues": "回報問題",
   "license": "查看授權條款",
   "status": "版本 {{version}}",
-  "star": "去 GitHub 點個 Star",
-  "starHint": "不花錢，也是很大的支持。"
+  "star": "去 GitHub 點個 Star"
 }

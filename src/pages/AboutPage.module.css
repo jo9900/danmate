@@ -1,36 +1,3 @@
-.sponsorTitle {
-  text-align: center;
-  font-size: 18px;
-}
-
-.qr {
-  flex: none;
-  align-self: center;
-  width: 220px;
-  height: 220px;
-  border-radius: 12px;
-  background: var(--color-qr-surface);
-  color: var(--color-qr-text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.qrImage {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.centered {
-  margin: 0;
-  text-align: center;
-  color: var(--color-text-sub);
-  line-height: 1.6;
-}
-
 .identity {
   display: flex;
   align-items: center;
@@ -65,12 +32,6 @@
 
 .links {
   display: flex;
-  gap: 10px;
-}
-
-.star {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
 }
