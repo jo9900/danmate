@@ -13,17 +13,16 @@ use tokio::task::JoinHandle;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 
-use super::api::{form_encode, ApiClient, CommandError, ErrorCode};
+use super::api::{ApiClient, CommandError, ErrorCode};
 use super::messages::parse_command;
 use super::packet::{self, Packet};
-use super::room::{fetch_nav, own_room_id};
+use super::room::{ensure_device_id, fetch_nav, own_room_id};
 use super::wbi;
 use crate::events::{now_ms, EventBus};
 use crate::logs;
 
 pub const STATUS_EVENT_NAME: &str = "danmaku-status";
 
-const BUVID_PATH: &str = "/x/web-frontend/getbuvid";
 const STREAM_INFO_PATH: &str = "/xlive/web-room/v1/index/getDanmuInfo";
 const STREAM_INFO_TYPE: &str = "0";
 const STREAM_INFO_WEB_LOCATION: &str = "444.8";
@@ -78,7 +77,6 @@ impl DanmakuStatus {
 pub struct StreamIdentity {
     uid: u64,
     room_id: u64,
-    buvid: String,
 }
 
 pub type IdentityCache = Arc<tokio::sync::Mutex<Option<StreamIdentity>>>;
@@ -118,11 +116,6 @@ impl Default for Timing {
 }
 
 #[derive(Deserialize)]
-struct BuvidData {
-    buvid: String,
-}
-
-#[derive(Deserialize)]
 struct StreamInfoData {
     token: String,
     #[serde(default)]
@@ -133,14 +126,6 @@ struct StreamInfoData {
 struct StreamHost {
     host: String,
     wss_port: u16,
-}
-
-async fn fetch_buvid(client: &ApiClient) -> Result<String, CommandError> {
-    let data: BuvidData = client
-        .get(&client.endpoints().main, BUVID_PATH, "", None)
-        .await?
-        .into_data()?;
-    Ok(data.buvid)
 }
 
 fn stream_urls(hosts: &[StreamHost]) -> Vec<String> {
@@ -156,11 +141,7 @@ async fn stream_identity(client: &ApiClient, cache: &IdentityCache) -> Result<St
     if let Some(identity) = cached.as_ref().filter(|identity| identity.uid == uid) {
         return Ok(identity.clone());
     }
-    let identity = StreamIdentity {
-        uid,
-        room_id: own_room_id(client).await?,
-        buvid: fetch_buvid(client).await?,
-    };
+    let identity = StreamIdentity { uid, room_id: own_room_id(client).await? };
     *cached = Some(identity.clone());
     Ok(identity)
 }
@@ -168,7 +149,9 @@ async fn stream_identity(client: &ApiClient, cache: &IdentityCache) -> Result<St
 pub async fn fetch_stream_target(client: &ApiClient, cache: &IdentityCache) -> Result<StreamTarget, CommandError> {
     let nav = fetch_nav(client).await?;
     let keys = nav.wbi_keys.ok_or_else(|| CommandError::unexpected("no signing keys"))?;
-    let StreamIdentity { uid, room_id, buvid } = stream_identity(client, cache).await?;
+    let StreamIdentity { uid, room_id } = stream_identity(client, cache).await?;
+    // The connection info is only handed out to a request that carries a device id.
+    ensure_device_id(client).await?;
     let params = [
         ("id", room_id.to_string()),
         ("type", STREAM_INFO_TYPE.to_owned()),
@@ -177,9 +160,8 @@ pub async fn fetch_stream_target(client: &ApiClient, cache: &IdentityCache) -> R
     let borrowed: Vec<(&str, &str)> = params.iter().map(|(key, value)| (*key, value.as_str())).collect();
     let query = wbi::signed_query(&borrowed, &keys, now_ms() / 1000)
         .ok_or_else(|| CommandError::unexpected("signing keys unusable"))?;
-    let cookie = form_encode(&[("buvid3", &buvid)]);
     let info: StreamInfoData = client
-        .get(&client.endpoints().live, STREAM_INFO_PATH, &query, Some(&cookie))
+        .get(&client.endpoints().live, STREAM_INFO_PATH, &query, None)
         .await?
         .into_data()?;
     logs::register_secret(&info.token);
@@ -563,7 +545,7 @@ mod tests {
         let server = MockServer::start().await;
         mount_nav(&server).await;
         mount_own_room(&server).await;
-        Mock::given(method("GET")).and(path(BUVID_PATH)).respond_with(ok(json!({ "buvid": "TEST-BUVID" }))).mount(&server).await;
+        Mock::given(method("GET")).and(path(crate::unofficial::room::DEVICE_ID_PATH)).respond_with(ok(json!({ "buvid": "TEST-BUVID" }))).mount(&server).await;
         let info = json!({
             "group": "live",
             "token": TEST_TOKEN,
@@ -790,7 +772,7 @@ mod tests {
         let server = MockServer::start().await;
         mount_nav(&server).await;
         mount_own_room(&server).await;
-        Mock::given(method("GET")).and(path(BUVID_PATH)).respond_with(ok(json!({ "buvid": "TEST-BUVID" }))).mount(&server).await;
+        Mock::given(method("GET")).and(path(crate::unofficial::room::DEVICE_ID_PATH)).respond_with(ok(json!({ "buvid": "TEST-BUVID" }))).mount(&server).await;
         Mock::given(method("GET"))
             .and(path(STREAM_INFO_PATH))
             .respond_with(ok(json!({ "token": TEST_TOKEN, "host_list": [] })))
@@ -802,7 +784,7 @@ mod tests {
         fetch_stream_target(&client, &cache).await.unwrap();
         let requests = server.received_requests().await.unwrap();
         let count = |wanted: &str| requests.iter().filter(|request| request.url.path() == wanted).count();
-        assert_eq!(count(BUVID_PATH), 1);
+        assert_eq!(count(crate::unofficial::room::DEVICE_ID_PATH), 1);
         assert_eq!(count(STREAM_INFO_PATH), 2);
         assert_eq!(requests.len(), 7);
     }

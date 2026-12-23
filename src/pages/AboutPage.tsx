@@ -36,6 +36,10 @@ export function AboutPage() {
           <strong className={styles.sponsorTitle}>{t("sponsorTitle")}</strong>
           <SponsorQr />
           <p className={styles.centered}>{t("sponsorBody")}</p>
+          <div className={styles.star}>
+            <Button onClick={() => openLink(REPO_URL)}>{t("star")}</Button>
+            <span className={styles.sub}>{t("starHint")}</span>
+          </div>
         </Panel>
       </div>
       <Panel title={t("about")}>

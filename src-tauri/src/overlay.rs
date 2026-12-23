@@ -2,6 +2,7 @@
 
 use serde::Serialize;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri_plugin_window_state::{AppHandleExt, StateFlags};
 
 use crate::logs;
 use crate::platform::CommandError;
@@ -9,6 +10,9 @@ use crate::widgets::Widgets;
 
 pub const OVERLAY_LABEL: &str = "overlay";
 const MAIN_LABEL: &str = "main";
+/// What is kept between runs for every window: place and size, not whether it was showing.
+pub const REMEMBERED_WINDOW_STATE: StateFlags =
+    StateFlags::POSITION.union(StateFlags::SIZE).union(StateFlags::MAXIMIZED);
 const LOG_SCOPE: &str = "overlay";
 const WINDOW_TITLE: &str = "Danmate overlay";
 const DEFAULT_WIDTH: f64 = 520.0;
@@ -26,6 +30,13 @@ pub struct OverlayStatus {
 fn window_error(error: tauri::Error) -> CommandError {
     logs::error(LOG_SCOPE, &error.to_string());
     CommandError::unexpected(error)
+}
+
+/// Writes window places to disk now, so a crash or a forced quit later does not lose them.
+fn remember_window_places(app: &AppHandle) {
+    if let Err(error) = app.save_window_state(REMEMBERED_WINDOW_STATE) {
+        logs::warn(LOG_SCOPE, &format!("window places not saved: {error}"));
+    }
 }
 
 fn overlay_url(widgets: &Widgets) -> Result<WebviewUrl, CommandError> {
@@ -84,6 +95,7 @@ pub async fn overlay_hide(app: AppHandle) -> Result<(), CommandError> {
     let Some(window) = app.get_webview_window(OVERLAY_LABEL) else {
         return Ok(());
     };
+    remember_window_places(&app);
     window.hide().map_err(window_error)
 }
 
@@ -99,6 +111,8 @@ pub async fn overlay_set_locked(
     let Some(window) = app.get_webview_window(OVERLAY_LABEL) else {
         return Ok(());
     };
+    // Locking is what people do right after placing the overlay.
+    remember_window_places(&app);
     window.set_ignore_cursor_events(locked).map_err(window_error)
 }
 

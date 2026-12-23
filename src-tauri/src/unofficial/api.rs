@@ -1,7 +1,9 @@
 //! Authenticated HTTP client for Bilibili's web interfaces, and the error
 //! type every command in this module returns.
 
-use reqwest::header::{CONTENT_TYPE, COOKIE, REFERER, USER_AGENT};
+use std::sync::Mutex;
+
+use reqwest::header::{HeaderMap, CONTENT_TYPE, COOKIE, REFERER, USER_AGENT};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
@@ -184,7 +186,11 @@ pub fn deserialize_lenient_u64<'de, D: Deserializer<'de>>(deserializer: D) -> Re
 pub struct ApiClient {
     http: reqwest::Client,
     endpoints: Endpoints,
-    cookies: LoginCookies,
+    /// Behind a lock because answers can add device cookies while requests are being built.
+    cookies: Mutex<LoginCookies>,
+    csrf: String,
+    /// False in tests, which must not write to the real keychain.
+    keeps_device_cookies: bool,
 }
 
 impl ApiClient {
@@ -195,14 +201,59 @@ impl ApiClient {
         let http = reqwest::Client::builder()
             .timeout(std::time::Duration::from_secs(REQUEST_TIMEOUT_SECS))
             .build()?;
-        Ok(Self { http, endpoints, cookies })
+        let csrf = cookies.bili_jct.clone();
+        Ok(Self { http, endpoints, cookies: Mutex::new(cookies), csrf, keeps_device_cookies: false })
     }
 
     pub fn from_keychain() -> Result<Self, CommandError> {
         let cookies = login::stored_cookies()
             .map_err(|error| CommandError::unexpected(error.to_string()))?
             .ok_or_else(|| CommandError::new(ErrorCode::NotLoggedIn))?;
-        Self::new(cookies, Endpoints::default())
+        Ok(Self { keeps_device_cookies: true, ..Self::new(cookies, Endpoints::default())? })
+    }
+
+    fn login(&self) -> std::sync::MutexGuard<'_, LoginCookies> {
+        self.cookies.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    pub fn device_cookie(&self, name: &str) -> Option<String> {
+        self.login().device.get(name).cloned()
+    }
+
+    /// Keeps device cookies for later requests and later runs. Returns whether anything changed.
+    pub fn remember_device_cookies(&self, found: impl IntoIterator<Item = (String, String)>) -> bool {
+        let mut cookies = self.login();
+        let mut is_changed = false;
+        for (name, value) in found {
+            if value.is_empty() || cookies.device.get(&name) == Some(&value) {
+                continue;
+            }
+            cookies.device.insert(name, value);
+            is_changed = true;
+        }
+        if is_changed && self.keeps_device_cookies {
+            // Another client may have stored a device cookie this one has not seen yet.
+            if let Ok(Some(stored)) = login::stored_cookies() {
+                for (name, value) in stored.device {
+                    cookies.device.entry(name).or_insert(value);
+                }
+            }
+            if let Err(error) = login::save_cookies(&cookies) {
+                logs::warn(LOG_SCOPE, &format!("device cookies not saved: {error}"));
+            }
+        }
+        is_changed
+    }
+
+    fn keep_device_cookies_from(&self, headers: &HeaderMap) {
+        let found = login::device_cookies_in(headers);
+        if found.is_empty() {
+            return;
+        }
+        let names = found.keys().cloned().collect::<Vec<_>>().join(", ");
+        if self.remember_device_cookies(found) {
+            logs::info(LOG_SCOPE, &format!("device cookies kept: {names}"));
+        }
     }
 
     pub fn endpoints(&self) -> &Endpoints {
@@ -210,25 +261,29 @@ impl ApiClient {
     }
 
     pub fn csrf(&self) -> &str {
-        &self.cookies.bili_jct
+        &self.csrf
     }
 
     pub fn uid(&self) -> Result<u64, CommandError> {
-        self.cookies
+        self.login()
             .dede_user_id
             .parse()
             .map_err(|_| CommandError::new(ErrorCode::LoginExpired))
     }
 
     fn cookie_header(&self, extra: Option<&str>) -> String {
-        let base = format!(
+        let cookies = self.login();
+        let mut header = format!(
             "SESSDATA={}; bili_jct={}; DedeUserID={}",
-            self.cookies.sessdata, self.cookies.bili_jct, self.cookies.dede_user_id
+            cookies.sessdata, cookies.bili_jct, cookies.dede_user_id
         );
-        match extra {
-            Some(extra) => format!("{base}; {extra}"),
-            None => base,
+        for (name, value) in &cookies.device {
+            header.push_str(&format!("; {name}={value}"));
         }
+        if let Some(extra) = extra {
+            header.push_str(&format!("; {extra}"));
+        }
+        header
     }
 
     fn prepare(&self, request: reqwest::RequestBuilder, extra_cookie: Option<&str>) -> reqwest::RequestBuilder {
@@ -272,6 +327,7 @@ impl ApiClient {
     ) -> Result<ApiResponse, CommandError> {
         let response = request.send().await?;
         let status = response.status();
+        self.keep_device_cookies_from(response.headers());
         let body = response.bytes().await?;
         let Ok(parsed) = serde_json::from_slice::<ApiResponse>(&body) else {
             logs::warn(LOG_SCOPE, &format!("{method} {path} -> http {status}, body is not JSON"));
@@ -307,6 +363,7 @@ pub mod test_support {
             bili_jct: TEST_CSRF.into(),
             dede_user_id: TEST_UID.to_string(),
             refresh_token: "refresh-for-tests".into(),
+            device: Default::default(),
         }
     }
 
@@ -449,5 +506,34 @@ mod tests {
         let client = test_client("http://127.0.0.1:1");
         let error = client.get("http://127.0.0.1:1", "/ping", "", None).await.unwrap_err();
         assert_eq!(error, CommandError::new(ErrorCode::Network));
+    }
+
+    #[tokio::test]
+    async fn device_cookies_from_an_answer_are_sent_back_on_later_requests() {
+        let server = MockServer::start().await;
+        let answer = ResponseTemplate::new(200)
+            .set_body_json(json!({ "code": 0, "data": {} }))
+            .append_header("set-cookie", "LIVE_BUVID=AUTO123; Path=/; Domain=example.test; Max-Age=31536000")
+            .append_header("set-cookie", "tracking=nope; Path=/");
+        Mock::given(method("GET")).and(path("/first")).respond_with(answer).mount(&server).await;
+        Mock::given(method("GET"))
+            .and(path("/second"))
+            .and(header("cookie", "SESSDATA=sessdata-for-tests; bili_jct=csrf-token-for-tests; DedeUserID=42; LIVE_BUVID=AUTO123"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "code": 0, "data": {} })))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let client = test_client(&server.uri());
+        client.get(&server.uri(), "/first", "", None).await.unwrap();
+        assert_eq!(client.device_cookie("LIVE_BUVID").as_deref(), Some("AUTO123"));
+        assert_eq!(client.device_cookie("tracking"), None);
+        client.get(&server.uri(), "/second", "", None).await.unwrap();
+    }
+
+    #[test]
+    fn an_older_stored_login_without_device_cookies_still_loads() {
+        let stored = r#"{"sessdata":"a","bili_jct":"b","dede_user_id":"1","refresh_token":"c"}"#;
+        let cookies: LoginCookies = serde_json::from_str(stored).unwrap();
+        assert!(cookies.device.is_empty());
     }
 }

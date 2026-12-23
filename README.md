@@ -1,20 +1,27 @@
 # Danmate 弹幕搭子
 
-A desktop companion for Bilibili live streamers on macOS and Windows: shows live chat, gifts and Super Chats, reads them aloud with the text-to-speech provider of your choice, and floats an always-on-top overlay over your game.
+简体中文 | [English](README.en.md)
 
-Status: first version, not yet tried with a real Bilibili account. See [docs/design.md](docs/design.md), [docs/architecture.md](docs/architecture.md) and the tester checklist in [docs/trial-checklist.zh.md](docs/trial-checklist.zh.md).
+B 站直播的桌面弹幕助手，支持 macOS 和 Windows。画面和推流交给 OBS，其余的交给 Danmate。
 
-## Development
+![直播间](docs/images/room.png)
 
-```
-npm install
-npm run tauri dev
-```
+- **看弹幕：** 弹幕、礼物、醒目留言、上舰、关注集中在一个窗口，本场数据和粉丝目标一眼可见。
+- **读弹幕：** 用电脑自带的声音免费朗读，也可以填自己的 Key 用 MiniMax、Azure、ElevenLabs 或 OpenAI 兼容接口。
+- **悬浮窗：** 弹幕和礼物提醒浮在游戏上面，锁定后鼠标直接穿过；同样的组件可以放进 OBS。
+- **开播：** 扫码登录，选分区、填标题，一键开播，推流码自动填进 OBS。
+- **数据只在本机：** 登录信息和 Key 存在系统钥匙串里，Danmate 没有服务器，不收集数据。
 
-Requires Node and a Rust toolchain.
+**下载：** 到 [Releases 页面](https://github.com/jo9900/danmate/releases) 下载最新的安装包，macOS 用 dmg，Windows 用 exe。
 
-Danmate is an independent third-party tool and is not affiliated with Bilibili.
+![朗读](docs/images/voice.png)
+
+![悬浮窗](docs/images/overlay.png)
+
+觉得好用的话，欢迎点个 Star ⭐，这是对作者最直接的鼓励。
+
+Danmate 是独立的第三方工具，和哔哩哔哩没有隶属或合作关系。开播功能用的不是 B 站官方开放的方式，使用前应用里会说明风险。
 
 ## License
 
-MIT
+Copyright 2026 Jetstream Labs. Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).

@@ -67,3 +67,10 @@
   display: flex;
   gap: 10px;
 }
+
+.star {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}

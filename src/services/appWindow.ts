@@ -6,7 +6,10 @@ import type { UnlistenFn } from "@tauri-apps/api/event";
  * Asks before the main window closes whenever `question` returns a text;
  * closing goes ahead when it returns null or the user confirms.
  */
-export function guardWindowClose(question: () => { title: string; message: string } | null): Promise<UnlistenFn> {
+export async function guardWindowClose(
+  question: () => { title: string; message: string } | null,
+): Promise<UnlistenFn> {
+  // Async so that running outside the desktop app rejects instead of throwing into the caller.
   return getCurrentWindow().onCloseRequested(async (event) => {
     const asked = question();
     if (asked === null) return;

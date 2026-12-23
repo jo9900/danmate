@@ -1,13 +1,13 @@
 {
   "title": "赞助与关于",
   "sponsor": "赞助",
-  "sponsorTitle": "请作者喝杯奶茶",
+  "sponsorTitle": "请作者喝杯热美式",
   "qrPlaceholder": "赞助二维码",
   "qrAlt": "赞助二维码",
   "sponsorBody": "Danmate 完全免费，所有功能都不收费。如果它帮到了你，欢迎随意赞助。",
   "about": "关于",
   "appName": "Danmate 弹幕搭子",
-  "versionLine": "版本 {{version}} · MIT 许可证开源",
+  "versionLine": "版本 {{version}} · © 2026 Jetstream Labs · 以 Apache 2.0 许可证开源",
   "dataTitle": "你的数据在哪里",
   "dataBody": "登录信息和各家的 API Key 只存在本机的系统钥匙串里。弹幕文字只会发给你自己选的语音服务用来合成声音。Danmate 没有自己的服务器，不收集任何使用数据。",
   "disclaimerTitle": "声明",
@@ -15,5 +15,7 @@
   "repo": "GitHub 仓库",
   "issues": "反馈问题",
   "license": "查看许可证",
-  "status": "版本 {{version}}"
+  "status": "版本 {{version}}",
+  "star": "去 GitHub 点个 Star",
+  "starHint": "不花钱，也是很大的支持。"
 }
