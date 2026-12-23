@@ -49,6 +49,11 @@ Built with Tauri 2, React and TypeScript.
 
 If Danmate helps you, [a Star ⭐ on this repository](https://github.com/jo9900/danmate) is the simplest way to say so. Problems and ideas are welcome in [Issues](https://github.com/jo9900/danmate/issues).
 
+## More from Jetstream Labs
+
+- [Rill](https://github.com/jo9900/Rill): mix app and microphone audio into one virtual microphone on Windows.
+- [Auvra](https://auvra.jetstreamlabs.app/): a virtual audio device for Mac that turns any combination of app audio, microphones and system sound into one device, with effects, scenes, automation and recording built in.
+
 ## Notes
 
 Danmate is a third-party tool developed by Jetstream Labs and is not affiliated with Bilibili. Some features use unofficial interfaces; the app explains the risk before you turn them on. Paid voice services bill you directly.
