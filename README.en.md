@@ -2,46 +2,21 @@
 
 [简体中文](README.md) | English
 
-A desktop danmaku companion for Bilibili live streamers, on macOS and Windows. OBS does the capture and the streaming; Danmate handles going live, following chat, reading it aloud, and an overlay that floats over your game. The interface is in Simplified and Traditional Chinese.
+A desktop danmaku companion for Bilibili live streamers, on macOS and Windows. OBS does the capture and the streaming; Danmate does the rest. The interface is in Simplified and Traditional Chinese.
 
-![Live room: chat, gifts, Super Chats and session numbers](docs/images/room.png)
+![Live room](docs/images/room.png)
 
-## What it does
+- **Follow chat:** chat, gifts, Super Chats, guard purchases and follows in one window, with session numbers and a follower goal.
+- **Hear chat:** read aloud for free with your computer's voices, or bring your own key for MiniMax, Azure, ElevenLabs or an OpenAI-compatible service.
+- **Overlay:** chat and gift alerts float over your game, and the mouse passes through once locked; the same widgets work in OBS.
+- **Go live:** log in with a QR code, pick an area and a title, start with one click, and the stream key is filled into OBS.
+- **Data stays on your computer:** login and keys live in the system keychain; Danmate has no server and collects nothing.
 
-**A whole stream in one window**
-- Chat, gifts, Super Chats, guard purchases, follows and viewers entering appear as they happen, with a filter per kind.
-- Gifts and guard purchases are listed separately, so chat cannot push them out of sight.
-- Chat count, gift count and new follows for the session are always visible, and a follower goal shows your progress.
+![Read-aloud](docs/images/voice.png)
 
-**Chat read aloud**
-- Reads with the voices built into your computer: free, no account needed.
-- For better voices, bring your own key: MiniMax, Azure Speech, ElevenLabs and OpenAI-compatible services are supported.
-- Gifts, Super Chats and guard purchases are read first; emoji-only, repeated and very long messages are skipped; you can block words and mute users.
-- When a voice service fails, the built-in voice takes over, so reading never stalls.
-- Voices you used are remembered and can carry a note, so switching back takes one click.
+![Overlay](docs/images/overlay.png)
 
-![Read-aloud: pick a voice service and decide what is read](docs/images/voice.png)
-
-**An overlay over your game**
-- Chat box, gift alerts and goal bar stay on top, so one screen is enough to play and follow chat.
-- Lock it and the mouse passes straight through; its place and size are remembered.
-- The same widgets work as browser sources in OBS, so viewers see them too.
-- Opacity and font size are adjustable, and viewers entering get a one-line notice that merges when the room is busy.
-
-![Overlay: choose widgets, adjust the style, or put them in OBS](docs/images/overlay.png)
-
-**Go live without opening the website**
-- Log in with a QR code, pick an area, type a title, then start and stop with one click.
-- With OBS connected, the server address and stream key are filled in and the stream starts by itself.
-- When Bilibili asks for face verification, you scan the code inside the app and the start continues once it is done.
-
-**Yours stays yours**
-- Your login and your API keys are kept only in the system keychain on your computer.
-- Danmate has no server of its own and collects no usage data.
-
-## Notes
-
-Danmate is an independent third-party tool and is not affiliated with Bilibili. Going live uses interfaces Bilibili does not officially open to third parties; the app explains the risk before you turn it on. Paid voice services bill you directly.
+Danmate is an independent third-party tool and is not affiliated with Bilibili. Going live uses interfaces Bilibili does not officially open to third parties; the app explains the risk before you turn it on.
 
 ## License
 
