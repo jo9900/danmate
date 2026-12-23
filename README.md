@@ -1,8 +1,9 @@
 # Danmate 弹幕搭子
 
+简体中文 | [English](README.en.md)
+
 B 站直播的桌面弹幕助手，支持 macOS 和 Windows。画面和推流交给 OBS，Danmate 负责开播、看弹幕、读弹幕，以及盖在游戏上的悬浮窗。
 
-*Desktop danmaku companion for Bilibili live streamers: go live, follow chat, have it read aloud, and float an overlay over your game.*
 
 ![直播间：弹幕、礼物、醒目留言和本场数据](docs/images/room.png)
 
