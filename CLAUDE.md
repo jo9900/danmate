@@ -30,6 +30,7 @@ Tauri 2 (Rust, `src-tauri/`) + React 19 + TypeScript strict + Vite (`src/`).
 
 - `release` is the default branch and holds what testers get. Never delete it.
 - Development happens on `dev`; installers for testers are built from the branch being tested with the `Build installers` workflow.
+- A version is published by merging `dev` into `release`, tagging `v<version>` there and attaching the dmg, the exe and a zip of the exe to a GitHub Release of that tag.
 
 ## Commands
 

@@ -12,6 +12,8 @@ A desktop danmaku companion for Bilibili live streamers, on macOS and Windows. O
 - **Go live:** log in with a QR code, pick an area and a title, start with one click, and the stream key is filled into OBS.
 - **Data stays on your computer:** login and keys live in the system keychain; Danmate has no server and collects nothing.
 
+**Download:** get the latest installer from the [Releases page](https://github.com/jo9900/danmate/releases): the dmg for macOS, the exe for Windows.
+
 ![Read-aloud](docs/images/voice.png)
 
 ![Overlay](docs/images/overlay.png)

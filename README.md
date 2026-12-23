@@ -12,6 +12,8 @@ B 站直播的桌面弹幕助手，支持 macOS 和 Windows。画面和推流交
 - **开播：** 扫码登录，选分区、填标题，一键开播，推流码自动填进 OBS。
 - **数据只在本机：** 登录信息和 Key 存在系统钥匙串里，Danmate 没有服务器，不收集数据。
 
+**下载：** 到 [Releases 页面](https://github.com/jo9900/danmate/releases) 下载最新的安装包，macOS 用 dmg，Windows 用 exe。
+
 ![朗读](docs/images/voice.png)
 
 ![悬浮窗](docs/images/overlay.png)
