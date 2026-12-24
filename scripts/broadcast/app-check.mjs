@@ -146,6 +146,16 @@ async function connect() {
     await browser?.close();
     await sleep(500);
   }
+  console.log(await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/list`).then((answer) => answer.text(), String));
+  const script = `
+    Get-CimInstance Win32_Process | Where-Object Name -match 'danmate|webview' | Select-Object ProcessId, Name, CommandLine | Format-List
+    Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2 } -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $picture = New-Object System.Drawing.Bitmap $size.Width, $size.Height
+    [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+    $picture.Save('${resolve(out).replaceAll("\\", "/")}/desktop.png')`;
+  console.log(execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }));
   throw new Error("the app did not open its window");
 }
 

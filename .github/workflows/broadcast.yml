@@ -62,10 +62,10 @@ jobs:
           path: artifacts
           retention-days: 7
 
-  # The real installer and the real interface. This is also the build that is handed out.
-  app:
+  # The build that is handed out.
+  installer:
     runs-on: windows-2025
-    timeout-minutes: 75
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -76,7 +76,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-          cache-on-failure: true
       - run: npm ci
       - run: npm test
       - run: npm run tauri build -- --bundles nsis
@@ -85,6 +84,18 @@ jobs:
           name: danmate-windows
           path: src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
+
+  # Installs that build and uses it through its real interface.
+  app:
+    needs: installer
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: danmate-windows
+          path: installer
       - name: Set up sound, media and FFmpeg
         run: ./scripts/broadcast/prepare.ps1
       - name: Install and use the app
