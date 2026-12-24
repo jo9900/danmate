@@ -61,7 +61,7 @@
     ],
     "mixPeak": 0.5,
     "soundBreaks": 0,
-    "encoder": {"name": "Sample Encoder", "isHardware": true, "encoded": 259200, "dropped": 3, "cardMemoryMb": 210},
+    "encoder": {"name": "Sample Encoder", "isHardware": true, "encoded": 259200, "dropped": 3, "delayMs": 18, "cardMemoryMb": 210},
     "outlet": {"state": "live", "failure": "none", "sentKbps": 6080, "targetKbps": 6000, "delayMs": 38, "worstDelayMs": 61, "skipped": 0, "reconnects": 0},
     "seconds": 4320
   }

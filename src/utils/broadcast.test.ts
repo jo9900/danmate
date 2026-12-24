@@ -93,7 +93,7 @@ describe("findTroubles", () => {
     expect(findTroubles(withOutlet({ state: "failed", failure: "network" }), true, 6000)).toEqual(["unreachable"]);
     expect(findTroubles(withOutlet({ targetKbps: 3000 }), true, 6000)).toEqual(["slowNetwork"]);
     expect(findTroubles({ ...STATUS, picture: "gone" }, true, 6000)).toEqual(["pictureGone"]);
-    const encoder = { name: "", isHardware: true, encoded: 900, dropped: 100, cardMemoryMb: null };
+    const encoder = { name: "", isHardware: true, encoded: 900, dropped: 100, delayMs: 20, cardMemoryMb: null };
     expect(findTroubles({ ...STATUS, encoder }, true, 6000)).toEqual(["slowComputer"]);
   });
 });

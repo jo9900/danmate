@@ -337,22 +337,21 @@ impl Painter {
         draw: impl Fn(Area),
     ) -> Result<()> {
         let context = &graphics.context;
+        // Also for the captured picture: edges and corners of windows can be transparent.
+        unsafe { context.OMSetBlendState(&self.over, None, u32::MAX) };
         if let Some(source) = source {
             let area = fit(source.width, source.height, width, height);
             let whole = Area { left: 0, top: 0, width: source.width, height: source.height };
             self.prepare(graphics, source.texture, whole, area.width)?;
-            unsafe { context.OMSetBlendState(None, None, u32::MAX) };
             draw(area);
         }
         if let Some((texture, areas)) = layer {
-            unsafe { context.OMSetBlendState(&self.over, None, u32::MAX) };
             let (layer_width, layer_height) = size_of_texture(texture);
             for area in areas {
                 let target = area.scaled((layer_width, layer_height), (width, height));
                 self.prepare(graphics, texture, *area, target.width)?;
                 draw(target);
             }
-            unsafe { context.OMSetBlendState(None, None, u32::MAX) };
         }
         self.release(context);
         Ok(())
@@ -409,6 +408,7 @@ impl Painter {
 
     fn release(&self, context: &ID3D11DeviceContext) {
         unsafe {
+            context.OMSetBlendState(None, None, u32::MAX);
             context.OMSetRenderTargets(None, None);
             context.PSSetShaderResources(0, Some(&[None]));
             context.Flush();

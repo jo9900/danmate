@@ -125,7 +125,7 @@ struct Worker {
     /// Who waits to hear whether encoding started.
     answer: Option<Sender<std::result::Result<(), BroadcastError>>>,
     preview: Option<PreviewSink>,
-    /// Counted by encoders that ended during this broadcast.
+    /// Counted by encoders that ended during this broadcast, and pictures that were never drawn in time.
     encoder_before: EncoderStatus,
 }
 
@@ -186,6 +186,9 @@ impl Worker {
             let fps = self.format.as_ref().map_or(PREVIEW_FPS, |format| format.fps);
             let pace = Duration::from_secs(1) / fps;
             let now = self.clock.blocks_since(pace);
+            if fps == last_fps && now > index + MAX_CATCH_UP && setup.encoder.is_some() {
+                self.encoder_before.dropped += now - index;
+            }
             if fps != last_fps || now > index + MAX_CATCH_UP {
                 index = now + 1;
                 last_fps = fps;
@@ -291,6 +294,7 @@ impl Worker {
             is_hardware: encoder.is_hardware,
             encoded: self.encoder_before.encoded + encoder.encoded(),
             dropped: self.encoder_before.dropped + encoder.dropped(),
+            delay_ms: encoder.delay_ms(),
             card_memory_mb: setup.graphics.memory_mb(),
         });
         self.status.lock().unwrap_or_else(PoisonError::into_inner).encoder = encoder;

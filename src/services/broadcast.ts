@@ -88,6 +88,8 @@ export interface EncoderStatus {
   isHardware: boolean;
   encoded: number;
   dropped: number;
+  /** From the screen to the finished picture. */
+  delayMs: number;
   cardMemoryMb: number | null;
 }
 

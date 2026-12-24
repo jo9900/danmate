@@ -63,6 +63,7 @@ struct State {
     has_failed: AtomicBool,
     dropped: AtomicU64,
     encoded: AtomicU64,
+    delay_ms: AtomicU32,
     bits_per_second: AtomicU32,
     output: Output,
 }
@@ -222,6 +223,11 @@ impl VideoEncoder {
         self.state.dropped.load(Ordering::Relaxed)
     }
 
+    /// Of the latest picture.
+    pub fn delay_ms(&self) -> u32 {
+        self.state.delay_ms.load(Ordering::Relaxed)
+    }
+
     pub fn encoded(&self) -> u64 {
         self.state.encoded.load(Ordering::Relaxed)
     }
@@ -256,6 +262,7 @@ impl State {
             has_failed: AtomicBool::new(false),
             dropped: AtomicU64::new(0),
             encoded: AtomicU64::new(0),
+            delay_ms: AtomicU32::new(0),
             bits_per_second: AtomicU32::new(format.video_kbps * 1000),
             output,
         })
@@ -371,6 +378,7 @@ impl State {
             pending.captured.pop_front().map_or_else(Instant::now, |(_, captured)| captured)
         };
         self.encoded.fetch_add(1, Ordering::Relaxed);
+        self.delay_ms.store(captured.elapsed().as_millis() as u32, Ordering::Relaxed);
         let data = bytes_of(sample)?;
         let is_key = is_keyframe(&data);
         let header = if is_key { ParameterSets::find(&data).or_else(|| self.header()) } else { None };

@@ -168,6 +168,8 @@ pub struct EncoderStatus {
     pub is_hardware: bool,
     pub encoded: u64,
     pub dropped: u64,
+    /// From the screen to the finished picture.
+    pub delay_ms: u32,
     /// Memory of the graphics card in use, when the card tells.
     pub card_memory_mb: Option<u32>,
 }
