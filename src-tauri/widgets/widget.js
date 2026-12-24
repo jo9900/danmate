@@ -8,7 +8,6 @@ const ALERT_VISIBLE_MS = 4000;
 const ALERT_LEAVE_MS = 240;
 const ALERT_GAP_MS = 200;
 const DEFAULT_LANGUAGE = "zh-CN";
-const MODES = ["chat", "alerts", "goal", "all"];
 
 // The only fixed words on the widgets. Everything else comes from the live room.
 const WORDS = {
@@ -38,10 +37,6 @@ const WORDS = {
   },
 };
 
-const pathMode = window.location.pathname.split("/").pop();
-const mode = MODES.includes(pathMode) ? pathMode : "all";
-const isOverlay = new URLSearchParams(window.location.search).has("overlay");
-
 const elements = {
   chat: document.getElementById("chat"),
   chatRows: document.getElementById("chat-rows"),
@@ -68,10 +63,6 @@ function words() {
   return WORDS[config?.language] ?? WORDS[DEFAULT_LANGUAGE];
 }
 
-function hasPart(part) {
-  return mode === "all" || mode === part;
-}
-
 function formatPrice(priceCny) {
   return `¥${Number(priceCny.toFixed(2))}`;
 }
@@ -94,7 +85,7 @@ function span(className, text) {
 
 function renderChatVisibility() {
   const hasRows = elements.chatRows.childElementCount > 0;
-  elements.chat.hidden = !(hasPart("chat") && config.showChat && hasRows);
+  elements.chat.hidden = !(config.showChat && hasRows);
 }
 
 function appendChatRow(className, parts) {
@@ -201,15 +192,15 @@ function queueAlert(alert) {
 
 function handleLiveEvent(event) {
   if (!config) return;
-  if (hasPart("chat") && config.showChat && config.showEnter && event.kind === "enter") {
+  if (config.showChat && config.showEnter && event.kind === "enter") {
     queueEnter(event);
     return;
   }
-  if (hasPart("chat") && config.showChat) {
+  if (config.showChat) {
     const row = chatRowFor(event);
     if (row) appendChatRow(row.className, row.parts);
   }
-  if (hasPart("alerts") && config.showAlerts) {
+  if (config.showAlerts) {
     const alert = alertFor(event);
     if (alert) queueAlert(alert);
   }
@@ -217,7 +208,7 @@ function handleLiveEvent(event) {
 
 function renderGoal() {
   const goal = config.goal;
-  const isShown = hasPart("goal") && config.showGoal && goal !== null;
+  const isShown = config.showGoal && goal !== null;
   elements.goal.hidden = !isShown;
   if (!isShown) return;
   const ratio = goal.target > 0 ? Math.min(Math.max(goal.current / goal.target, 0), 1) : 0;
@@ -244,13 +235,9 @@ function applyOverlayLock(state) {
 }
 
 function start() {
-  document.body.classList.add(`mode-${mode}`);
-  // One connection per page: a browser allows six to this server, shared by all widget pages.
   const source = new EventSource("/stream");
   source.addEventListener("config", (message) => applyConfig(JSON.parse(message.data)));
-  if (isOverlay) {
-    source.addEventListener("overlay", (message) => applyOverlayLock(JSON.parse(message.data)));
-  }
+  source.addEventListener("overlay", (message) => applyOverlayLock(JSON.parse(message.data)));
   source.onmessage = (message) => handleLiveEvent(JSON.parse(message.data));
 }
 

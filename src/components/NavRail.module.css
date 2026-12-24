@@ -9,21 +9,8 @@
   gap: 6px;
 }
 
-.logo {
-  width: 30px;
-  height: 30px;
-  margin: 7px auto;
-  border-radius: 9px;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: 800;
-  font-size: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .item {
+  position: relative;
   height: 52px;
   border: none;
   border-radius: 8px;
@@ -55,4 +42,14 @@
 
 .spacer {
   flex: 1;
+}
+
+.alert {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-danger);
 }

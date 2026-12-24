@@ -1,0 +1,12 @@
+.small {
+  display: block;
+  width: 36px;
+  height: 36px;
+  margin: 4px auto;
+}
+
+.large {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}

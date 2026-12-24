@@ -5,6 +5,8 @@ const KNOWN_CODES = [
   "noKey",
   "authFailed",
   "quota",
+  "rateLimited",
+  "rejected",
   "network",
   "unexpected",
   "playback",

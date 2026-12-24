@@ -4,6 +4,7 @@ import type { LiveEventKind } from "../../../types/liveEvent";
 import { useVoiceStore } from "../store";
 import type { ReadRules } from "../types";
 import { NumberRow } from "./NumberRow";
+import { SentenceEditor } from "./SentenceEditor";
 import { TagListEditor } from "./TagListEditor";
 import { ToggleRow } from "./ToggleRow";
 import styles from "./RulesPanel.module.css";
@@ -31,7 +32,14 @@ export function RulesPanel() {
           onChange={(checked) => update({ kinds: { ...rules.kinds, [kind]: checked } })}
         />
       ))}
+      <SentenceEditor />
       <hr className={styles.divider} />
+      <ToggleRow
+        title={t("rules.readChatNames")}
+        hint={t("rules.readChatNamesHint")}
+        checked={rules.readChatNames}
+        onChange={(readChatNames) => update({ readChatNames })}
+      />
       <ToggleRow
         title={t("rules.limitQueue")}
         hint={t("rules.limitQueueHint", { count: rules.queueLimit })}

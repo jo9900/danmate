@@ -7,7 +7,7 @@ import {
   toCommandError,
   type CommandError,
 } from "../services/bilibili";
-import { pushObsStream, stopObsStream } from "../services/obs";
+import { connectBroadcast, prepareBroadcast, stopBroadcast, type BroadcastFormat } from "../services/broadcast";
 import type { AreaChoice } from "../utils/areas";
 import { useLiveStore } from "./liveStore";
 import { useOverlayStore } from "./overlayStore";
@@ -18,8 +18,7 @@ export interface StartLiveOptions {
   title: string;
   connectChat: boolean;
   openOverlay: boolean;
-  /** Push the address and key into OBS and start its stream. */
-  pushToObs: boolean;
+  format: BroadcastFormat;
 }
 
 /** Runs a follow-up step; a failure is collected instead of stopping the flow. */
@@ -41,56 +40,60 @@ function failFlow(reason: unknown): boolean {
   return false;
 }
 
-/** Goes live, then runs the optional follow-up steps. Resolves to whether the stream started. */
+/**
+ * Gets the encoder ready, goes live and starts sending, then runs the optional
+ * follow-up steps. A stream that is already live is picked up again.
+ * Resolves to whether the stream started.
+ */
 export async function runStartLive(options: StartLiveOptions): Promise<boolean> {
   const session = useSessionStore.getState();
   session.setFlowResult(null, []);
   let stream;
   try {
+    await prepareBroadcast(options.format);
     stream = await startLive(options.area.id, options.title);
+    await connectBroadcast(stream.server, stream.key);
   } catch (reason) {
+    await stopBroadcast().catch(() => undefined);
     return failFlow(reason);
   }
-  useLiveStore.getState().resetSession();
-  session.setLive(stream, dayjs().valueOf());
+  if (!session.isLive) useLiveStore.getState().resetSession();
+  session.setLive(session.liveStartedAtMs ?? dayjs().valueOf());
 
   const warnings: CommandError[] = [];
   if (stream.titleError) warnings.push(stream.titleError);
-  if (options.pushToObs) {
-    const isPushed = await attempt(warnings, () => pushObsStream(stream.server, stream.key, true));
-    useSessionStore.setState({ obsStartedByUs: isPushed });
-    void session.refreshObs();
-  }
   if (options.connectChat) await attempt(warnings, connectDanmaku);
   if (options.openOverlay) {
     const overlay = useOverlayStore.getState();
     const wasVisible = overlay.status.visible;
     const isShown = await attempt(warnings, () => overlay.setVisible(true));
-    useSessionStore.setState({ overlayOpenedByUs: isShown && !wasVisible });
+    if (!wasVisible) useSessionStore.setState({ overlayOpenedByUs: isShown });
   }
   session.setFlowResult(null, warnings);
   void session.refreshRoom();
   return true;
 }
 
-/** Ends the stream, then undoes what the start flow set up. Resolves to whether the stream ended. */
+/**
+ * Stops sending at once, ends the stream, then undoes what the start flow set up.
+ * Resolves to whether the stream ended.
+ */
 export async function runStopLive(): Promise<boolean> {
   const session = useSessionStore.getState();
   session.setFlowResult(null, []);
+  await stopBroadcast().catch(() => undefined);
   try {
     await stopLive();
   } catch (reason) {
     return failFlow(reason);
   }
-  const { obsStartedByUs, overlayOpenedByUs } = session;
+  const { overlayOpenedByUs } = session;
   session.setOffline();
 
   const warnings: CommandError[] = [];
-  if (obsStartedByUs) await attempt(warnings, stopObsStream);
   await attempt(warnings, disconnectDanmaku);
   if (overlayOpenedByUs) await attempt(warnings, () => useOverlayStore.getState().setVisible(false));
   session.setFlowResult(null, warnings);
-  void session.refreshObs();
   void session.refreshRoom();
   return true;
 }

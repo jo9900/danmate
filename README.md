@@ -1,17 +1,25 @@
-# Danmate 弹幕搭子
+<img src="docs/images/logo.png" alt="" width="96" />
+
+# 直播搭子 StreamerPal
 
 简体中文 | [English](README.en.md)
 
-给用 OBS 的 B 站主播的弹幕搭子，支持 macOS 和 Windows。画面和推流交给 OBS，弹幕、朗读和悬浮窗交给 Danmate。免费，开源。
+给 B 站主播的直播搭子：抓画面、混声音、开播、看弹幕、读弹幕都在一个软件里，不用另开 OBS。免费，开源。原名 Danmate。
 
-![直播间](docs/images/room.png)
+![开播](docs/images/go-live.png)
 
 ## 功能
 
+- **开播（Windows）：** 选一个窗口或整个屏幕，加上游戏、麦克风、语音软件或虚拟声卡的声音，填好标题和分区就能直播。最高 1080p 60 帧，优先用显卡编码，网络变差时自动降低码率。
+- **画面上的弹幕：** 弹幕框、礼物提醒和目标进度条直接显示在直播画面里，在预览里拖动就能调位置和大小。
 - **看弹幕：** 弹幕、礼物、醒目留言、上舰、关注集中在一个窗口，本场数据和粉丝目标一眼可见。
-- **读弹幕：** 用电脑自带的声音免费朗读，也可以填自己的 Key 用 MiniMax、Azure、ElevenLabs 或 OpenAI 兼容接口。
-- **悬浮窗：** 弹幕和礼物提醒浮在游戏上面，锁定后鼠标直接穿过；同样的组件可以放进 OBS。
-- **数据只在本机：** 登录信息和 Key 存在系统钥匙串里，Danmate 没有服务器，不收集数据。
+- **读弹幕：** 用电脑自带的声音免费朗读，也可以填自己的 Key 用 MiniMax、Azure、ElevenLabs 或 OpenAI 兼容接口。感谢的句子可以自己写；用 MiniMax 时还能调语气、音效和读音词典。
+- **悬浮窗：** 弹幕和礼物提醒浮在游戏上面，锁定后鼠标直接穿过。
+- **数据只在本机：** 登录信息和 Key 存在系统钥匙串里，StreamerPal 没有服务器，不收集数据。
+
+macOS 版目前没有推流，看弹幕、朗读和悬浮窗都可以用。
+
+![直播间](docs/images/room.png)
 
 ![朗读](docs/images/voice.png)
 
@@ -19,18 +27,24 @@
 
 ## 下载和安装
 
-到 [Releases 页面](https://github.com/jo9900/danmate/releases/latest) 下载最新版：macOS 下载 `.dmg`，Windows 下载 `.exe`（或解压 `.zip` 得到同一个 `.exe`）。
+到 [Releases 页面](https://github.com/jo9900/streamerpal/releases/latest) 下载最新版：macOS 下载 `.dmg`，Windows 下载 `.exe`（或解压 `.zip` 得到同一个 `.exe`）。
 
 安装包目前没有代码签名，第一次打开会被系统拦一下：
 
-- **macOS：** 打开 dmg，把 Danmate 拖进"应用程序"。双击打开时如果提示无法打开，到"系统设置 › 隐私与安全性"里拉到下面，点"仍要打开"。如果提示"已损坏"，在"终端"里运行 `xattr -cr /Applications/Danmate.app` 后再打开。
+- **macOS：** 打开 dmg，把 StreamerPal 拖进"应用程序"。双击打开时如果提示无法打开，到"系统设置 › 隐私与安全性"里拉到下面，点"仍要打开"。如果提示"已损坏"，在"终端"里运行 `xattr -cr /Applications/StreamerPal.app` 后再打开。
 - **Windows：** 运行安装程序。出现"Windows 已保护你的电脑"时，点"更多信息"，再点"仍要运行"。需要 WebView2，Windows 11 自带，Windows 10 缺少时安装程序会自动下载。
+
+从旧版 Danmate 升级时，设置和登录都会保留。Windows 安装程序会自动卸载旧的 Danmate；macOS 请在装好后自己把"应用程序"里的 Danmate 删掉。
 
 ## 开始使用
 
-1. 打开 Danmate，按提示扫码登录 B 站账号，然后在"直播间"页点"连接弹幕"。
-2. 到"朗读"页选一个声音，点"试听"，满意就"保存并使用"。
-3. 到"悬浮窗"页点"显示悬浮窗"，拖到合适的位置后锁定。想让观众也看到，点"复制 OBS 地址"，在 OBS 里添加一个"浏览器"来源。
+1. 打开 StreamerPal，到"开播"页看完说明，扫码登录 B 站账号。
+2. 点"选择画面"选游戏窗口，再点"添加声音"把要播出去的声音加进来。
+3. 填好标题，选好分区，点"开始直播"。弹幕会自动接上。
+4. 想听弹幕，到"朗读"页选一个声音，点"试听"，满意就"保存并使用"。
+5. 想边玩边看弹幕，到"悬浮窗"页点"显示悬浮窗"，拖到合适的位置后锁定。
+
+在 macOS 上登录后，到"直播间"页点"连接弹幕"。
 
 ## 从源码构建
 
@@ -47,7 +61,7 @@ npm test               # 前端测试；Rust 测试在 src-tauri 目录下运行
 
 ## 支持一下
 
-觉得好用的话，欢迎[点个 Star ⭐](https://github.com/jo9900/danmate)，这是对作者最直接的鼓励。遇到问题或有想法，请到 [Issues](https://github.com/jo9900/danmate/issues) 反馈。
+觉得好用的话，欢迎[点个 Star ⭐](https://github.com/jo9900/streamerpal)，这是对作者最直接的鼓励。遇到问题或有想法，请到 [Issues](https://github.com/jo9900/streamerpal/issues) 反馈。
 
 ## Jetstream Labs 的其他作品
 
@@ -56,7 +70,7 @@ npm test               # 前端测试；Rust 测试在 src-tauri 目录下运行
 
 ## 说明
 
-Danmate 是 Jetstream Labs 开发的第三方工具，和哔哩哔哩没有隶属或合作关系。部分功能使用非官方接口，使用前应用里会说明风险。付费语音服务的费用由服务商直接向你收取。
+StreamerPal 是 Jetstream Labs 开发的第三方工具，和哔哩哔哩没有隶属或合作关系。登录、弹幕和开播使用非官方接口，账号有被处罚的可能，使用前请看应用里的说明。付费语音服务的费用由服务商直接向你收取。
 
 ## License
 

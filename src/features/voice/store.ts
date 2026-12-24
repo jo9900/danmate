@@ -13,6 +13,7 @@ import {
   type ProviderConfig,
   type ProviderId,
   type ReadRules,
+  type TemplateKind,
   type VoiceSettings,
 } from "./types";
 
@@ -29,6 +30,8 @@ interface VoiceState {
   load(): Promise<void>;
   setRules(rules: ReadRules): void;
   setVolume(volume: number): void;
+  /** Replaces the sentence for one kind of event; blank goes back to the built-in one. */
+  setTemplate(kind: TemplateKind, template: string): void;
   /** Stores the provider's form values and makes it the one in use. */
   activateProvider(provider: ProviderId, config: ProviderConfig): void;
   /** Adds a voice id that just worked to the provider's recent list. */
@@ -85,6 +88,12 @@ export const useVoiceStore = create<VoiceState>()((set, get) => {
 
     setRules: (rules) => updateSettings({ rules }),
     setVolume: (volume) => updateSettings({ volume }),
+    setTemplate(kind, template) {
+      const templates = { ...get().settings.templates };
+      if (template.trim() === "") delete templates[kind];
+      else templates[kind] = template;
+      updateSettings({ templates });
+    },
 
     activateProvider(provider, config) {
       const providers = { ...get().settings.providers, [provider]: config };

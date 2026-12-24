@@ -15,11 +15,7 @@
     "goLogin": "去登录",
     "chatSource": "弹幕来源",
     "chatSourceSub": "接收弹幕不需要另外的身份码",
-    "sameLogin": "和开播用同一个登录",
-    "obs": "OBS 连接",
-    "obsConnected": "{{host}} 的 {{port}} 端口 · 密码存在系统钥匙串",
-    "obsDisconnected": "未连接",
-    "edit": "修改"
+    "sameLogin": "和开播用同一个登录"
   },
   "shortcuts": {
     "panel": "快捷键",
@@ -42,7 +38,7 @@
     "exported": "已导出",
     "exportFailed": "导出失败",
     "clear": "清除本机全部数据",
-    "clearSub": "删除登录、OBS 密码、所有 Key 和设置，不能恢复",
+    "clearSub": "删除登录、所有 Key 和设置，不能恢复",
     "clearAction": "清除",
     "clearQuestion": "全部删除且不能恢复，确定？",
     "clearConfirm": "确定清除",

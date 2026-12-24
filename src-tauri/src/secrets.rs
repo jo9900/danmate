@@ -54,10 +54,13 @@ pub fn delete(account: &str) -> keyring::Result<()> {
     }
 }
 
-/// Accounts the front end may manage directly (API keys, OBS password).
+/// Left over from versions that could connect to OBS; it can only be deleted.
+const RETIRED_ACCOUNT: &str = "obs.password";
+
+/// Accounts the front end may manage directly (API keys).
 /// The Bilibili login is deliberately not reachable through these commands.
 fn is_user_secret(account: &str) -> bool {
-    account.starts_with("tts.") || account == "obs.password"
+    account.starts_with("tts.")
 }
 
 #[tauri::command]
@@ -78,7 +81,7 @@ pub fn secret_has(account: String) -> Result<bool, String> {
 
 #[tauri::command]
 pub fn secret_delete(account: String) -> Result<(), String> {
-    if !is_user_secret(&account) {
+    if !is_user_secret(&account) && account != RETIRED_ACCOUNT {
         return Err("forbidden".into());
     }
     delete(&account).map_err(|_| "keychain".to_owned())
@@ -99,7 +102,7 @@ mod tests {
     #[test]
     fn only_user_secrets_are_reachable_from_the_front_end() {
         assert!(is_user_secret("tts.minimax"));
-        assert!(is_user_secret("obs.password"));
+        assert!(!is_user_secret(RETIRED_ACCOUNT));
         assert!(!is_user_secret("bilibili-login"));
     }
 }

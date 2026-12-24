@@ -3,10 +3,8 @@ import { Button } from "../../components/Button";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { Panel } from "../../components/Panel";
 import { SettingRow } from "../../components/SettingRow";
-import { useSetting } from "../../hooks/useSetting";
 import { useNavStore } from "../../stores/navStore";
 import { useSessionStore } from "../../stores/sessionStore";
-import { DEFAULT_OBS_HOST, DEFAULT_OBS_PORT, SETTING_KEYS } from "../../stores/settingKeys";
 import styles from "./ConnectionsPanel.module.css";
 
 function AccountRow() {
@@ -41,23 +39,7 @@ function AccountRow() {
   );
 }
 
-function ObsRow() {
-  const { t } = useTranslation("settings");
-  const isConnected = useSessionStore((state) => state.obs.connected);
-  const [host] = useSetting(SETTING_KEYS.obsHost, DEFAULT_OBS_HOST);
-  const [port] = useSetting(SETTING_KEYS.obsPort, DEFAULT_OBS_PORT);
-  const setPage = useNavStore((state) => state.setPage);
-  const sub = isConnected ? t("account.obsConnected", { host, port }) : t("account.obsDisconnected");
-  return (
-    <SettingRow title={t("account.obs")} sub={sub}>
-      <Button isSmall onClick={() => setPage("goLive")}>
-        {t("account.edit")}
-      </Button>
-    </SettingRow>
-  );
-}
-
-/** Login state, where chat comes from, and the OBS connection. */
+/** Login state and where chat comes from. */
 export function ConnectionsPanel() {
   const { t } = useTranslation("settings");
   return (
@@ -66,7 +48,6 @@ export function ConnectionsPanel() {
       <SettingRow title={t("account.chatSource")} sub={t("account.chatSourceSub")}>
         <span className={styles.tag}>{t("account.sameLogin")}</span>
       </SettingRow>
-      <ObsRow />
     </Panel>
   );
 }

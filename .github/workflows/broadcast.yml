@@ -1,0 +1,128 @@
+name: Broadcast check
+
+# Captures, mixes, encodes and streams to a server on the same machine, then looks at what arrived.
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev, feat/scenes]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: broadcast-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+      - name: Test
+        working-directory: src-tauri
+        run: |
+          New-Item ../dist -ItemType Directory -Force | Out-Null
+          "<title>-</title>" > ../dist/index.html
+          cargo test
+
+  engine:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      # The full optimization of a shipped build takes long and changes little here.
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+      - name: Build
+        working-directory: src-tauri
+        run: |
+          New-Item ../dist -ItemType Directory -Force | Out-Null
+          "<title>-</title>" > ../dist/index.html
+          cargo build --release --example broadcast_check
+      - name: Set up sound, media and FFmpeg
+        run: ./scripts/broadcast/prepare.ps1
+      - name: Stream and look at the result
+        run: ./scripts/broadcast/check.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: broadcast-check
+          path: artifacts
+          retention-days: 7
+
+  # The build that is handed out.
+  installer:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm test
+      - run: npm run tauri build -- --bundles nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: streamerpal-windows
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+
+  # Installs that build and uses it through its real interface.
+  app:
+    needs: installer
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: streamerpal-windows
+          path: installer
+      - name: Set up sound, media and FFmpeg
+        run: ./scripts/broadcast/prepare.ps1
+      - name: Install and use the app
+        run: ./scripts/broadcast/app-check.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-check
+          path: artifacts
+          retention-days: 7
+
+  # From the last version with the former name.
+  upgrade:
+    needs: installer
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: streamerpal-windows
+          path: installer
+      - name: Upgrade
+        run: ./scripts/broadcast/upgrade-check.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upgrade-check
+          path: artifacts
+          retention-days: 7

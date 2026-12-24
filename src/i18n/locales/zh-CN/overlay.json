@@ -30,11 +30,10 @@
   },
   "widgets": {
     "panel": "组件",
-    "copyUrl": "复制 OBS 地址",
     "toggleLabel": "显示{{name}}",
     "chat": {
       "title": "弹幕框",
-      "sub": "悬浮窗 · 也可放进 OBS"
+      "sub": "实时弹幕和礼物"
     },
     "alerts": {
       "title": "礼物和上舰提醒",
@@ -42,7 +41,7 @@
     },
     "superChat": {
       "title": "醒目留言",
-      "sub": "显示在弹幕框里，用弹幕框的地址"
+      "sub": "显示在弹幕框里"
     },
     "goal": {
       "title": "目标进度条",
@@ -51,7 +50,7 @@
     },
     "follow": {
       "title": "关注提醒",
-      "sub": "和礼物提醒用同一个地址"
+      "sub": "有人关注时弹出"
     },
     "enter": {
       "title": "进场提示",
@@ -72,13 +71,9 @@
     "overlay": "悬浮窗",
     "hidden": "未显示",
     "unlocked": "未锁定，可拖动",
-    "locked": "已锁定，鼠标可穿过",
-    "widgetAddress": "OBS 组件地址",
-    "port": "本机 {{port}} 端口",
-    "unavailable": "未就绪"
+    "locked": "已锁定，鼠标可穿过"
   },
   "actions": {
-    "copyAll": "复制 OBS 地址",
     "test": "发一条测试提醒",
     "testFailed": "测试提醒没发出去",
     "show": "显示悬浮窗",

@@ -131,6 +131,8 @@
         "example": "歡迎 小熊軟糖 進入直播間"
       }
     },
+    "readChatNames": "讀彈幕時唸出傳送者的名字",
+    "readChatNamesHint": "關掉後只讀彈幕內容。開著時，同一個人 5 秒內連發的彈幕，後一則也不再重複唸名字。",
     "limitQueue": "彈幕太多時只唸最新的",
     "limitQueueHint": "排隊超過 {{count}} 則時捨棄最早的彈幕，禮物、醒目留言和上艦優先",
     "skipNoise": "略過純表情和洗版",
@@ -183,7 +185,9 @@
   "errors": {
     "noKey": "還沒有填 API Key",
     "authFailed": "Key 無效，或是站點、區域選錯了",
-    "quota": "餘額不足，或是請求太頻繁",
+    "quota": "餘額或額度不足",
+    "rateLimited": "請求太頻繁，語音服務暫時限流，稍後會自動恢復",
+    "rejected": "這一句被語音服務拒絕了，可能含有敏感詞或讀不了的字元",
     "network": "連不上語音服務，請檢查網路",
     "unexpected": "語音服務回傳了錯誤",
     "playback": "音訊無法播放",
@@ -224,5 +228,78 @@
     "cancelNote": "取消",
     "notePlaceholder": "例如：清脆少女",
     "noteFor": "{{voice}} 的備註"
+  },
+  "tuning": {
+    "emotion": "語氣",
+    "cheerEmotion": "禮物和上艦的語氣",
+    "emotionHint": "「自動」由 MiniMax 根據句子內容決定語氣，這是原來的效果。點「試聽」可以先聽一下。",
+    "more": "更多微調",
+    "less": "收起微調",
+    "reset": "恢復預設",
+    "pitch": "音高（負數更低，正數更高）",
+    "modifyPitch": "明暗（負數更低沉，正數更明亮）",
+    "modifyIntensity": "力度（負數更有力，正數更柔和）",
+    "modifyTimbre": "質感（負數更多鼻音，正數更清脆）",
+    "effect": "音效",
+    "moreHint": "這些都是 MiniMax 提供的選項，0 和「無」表示不改變聲音。目前的模型或音色不支援某一項時，那一句會按原來的聲音讀，不會讀不出來。",
+    "emotions": {
+      "auto": "自動",
+      "same": "和左邊一樣",
+      "happy": "開心",
+      "calm": "平靜",
+      "fluent": "流暢",
+      "surprised": "驚訝",
+      "sad": "難過",
+      "angry": "生氣",
+      "fearful": "害怕",
+      "disgusted": "嫌棄"
+    },
+    "effects": {
+      "none": "無",
+      "spacious_echo": "空曠回聲",
+      "auditorium_echo": "禮堂回聲",
+      "lofi_telephone": "電話音",
+      "robotic": "機器人"
+    }
+  },
+  "sentences": {
+    "open": "自訂感謝的句子",
+    "close": "收起自訂句子",
+    "hint": "可以改寫感謝禮物、上艦和關注時讀的句子，留空就用原來的。用下面的按鈕插入名字、語氣聲和停頓，不用自己寫符號。語氣聲和停頓只有 MiniMax 的 2.8 模型會讀出來，換成別的聲音時會自動忽略。",
+    "kinds": {
+      "gift": "有人送禮物時",
+      "guard": "有人上艦時",
+      "follow": "有人關注時"
+    },
+    "placeholders": {
+      "user": "名字",
+      "giftName": "禮物名",
+      "count": "數量",
+      "levelName": "艦隊等級"
+    },
+    "sounds": {
+      "laughs": "笑聲",
+      "chuckle": "輕笑",
+      "sighs": "嘆氣",
+      "gasps": "驚嘆",
+      "emm": "嗯",
+      "humming": "哼歌"
+    },
+    "pause": "停 {{seconds}} 秒",
+    "reset": "用回原來的"
+  },
+  "pronunciation": {
+    "title": "讀音詞典",
+    "word": "原詞，例如 awsl",
+    "reading": "怎麼唸，例如 啊我死了",
+    "add": "新增",
+    "remove": "刪掉 {{word}}",
+    "hint": "彈幕裡出現「原詞」時，會按「怎麼唸」來讀。可以直接寫別的字，也可以寫帶聲調的拼音，例如 (chu3)(li3)。只對 MiniMax 生效；點「儲存並使用」後才會用上。",
+    "problems": {
+      "empty": "兩欄都要填。",
+      "separator": "兩欄裡都不能有斜線 /。",
+      "tooLong": "太長了：原詞最多 40 個字，讀法最多 80 個字。",
+      "tooMany": "最多 50 條，先刪掉幾條再加。"
+    }
   }
 }

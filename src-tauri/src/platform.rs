@@ -1,4 +1,4 @@
-//! Wiring for the OBS connection, the local widget server and the overlay window.
+//! Wiring for the broadcast, the local widget server and the overlay window.
 
 use std::fmt::Display;
 use std::sync::Arc;
@@ -7,7 +7,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
 use crate::events::EventBus;
-use crate::{obs, overlay, widgets};
+use crate::{broadcast, overlay, widgets};
 
 pub const CODE_UNEXPECTED: &str = "unexpected";
 
@@ -34,8 +34,9 @@ impl CommandError {
 
 /// Call once from the Tauri `setup` hook, before any platform command can run.
 pub fn platform_setup(app: &AppHandle, bus: Arc<EventBus>) {
-    app.manage(obs::ObsState::default());
-    app.manage(widgets::start(bus, widgets::DEFAULT_PORT));
+    let widgets = widgets::start(bus.clone(), widgets::DEFAULT_PORT);
+    app.manage(broadcast::BroadcastSession::new(&bus, &widgets));
+    app.manage(widgets);
     overlay::close_with_main_window(app);
 }
 
@@ -45,8 +46,8 @@ mod tests {
 
     #[test]
     fn error_serializes_without_an_empty_detail() {
-        let plain = serde_json::to_value(CommandError::new("obsNotConnected")).unwrap();
-        assert_eq!(plain, serde_json::json!({ "code": "obsNotConnected" }));
+        let plain = serde_json::to_value(CommandError::new("notLoggedIn")).unwrap();
+        assert_eq!(plain, serde_json::json!({ "code": "notLoggedIn" }));
         let detailed = serde_json::to_value(CommandError::unexpected("boom")).unwrap();
         assert_eq!(detailed, serde_json::json!({ "code": "unexpected", "detail": "boom" }));
     }

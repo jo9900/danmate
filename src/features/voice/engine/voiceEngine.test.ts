@@ -12,6 +12,8 @@ import {
   type SpokenLine,
 } from "./voiceEngine";
 
+const plainLine = (text: string) => ({ text, segments: [{ text, trusted: false }] });
+
 interface SpokenCall {
   line: SpokenLine;
   options: SpeakOptions;
@@ -26,7 +28,7 @@ function setup(ruleOverrides: Partial<ReadRules> = {}) {
   const rules: ReadRules = { ...DEFAULT_RULES, ...ruleOverrides };
   const engine = createVoiceEngine(
     {
-      formatLine: (event) => ("text" in event ? `${event.user}: ${event.text}` : `${event.user} ${event.kind}`),
+      formatLine: (event) => plainLine("text" in event ? `${event.user}: ${event.text}` : `${event.user} ${event.kind}`),
       speak(line, options) {
         let resolve: (outcome: SpeakOutcome) => void = () => undefined;
         let reject: () => void = () => undefined;
@@ -345,17 +347,46 @@ describe("formatLine", () => {
     `${key}|${Object.values(values).join(",")}`;
 
   it("uses one template per kind", () => {
-    expect(formatLine(chat("hi"), translate)).toBe("templates.chat|ann,hi");
-    expect(formatLine(gift(), translate)).toBe("templates.gift|bob,flower,1");
-    expect(formatLine(superChat("yo"), translate)).toBe("templates.superChat|cat,yo");
-    expect(formatLine(enter(), translate)).toBe("templates.enter|eve");
-    expect(formatLine(follow(), translate)).toBe("templates.follow|fay");
+    expect(formatLine(chat("hi"), translate).text).toBe("templates.chat|ann,hi");
+    expect(formatLine(gift(), translate).text).toBe("templates.gift|bob,flower,1");
+    expect(formatLine(superChat("yo"), translate).text).toBe("templates.superChat|cat,yo");
+    expect(formatLine(enter(), translate).text).toBe("templates.enter|eve");
+    expect(formatLine(follow(), translate).text).toBe("templates.follow|fay");
+  });
+
+  it("marks the sentence as the streamer's and what fills it as a viewer's", () => {
+    const sentence = (key: string) => (key === "templates.gift" ? "thanks {user} for {count} {giftName}" : key);
+    expect(formatLine(gift(), sentence).segments).toEqual([
+      { text: "thanks ", trusted: true },
+      { text: "bob", trusted: false },
+      { text: " for ", trusted: true },
+      { text: "1", trusted: false },
+      { text: " ", trusted: true },
+      { text: "flower", trusted: false },
+    ]);
+  });
+
+  it("uses the streamer's own sentence and keeps its markup out of the shown text", () => {
+    const templates = { gift: "{user} (laughs) sent <#0.5#>{giftName}" };
+    const line = formatLine(gift(), translate, { templates });
+    expect(line.text).toBe("bob sent flower");
+    expect(line.segments[1]).toEqual({ text: " (laughs) sent <#0.5#>", trusted: true });
+    expect(formatLine(gift(), translate, { templates: { gift: "  " } }).text).toBe("templates.gift|bob,flower,1");
+  });
+
+  it("never trusts markup that arrives inside a viewer's name", () => {
+    const evil: LiveEvent = { ...gift("<#99#>(burps)", 2) };
+    const line = formatLine(evil, translate, { templates: { gift: "thanks {user}" } });
+    expect(line.segments).toEqual([
+      { text: "thanks ", trusted: true },
+      { text: "<#99#>(burps)", trusted: false },
+    ]);
   });
 
   it("names the guard level and falls back to captain", () => {
-    expect(formatLine(guard(), translate)).toBe("templates.guard|dan,guardLevels.3|");
+    expect(formatLine(guard(), translate).text).toBe("templates.guard|dan,guardLevels.3|");
     const unknown: LiveEvent = { ...base("dan", 4), kind: "guard", level: 9, months: 1 };
-    expect(formatLine(unknown, translate)).toBe("templates.guard|dan,guardLevels.3|");
+    expect(formatLine(unknown, translate).text).toBe("templates.guard|dan,guardLevels.3|");
   });
 });
 
@@ -389,5 +420,51 @@ describe("a line that never finishes", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("who sent a chat line", () => {
+  function setupWithNames(ruleOverrides: Partial<ReadRules> = {}) {
+    const spoken: string[] = [];
+    const engine = createVoiceEngine(
+      {
+        formatLine: (event, options) =>
+          plainLine(event.kind === "chat" ? (options.omitName ? event.text : `${event.user}: ${event.text}`) : event.kind),
+        speak(line) {
+          spoken.push(line.text);
+          return { done: Promise.resolve({}), cancel: () => undefined, pause: () => undefined, resume: () => undefined };
+        },
+        onChange: () => undefined,
+      },
+      { ...DEFAULT_RULES, limitQueue: false, ...ruleOverrides },
+    );
+    const all = () => [...spoken, ...engine.getSnapshot().queue.map((line) => line.text)];
+    return { engine, all };
+  }
+  const chatAt = (tsMs: number, text: string, user = "ann", uid = 1): LiveEvent => ({ ...chat(text, user, uid), tsMs });
+
+  it("is not repeated for the same person's next line within five seconds", () => {
+    const { engine, all } = setupWithNames();
+    engine.handleEvent(chatAt(1000, "one"));
+    engine.handleEvent(chatAt(5999, "two"));
+    engine.handleEvent(chatAt(11000, "three"));
+    expect(all()).toEqual(["ann: one", "two", "ann: three"]);
+  });
+
+  it("is said again when someone else, or another kind of event, came in between", () => {
+    const { engine, all } = setupWithNames();
+    engine.handleEvent(chatAt(1000, "one"));
+    engine.handleEvent(chatAt(2000, "hi", "bob", 2));
+    engine.handleEvent(chatAt(3000, "two"));
+    engine.handleEvent({ ...follow(), tsMs: 3500 });
+    engine.handleEvent(chatAt(4000, "three"));
+    expect(all()).toEqual(["ann: one", "bob: hi", "ann: two", "follow", "ann: three"]);
+  });
+
+  it("is never said when the rule is switched off", () => {
+    const { engine, all } = setupWithNames({ readChatNames: false });
+    engine.handleEvent(chatAt(1000, "one"));
+    engine.handleEvent(chatAt(60000, "two", "bob", 2));
+    expect(all()).toEqual(["one", "two"]);
   });
 });

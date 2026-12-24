@@ -1,5 +1,5 @@
 //! Live room events shared by every source (chat connection, test button)
-//! and every consumer (main window, overlay, OBS widgets, read-aloud).
+//! and every consumer (main window, overlay, broadcast picture, read-aloud).
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::OnceLock;

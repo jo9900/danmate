@@ -14,7 +14,7 @@ const MAIN_LABEL: &str = "main";
 pub const REMEMBERED_WINDOW_STATE: StateFlags =
     StateFlags::POSITION.union(StateFlags::SIZE).union(StateFlags::MAXIMIZED);
 const LOG_SCOPE: &str = "overlay";
-const WINDOW_TITLE: &str = "Danmate overlay";
+const WINDOW_TITLE: &str = "StreamerPal overlay";
 const DEFAULT_WIDTH: f64 = 520.0;
 const DEFAULT_HEIGHT: f64 = 720.0;
 const MIN_WIDTH: f64 = 240.0;
@@ -40,8 +40,7 @@ fn remember_window_places(app: &AppHandle) {
 }
 
 fn overlay_url(widgets: &Widgets) -> Result<WebviewUrl, CommandError> {
-    let url = format!("{}?overlay=1", widgets.info()?.urls.all);
-    url.parse().map(WebviewUrl::External).map_err(CommandError::unexpected)
+    widgets.page_url()?.parse().map(WebviewUrl::External).map_err(CommandError::unexpected)
 }
 
 fn create_window(app: &AppHandle, widgets: &Widgets) -> Result<WebviewWindow, CommandError> {

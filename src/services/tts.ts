@@ -14,9 +14,38 @@ export interface TtsRequest {
   groupId?: string;
   region?: string;
   baseUrl?: string;
+  /** MiniMax only; absent lets the model choose. */
+  emotion?: string;
+  /** MiniMax only, -12 to 12. */
+  pitch?: number;
+  /** MiniMax only. */
+  voiceModify?: VoiceModify;
+  /** The line in parts; when present the backend builds the text from it. */
+  segments?: readonly TextSegment[];
+  /** MiniMax only: how to say certain words. */
+  pronunciations?: readonly Pronunciation[];
 }
 
-export const TTS_ERROR_CODES = ["noKey", "authFailed", "quota", "network", "unexpected"] as const;
+/** `trusted` marks the streamer's own sentence; everything else came from a viewer. */
+export interface TextSegment {
+  text: string;
+  trusted: boolean;
+}
+
+export interface Pronunciation {
+  word: string;
+  reading: string;
+}
+
+/** MiniMax voice colouring; each number runs from -100 to 100 and 0 changes nothing. */
+export interface VoiceModify {
+  pitch: number;
+  intensity: number;
+  timbre: number;
+  soundEffect?: string;
+}
+
+export const TTS_ERROR_CODES = ["noKey", "authFailed", "quota", "rateLimited", "rejected", "network", "unexpected"] as const;
 export type TtsErrorCode = (typeof TTS_ERROR_CODES)[number];
 
 export interface TtsError {

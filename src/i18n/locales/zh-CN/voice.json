@@ -131,6 +131,8 @@
         "example": "欢迎 小熊软糖 进入直播间"
       }
     },
+    "readChatNames": "读弹幕时念出发送者的名字",
+    "readChatNamesHint": "关掉后只读弹幕内容。开着时，同一个人 5 秒内连发的弹幕，后一条也不再重复念名字。",
     "limitQueue": "弹幕太多时只读最新的",
     "limitQueueHint": "排队超过 {{count}} 条时丢掉最早的弹幕，礼物、醒目留言和上舰优先",
     "skipNoise": "跳过纯表情和刷屏",
@@ -183,7 +185,9 @@
   "errors": {
     "noKey": "还没有填 API Key",
     "authFailed": "Key 无效，或者站点、区域选错了",
-    "quota": "余额不足，或者请求太频繁",
+    "quota": "余额或额度不足",
+    "rateLimited": "请求太频繁，语音服务暂时限流，稍后会自动恢复",
+    "rejected": "这一句被语音服务拒绝了，可能含有敏感词或读不了的字符",
     "network": "连不上语音服务，请检查网络",
     "unexpected": "语音服务返回了错误",
     "playback": "音频播放不了",
@@ -224,5 +228,78 @@
     "cancelNote": "取消",
     "notePlaceholder": "比如：清脆少女",
     "noteFor": "{{voice}} 的备注"
+  },
+  "tuning": {
+    "emotion": "语气",
+    "cheerEmotion": "礼物和上舰的语气",
+    "emotionHint": "「自动」由 MiniMax 根据句子内容决定语气，这是原来的效果。点「试听」可以先听一下。",
+    "more": "更多微调",
+    "less": "收起微调",
+    "reset": "恢复默认",
+    "pitch": "音高（负数更低，正数更高）",
+    "modifyPitch": "明暗（负数更低沉，正数更明亮）",
+    "modifyIntensity": "力度（负数更有力，正数更柔和）",
+    "modifyTimbre": "质感（负数更多鼻音，正数更清脆）",
+    "effect": "音效",
+    "moreHint": "这些都是 MiniMax 提供的选项，0 和「无」表示不改变声音。当前模型或音色不支持某一项时，那一句会按原来的声音读，不会读不出来。",
+    "emotions": {
+      "auto": "自动",
+      "same": "和左边一样",
+      "happy": "开心",
+      "calm": "平静",
+      "fluent": "流畅",
+      "surprised": "惊讶",
+      "sad": "难过",
+      "angry": "生气",
+      "fearful": "害怕",
+      "disgusted": "嫌弃"
+    },
+    "effects": {
+      "none": "无",
+      "spacious_echo": "空旷回声",
+      "auditorium_echo": "礼堂回声",
+      "lofi_telephone": "电话音",
+      "robotic": "机器人"
+    }
+  },
+  "sentences": {
+    "open": "自定义感谢的句子",
+    "close": "收起自定义句子",
+    "hint": "可以改写感谢礼物、上舰和关注时读的句子，留空就用原来的。用下面的按钮插入名字、语气声和停顿，不用自己写符号。语气声和停顿只有 MiniMax 的 2.8 模型会读出来，换成别的声音时会自动忽略。",
+    "kinds": {
+      "gift": "有人送礼物时",
+      "guard": "有人上舰时",
+      "follow": "有人关注时"
+    },
+    "placeholders": {
+      "user": "名字",
+      "giftName": "礼物名",
+      "count": "数量",
+      "levelName": "舰队等级"
+    },
+    "sounds": {
+      "laughs": "笑声",
+      "chuckle": "轻笑",
+      "sighs": "叹气",
+      "gasps": "惊叹",
+      "emm": "嗯",
+      "humming": "哼歌"
+    },
+    "pause": "停 {{seconds}} 秒",
+    "reset": "用回原来的"
+  },
+  "pronunciation": {
+    "title": "读音词典",
+    "word": "原词，比如 awsl",
+    "reading": "怎么念，比如 啊我死了",
+    "add": "添加",
+    "remove": "删掉 {{word}}",
+    "hint": "弹幕里出现\"原词\"时，会按\"怎么念\"来读。可以直接写别的字，也可以写带声调的拼音，比如 (chu3)(li3)。只对 MiniMax 生效；点「保存并使用」后才会用上。",
+    "problems": {
+      "empty": "两栏都要填。",
+      "separator": "两栏里都不能有斜杠 /。",
+      "tooLong": "太长了：原词最多 40 个字，读法最多 80 个字。",
+      "tooMany": "最多 50 条，先删掉几条再加。"
+    }
   }
 }

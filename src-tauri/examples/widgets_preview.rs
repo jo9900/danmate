@@ -1,11 +1,11 @@
-//! Serves the widget pages with made-up events, to check them in a browser:
+//! Serves the widget page with made-up events, to check them in a browser:
 //! `cargo run --example widgets_preview`, then open the printed address.
 
 use std::sync::Arc;
 use std::time::Duration;
 
-use danmate_lib::events::{EventBus, GUARD_LEVEL_CAPTAIN, LiveEvent};
-use danmate_lib::widgets::{self, Goal, WidgetConfig};
+use streamerpal_lib::events::{EventBus, GUARD_LEVEL_CAPTAIN, LiveEvent};
+use streamerpal_lib::widgets::{self, Goal, WidgetConfig};
 
 const EVENT_INTERVAL: Duration = Duration::from_millis(600);
 
@@ -32,8 +32,8 @@ async fn main() {
         ..Default::default()
     });
     server.set_overlay_locked(std::env::args().any(|argument| argument == "--locked"));
-    match server.info() {
-        Ok(info) => println!("{}", info.urls.all),
+    match server.page_url() {
+        Ok(url) => println!("{url}"),
         Err(error) => return eprintln!("{error:?}"),
     }
     for event in sample_events().into_iter().cycle() {

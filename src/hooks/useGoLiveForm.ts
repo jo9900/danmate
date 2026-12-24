@@ -5,6 +5,8 @@ import { runStartLive } from "../stores/goLiveFlow";
 import { useSessionStore } from "../stores/sessionStore";
 import { SETTING_KEYS } from "../stores/settingKeys";
 import { rememberArea, type AreaChoice } from "../utils/areas";
+import { toFormat, type SavedPicture } from "../utils/broadcast";
+import { usePicture, useQuality } from "./useBroadcastChoices";
 import { useSetting } from "./useSetting";
 import { useTransientValue } from "./useTransientValue";
 
@@ -13,7 +15,7 @@ const TITLE_SAVED_MS = 2500;
 /** After a refused start the button rests, so a failure is read before it is retried. */
 const START_COOLDOWN_MS = 10_000;
 
-export type StartBlocker = "noTitle" | "noArea" | "cooldown";
+export type StartBlocker = "noPicture" | "noTitle" | "noArea" | "cooldown";
 
 export interface GoLiveForm {
   title: string;
@@ -37,6 +39,12 @@ export interface GoLiveForm {
   saveTitle: () => void;
 }
 
+function findMissingInput(title: string, area: AreaChoice | null, picture: SavedPicture | null): StartBlocker | null {
+  if (title.length === 0) return "noTitle";
+  if (area === null) return "noArea";
+  return picture === null ? "noPicture" : null;
+}
+
 /** Title, area and options of the go-live form, remembered between runs, plus its two actions. */
 export function useGoLiveForm(): GoLiveForm {
   const room = useSessionStore((state) => state.room);
@@ -46,7 +54,8 @@ export function useGoLiveForm(): GoLiveForm {
   const [connectChat, setConnectChat] = useSetting(SETTING_KEYS.connectChat, true);
   const [openOverlay, setOpenOverlay] = useSetting(SETTING_KEYS.openOverlay, false);
   const [startVoice, setStartVoice] = useSetting(SETTING_KEYS.startVoice, false);
-  const [autoPush] = useSetting(SETTING_KEYS.obsAutoPush, true);
+  const [quality] = useQuality();
+  const [picture] = usePicture();
   const { isPaused } = useVoiceSummary();
   const [isBusy, setIsBusy] = useState(false);
   const [titleSaved, showTitleSaved] = useTransientValue<true>(TITLE_SAVED_MS);
@@ -59,27 +68,20 @@ export function useGoLiveForm(): GoLiveForm {
   }, [room]);
   const area = savedArea ?? roomArea;
   const trimmedTitle = title.trim();
-  const inputBlocker: StartBlocker | null = trimmedTitle.length === 0 ? "noTitle" : area === null ? "noArea" : null;
+  const inputBlocker = findMissingInput(trimmedTitle, area, picture);
   const blocker: StartBlocker | null = inputBlocker ?? (isCoolingDown ? "cooldown" : null);
 
   const launch = useCallback(() => {
     if (area === null || trimmedTitle.length === 0) return;
-    const session = useSessionStore.getState();
     setIsBusy(true);
-    void runStartLive({
-      area,
-      title: trimmedTitle,
-      connectChat,
-      openOverlay,
-      pushToObs: autoPush && session.obs.connected,
-    })
+    void runStartLive({ area, title: trimmedTitle, connectChat, openOverlay, format: toFormat(quality) })
       .then((isStarted) => {
         if (!isStarted) return startCooldown(true);
         setRecentAreas(rememberArea(recentAreas, area));
         if (startVoice && isPaused) voiceActions.togglePause();
       })
       .finally(() => setIsBusy(false));
-  }, [area, trimmedTitle, connectChat, openOverlay, autoPush, recentAreas, setRecentAreas, startVoice, isPaused, startCooldown]);
+  }, [area, trimmedTitle, connectChat, openOverlay, quality, recentAreas, setRecentAreas, startVoice, isPaused, startCooldown]);
 
   const start = useCallback(() => {
     if (!isCoolingDown) launch();
