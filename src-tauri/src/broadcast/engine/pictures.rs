@@ -15,7 +15,7 @@ use windows::core::Result;
 use super::board_painter::BoardPainter;
 use super::capture::{Capture, Target};
 use super::graphics::{Graphics, Painter, Preview, Source};
-use super::system::{Processes, app_windows, is_minimized, screens};
+use super::system::{Processes, app_windows, exists, is_minimized, screens};
 use super::video_encoder::{EncodedPicture, VideoEncoder};
 use super::{Clock, Exit};
 use crate::broadcast::board::Board;
@@ -263,7 +263,8 @@ impl Worker {
 
     /// Finds the chosen window or screen, and again after it went away.
     fn follow(&self, setup: &mut Setup) {
-        if setup.capture.as_ref().is_some_and(Capture::is_closed) {
+        let is_gone = matches!(setup.target, Some(Target::Window(window)) if !exists(window));
+        if is_gone || setup.capture.as_ref().is_some_and(Capture::is_closed) {
             setup.capture = None;
             setup.target = None;
         }

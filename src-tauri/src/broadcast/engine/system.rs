@@ -13,7 +13,8 @@ use windows::Win32::System::Threading::{
     OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GWL_EXSTYLE, GetClientRect, GetWindowLongW, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
+    EnumWindows, GWL_EXSTYLE, GetClientRect, GetWindowLongW, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindow,
+    IsWindowVisible,
     WS_EX_TOOLWINDOW,
 };
 use windows::core::{BOOL, HSTRING, PWSTR, w};
@@ -164,6 +165,10 @@ pub fn screens() -> Vec<Screen> {
         let _ = EnumDisplayMonitors(None, None, Some(collect), LPARAM(&raw mut screens as isize));
     }
     screens
+}
+
+pub fn exists(window: isize) -> bool {
+    unsafe { IsWindow(Some(HWND(window as *mut _))) }.as_bool()
 }
 
 pub fn is_minimized(window: isize) -> bool {

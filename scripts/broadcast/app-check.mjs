@@ -3,19 +3,27 @@
 // to Bilibili are answered here instead of by the app.
 //
 //   node app-check.mjs <path to Danmate.exe> <output folder> <minutes of the long broadcast>
-import { spawn, execFileSync } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { createWriteStream, readFileSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { promisify } from "node:util";
 import { chromium } from "playwright-core";
 
 const [app, out, longMinutes] = process.argv.slice(2);
+// Also in app-check.ps1.
 const DEBUG_PORT = 9222;
 const SERVER_PORT = 19350;
 const LINE_PORT = 19360;
 const KEY = "local-check-key";
 const results = [];
+
+/** Never blocks, because the network line below runs in this process too. */
+async function powershell(script) {
+  const { stdout } = await promisify(execFile)("powershell", ["-NoProfile", "-Command", script]);
+  return stdout;
+}
 
 function report(name, value) {
   results.push({ name, value });
@@ -102,7 +110,7 @@ function answerForBilibili({ linePort, key }) {
   };
 }
 
-function appProcesses() {
+async function appProcesses() {
   const script = `
     $all = Get-CimInstance Win32_Process
     $root = ($all | Where-Object Name -eq 'danmate.exe' | Select-Object -First 1).ProcessId
@@ -111,7 +119,7 @@ function appProcesses() {
     Get-Process -Id $ids -ErrorAction SilentlyContinue | ForEach-Object {
       [pscustomobject]@{ own = $_.Id -eq $root; cpu = $_.TotalProcessorTime.TotalSeconds; mb = [math]::Round($_.PrivateMemorySize64 / 1MB); handles = $_.HandleCount }
     } | ConvertTo-Json -Compress`;
-  const list = [JSON.parse(execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }))].flat();
+  const list = [JSON.parse(await powershell(script))].flat();
   const own = list.find((process) => process.own);
   return {
     at: performance.now() / 1000,
@@ -125,11 +133,11 @@ function appProcesses() {
 
 const SHOW_MINIMIZED = 6;
 const SHOW_RESTORED = 9;
-function showCheckPage(how) {
+async function showCheckPage(how) {
   const script = `
     Add-Type -Namespace Check -Name Window -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);'
     Get-Process msedge | Where-Object MainWindowTitle -like '*Danmate check page*' | ForEach-Object { [Check.Window]::ShowWindow($_.MainWindowHandle, ${how}) }`;
-  execFileSync("powershell", ["-NoProfile", "-Command", script]);
+  await powershell(script);
 }
 
 function load(before, after) {
@@ -155,14 +163,11 @@ async function connect() {
     $picture = New-Object System.Drawing.Bitmap $size.Width, $size.Height
     [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
     $picture.Save('${resolve(out).replaceAll("\\", "/")}/desktop.png')`;
-  console.log(execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }));
+  console.log(await powershell(script));
   throw new Error("the app did not open its window");
 }
 
-spawn(app, [], {
-  env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${DEBUG_PORT}` },
-  stdio: "ignore",
-});
+spawn(app, [], { stdio: "ignore" });
 const page = await connect();
 const pageErrors = [];
 page.on("pageerror", (error) => pageErrors.push(String(error)));
@@ -257,19 +262,19 @@ try {
   const live = await until((now) => now.outlet?.state === "live", 20);
   report("live after ms", live?.afterMs ?? "never");
   await sleep(10_000);
-  const before = appProcesses();
+  const before = await appProcesses();
   await sleep(20_000);
-  report("load while the page is open, percent of all cores", load(before, appProcesses()));
+  report("load while the page is open, percent of all cores", load(before, await appProcesses()));
   report("while live", summary(await status()));
   await shot("live");
   const text = await page.evaluate(() => document.body.innerText);
   expect("the stream key is not on the page", !text.includes(KEY) && !text.includes("rtmp://"));
 
-  showCheckPage(SHOW_MINIMIZED);
+  await showCheckPage(SHOW_MINIMIZED);
   report("noticed the minimized window after ms", (await until((now) => now.picture === "minimized", 10))?.afterMs ?? "never");
   await sleep(600);
   await shot("window-minimized");
-  showCheckPage(SHOW_RESTORED);
+  await showCheckPage(SHOW_RESTORED);
   report("picture back after ms", (await until((now) => now.picture === "showing", 10))?.afterMs ?? "never");
 
   line.cut();
@@ -291,20 +296,35 @@ try {
   report("bitrate recovered after ms", (await until((now) => now.outlet?.targetKbps >= 2900, 120))?.afterMs ?? "never");
 
   await button("直播间").click();
-  const start = appProcesses();
+  const start = await appProcesses();
   const samples = [];
   for (let minute = 0; minute < Number(longMinutes); minute += 1) {
     await sleep(60_000);
-    const { ownMb, allMb, ownHandles } = appProcesses();
+    const { ownMb, allMb, ownHandles } = await appProcesses();
     const { outlet, soundBreaks, encoder } = await status();
     samples.push({ ownMb, allMb, ownHandles, delayMs: outlet.delayMs, worstMs: outlet.worstDelayMs, dropped: encoder.dropped, skipped: outlet.skipped, soundBreaks });
   }
   report("long broadcast, one line a minute", samples);
-  report("load with another page open, percent of all cores", load(start, appProcesses()));
+  report("load with another page open, percent of all cores", load(start, await appProcesses()));
 
   await button("开播").click();
-  execFileSync("powershell", ["-NoProfile", "-Command", "Get-Process msedge | Where-Object MainWindowTitle -like '*Danmate check page*' | ForEach-Object { $_.CloseMainWindow() }"]);
-  report("noticed the closed window after ms", (await until((now) => now.picture === "gone", 15))?.afterMs ?? "never");
+  // Like a game that takes the whole processor.
+  const quiet = await status();
+  const busy = Array.from({ length: Number(process.env.NUMBER_OF_PROCESSORS) }, () => spawn(process.execPath, ["-e", "for (;;) {}"]));
+  await sleep(30_000);
+  const loaded = await status();
+  for (const program of busy) program.kill();
+  report("30 s with a busy processor", {
+    pictures: loaded.encoder.encoded - quiet.encoder.encoded,
+    dropped: loaded.encoder.dropped - quiet.encoder.dropped,
+    soundBreaks: loaded.soundBreaks - quiet.soundBreaks,
+    delayMs: loaded.outlet.delayMs,
+    worstMs: loaded.outlet.worstDelayMs,
+  });
+
+  await powershell("Get-Process msedge | Where-Object MainWindowTitle -like '*Danmate check page*' | ForEach-Object { $_.CloseMainWindow() }");
+  const gone = await until((now) => now.picture === "gone", 15);
+  expect("noticed the closed window", gone, gone?.afterMs);
   await sleep(2500);
   await shot("window-closed");
   report("sounds after the program ended", (await status()).sounds);

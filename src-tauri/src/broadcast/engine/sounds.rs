@@ -7,10 +7,9 @@ use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::E_ACCESSDENIED;
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
-use windows::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_TIME_CRITICAL};
 use windows::core::Result;
 
-use super::audio::{AudioCapture, AudioInput};
+use super::audio::{AudioCapture, AudioInput, put_sound_first};
 use super::devices::audio_devices;
 use super::sound_encoder::SoundEncoder;
 use super::system::Processes;
@@ -218,8 +217,8 @@ impl Shared {
     fn mix(&self, clock: Clock, exit: &Exit) {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-            let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
         }
+        put_sound_first();
         let mut encoder: Option<SoundEncoder> = None;
         let mut block = clock.blocks_since(BLOCK_TIME);
         while !self.is_stopping() {

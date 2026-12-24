@@ -39,6 +39,8 @@ pub struct Capture {
     device: IDirect3DDevice,
     pool: Direct3D11CaptureFramePool,
     session: GraphicsCaptureSession,
+    /// Tells when the window closes, for as long as it is kept.
+    _item: GraphicsCaptureItem,
     size: SizeInt32,
     latest: Option<Direct3D11CaptureFrame>,
     is_closed: Arc<AtomicBool>,
@@ -67,7 +69,7 @@ impl Capture {
             // Hides the coloured frame around the window. Older Windows 10 versions cannot.
             let _ = session.SetIsBorderRequired(false);
             session.StartCapture()?;
-            Ok(Self { device, pool, session, size, latest: None, is_closed })
+            Ok(Self { device, pool, session, _item: item, size, latest: None, is_closed })
         }
     }
 

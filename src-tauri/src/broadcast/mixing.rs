@@ -10,7 +10,7 @@ pub const CHANNELS: usize = 2;
 pub const BLOCK_FRAMES: usize = SAMPLE_RATE / 100;
 pub const BLOCK_SAMPLES: usize = BLOCK_FRAMES * CHANNELS;
 /// Sound held back so that a late packet does not leave a gap.
-pub const DELAY_BLOCKS: usize = 3;
+pub const DELAY_BLOCKS: usize = 4;
 
 const TARGET_SAMPLES: usize = DELAY_BLOCKS * BLOCK_SAMPLES;
 /// Beyond this the reader jumps back to the target, so delay never builds up.

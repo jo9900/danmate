@@ -19,12 +19,15 @@ use windows::Win32::Media::Audio::{
 use windows::Win32::Media::Multimedia::WAVE_FORMAT_IEEE_FLOAT;
 use windows::Win32::System::Com::StructuredStorage::{PROPVARIANT, PROPVARIANT_0, PROPVARIANT_0_0, PROPVARIANT_0_0_0};
 use windows::Win32::System::Com::{BLOB, CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx};
-use windows::Win32::System::Threading::{CreateEventW, WaitForSingleObject};
+use windows::Win32::System::Threading::{AvSetMmThreadCharacteristicsW, CreateEventW, WaitForSingleObject};
 use windows::Win32::System::Variant::VT_BLOB;
-use windows::core::{Error, HSTRING, IUnknown, Interface, Ref, Result, implement};
+use windows::core::{Error, HSTRING, IUnknown, Interface, Ref, Result, implement, w};
 
 use super::devices::AudioDevice;
 use crate::broadcast::mixing::{CHANNELS, SAMPLE_RATE, SourceBuffer};
+use crate::logs;
+
+const LOG_SCOPE: &str = "broadcast";
 
 /// 200 ms in units of 100 ns: room for a thread that is held up.
 const DEVICE_BUFFER: i64 = 2_000_000;
@@ -96,6 +99,7 @@ impl Stream {
     fn open(input: &AudioInput) -> Result<Self> {
         unsafe {
             CoInitializeEx(None, COINIT_MULTITHREADED).ok()?;
+            put_sound_first();
             let (client, extra_flags) = match input {
                 AudioInput::Program(id) => (activate_program(*id)?, AUDCLNT_STREAMFLAGS_LOOPBACK),
                 AudioInput::Device(device) => {
@@ -147,6 +151,14 @@ impl Drop for Stream {
             let _ = self.client.Stop();
             let _ = CloseHandle(self.due);
         }
+    }
+}
+
+/// Keeps the calling thread on time while a game uses the whole processor. Ends with the thread.
+pub fn put_sound_first() {
+    let mut task = 0;
+    if let Err(error) = unsafe { AvSetMmThreadCharacteristicsW(w!("Pro Audio"), &mut task) } {
+        logs::warn(LOG_SCOPE, &format!("sound runs without priority: {error}"));
     }
 }
 
