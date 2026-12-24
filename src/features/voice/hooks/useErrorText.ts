@@ -6,6 +6,7 @@ const KNOWN_CODES = [
   "authFailed",
   "quota",
   "rateLimited",
+  "rejected",
   "network",
   "unexpected",
   "playback",

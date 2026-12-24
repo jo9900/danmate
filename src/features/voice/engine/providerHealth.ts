@@ -8,6 +8,12 @@ export const RATE_LIMIT_COOLDOWN_MS = 30 * 1000;
 /** No credit: asking again for every line is pointless, but the user may top up meanwhile. */
 export const QUOTA_COOLDOWN_MS = 10 * 60 * 1000;
 
+/**
+ * Failures that say nothing about the provider: it refused this one text, or
+ * the audio it sent could not be played here. They neither count nor clear.
+ */
+const NEUTRAL_CODES: readonly string[] = ["rejected", "playback"];
+
 const IMMEDIATE_COOLDOWN_MS: Record<string, number> = {
   rateLimited: RATE_LIMIT_COOLDOWN_MS,
   quota: QUOTA_COOLDOWN_MS,
@@ -65,6 +71,7 @@ export function createProviderHealth(): ProviderHealth {
         errorCode = null;
         return NO_CHANGE;
       }
+      if (NEUTRAL_CODES.includes(code)) return NO_CHANGE;
       errorCode = code;
       if (BLOCKING_CODES.includes(code)) {
         isBlocked = true;

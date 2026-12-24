@@ -89,6 +89,9 @@ pub enum TtsErrorCode {
     Quota,
     /// Too many requests just now; the same request works again shortly.
     RateLimited,
+    /// The provider refused this one text (flagged content, unreadable characters);
+    /// other lines are not affected.
+    Rejected,
     Network,
     Unexpected,
 }
@@ -99,20 +102,28 @@ pub struct TtsError {
     pub code: TtsErrorCode,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /// The provider's own status number, for the log only: it says what went
+    /// wrong without repeating any text.
+    #[serde(skip)]
+    pub server_code: Option<i64>,
 }
 
 impl TtsError {
     fn new(code: TtsErrorCode) -> Self {
-        Self { code, detail: None }
+        Self { code, detail: None, server_code: None }
     }
 
     fn unexpected(detail: &str) -> Self {
-        Self { code: TtsErrorCode::Unexpected, detail: short_detail(detail) }
+        Self { code: TtsErrorCode::Unexpected, detail: short_detail(detail), server_code: None }
+    }
+
+    fn with_server_code(self, server_code: i64) -> Self {
+        Self { server_code: Some(server_code), ..self }
     }
 
     /// Maps a failed HTTP status; `message` is what the server said, if anything.
     fn from_status(status: StatusCode, message: &str) -> Self {
-        match status.as_u16() {
+        let error = match status.as_u16() {
             401 | 403 => Self::new(TtsErrorCode::AuthFailed),
             402 => Self::new(TtsErrorCode::Quota),
             429 => Self::new(TtsErrorCode::RateLimited),
@@ -120,7 +131,8 @@ impl TtsError {
                 let detail = if message.trim().is_empty() { format!("HTTP {code}") } else { message.to_owned() };
                 Self::unexpected(&detail)
             }
-        }
+        };
+        error.with_server_code(i64::from(status.as_u16()))
     }
 }
 
@@ -206,10 +218,10 @@ pub async fn tts_synthesize(request: TtsRequest) -> Result<tauri::ipc::Response,
             LOG_SCOPE,
             &format!("{provider} ok, {} bytes in {elapsed_ms} ms", audio.len()),
         ),
-        Err(error) => crate::logs::warn(
-            LOG_SCOPE,
-            &format!("{provider} failed: {:?} in {elapsed_ms} ms", error.code),
-        ),
+        Err(error) => {
+            let server_code = error.server_code.map(|code| format!(" (server code {code})")).unwrap_or_default();
+            crate::logs::warn(LOG_SCOPE, &format!("{provider} failed: {:?}{server_code} in {elapsed_ms} ms", error.code));
+        }
     }
     result.map(tauri::ipc::Response::new)
 }

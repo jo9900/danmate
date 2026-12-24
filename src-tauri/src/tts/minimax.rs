@@ -19,6 +19,9 @@ const AUTH_STATUS_CODES: [i64; 2] = [1004, 2049];
 const RATE_LIMIT_STATUS_CODES: [i64; 5] = [1002, 1039, 2045, 2046, 2062];
 /// No balance or credit (1008, 2053), usage limit reached (2056, 2067).
 const QUOTA_STATUS_CODES: [i64; 4] = [1008, 2053, 2056, 2067];
+/// This text was refused: flagged input or output (1026, 1027), too many
+/// unreadable characters (1042), nothing to read (2014).
+const REJECTED_STATUS_CODES: [i64; 4] = [1026, 1027, 1042, 2014];
 
 /// Mainland and international accounts are separate: a key only works on its own host.
 pub fn base_url(site: Option<Site>) -> &'static str {
@@ -47,16 +50,19 @@ struct BaseResp {
 }
 
 fn map_status_code(base: &BaseResp) -> TtsError {
-    if AUTH_STATUS_CODES.contains(&base.status_code) {
-        return TtsError::new(TtsErrorCode::AuthFailed);
-    }
-    if RATE_LIMIT_STATUS_CODES.contains(&base.status_code) {
-        return TtsError::new(TtsErrorCode::RateLimited);
-    }
-    if QUOTA_STATUS_CODES.contains(&base.status_code) {
-        return TtsError::new(TtsErrorCode::Quota);
-    }
-    TtsError::unexpected(&format!("{} {}", base.status_code, base.status_msg))
+    let code = base.status_code;
+    let error = if AUTH_STATUS_CODES.contains(&code) {
+        TtsError::new(TtsErrorCode::AuthFailed)
+    } else if RATE_LIMIT_STATUS_CODES.contains(&code) {
+        TtsError::new(TtsErrorCode::RateLimited)
+    } else if QUOTA_STATUS_CODES.contains(&code) {
+        TtsError::new(TtsErrorCode::Quota)
+    } else if REJECTED_STATUS_CODES.contains(&code) {
+        TtsError::new(TtsErrorCode::Rejected)
+    } else {
+        TtsError::unexpected(&format!("{code} {}", base.status_msg))
+    };
+    error.with_server_code(code)
 }
 
 fn decode_hex(text: &str) -> Option<Vec<u8>> {
@@ -222,6 +228,11 @@ mod tests {
         for code in [1002, 1039, 2045] {
             let error = error_for(ResponseTemplate::new(200).set_body_json(error_body(code))).await;
             assert_eq!(error.code, TtsErrorCode::RateLimited, "status_code {code}");
+        }
+        for code in [1026, 1027, 1042] {
+            let error = error_for(ResponseTemplate::new(200).set_body_json(error_body(code))).await;
+            assert_eq!(error.code, TtsErrorCode::Rejected, "status_code {code}");
+            assert_eq!(error.server_code, Some(code));
         }
         let error = error_for(ResponseTemplate::new(200).set_body_json(error_body(2013))).await;
         assert_eq!(error.code, TtsErrorCode::Unexpected);

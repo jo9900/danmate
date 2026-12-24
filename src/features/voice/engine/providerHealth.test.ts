@@ -51,6 +51,27 @@ describe("provider health", () => {
     expect(health.isUsable(QUOTA_COOLDOWN_MS)).toBe(true);
   });
 
+  it.each(["rejected", "playback"])("does not hold a %s failure against the provider", (code) => {
+    const health = createProviderHealth();
+    for (let index = 0; index < FAILURES_BEFORE_COOLDOWN * 3; index += 1) {
+      expect(health.report(code, 0)).toEqual({ pausedMs: null, isBlocked: false });
+    }
+    expect(health.isUsable(0)).toBe(true);
+  });
+
+  it.each(["network", "unexpected", "rateLimited", "quota", "noSystemVoice", "anything-new"])(
+    "always comes back by itself after %s failures, without a settings change",
+    (code) => {
+      const health = createProviderHealth();
+      for (let index = 0; index < 20; index += 1) health.report(code, 0);
+      expect(health.isUsable(0)).toBe(false);
+      expect(health.isUsable(QUOTA_COOLDOWN_MS)).toBe(true);
+      // The try after the pause fails as well: it must still come back later.
+      health.report(code, QUOTA_COOLDOWN_MS);
+      expect(health.isUsable(QUOTA_COOLDOWN_MS * 2)).toBe(true);
+    },
+  );
+
   it.each(["noKey", "authFailed"])("stops using the provider after %s until it is reset", (code) => {
     const health = createProviderHealth();
     health.report(code, 0);
