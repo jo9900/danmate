@@ -15,9 +15,10 @@ const MAX_SPEED: f64 = 2.0;
 const STATUS_OK: i64 = 0;
 /// 1004 not authorized, 2049 invalid API key.
 const AUTH_STATUS_CODES: [i64; 2] = [1004, 2049];
-/// Rate limits (1002, 1039, 2045, 2046, 2062), no balance or credit (1008, 2053),
-/// usage limit reached (2056, 2067).
-const QUOTA_STATUS_CODES: [i64; 9] = [1002, 1008, 1039, 2045, 2046, 2053, 2056, 2062, 2067];
+/// Too many requests or tokens per minute: passes by itself.
+const RATE_LIMIT_STATUS_CODES: [i64; 5] = [1002, 1039, 2045, 2046, 2062];
+/// No balance or credit (1008, 2053), usage limit reached (2056, 2067).
+const QUOTA_STATUS_CODES: [i64; 4] = [1008, 2053, 2056, 2067];
 
 /// Mainland and international accounts are separate: a key only works on its own host.
 pub fn base_url(site: Option<Site>) -> &'static str {
@@ -48,6 +49,9 @@ struct BaseResp {
 fn map_status_code(base: &BaseResp) -> TtsError {
     if AUTH_STATUS_CODES.contains(&base.status_code) {
         return TtsError::new(TtsErrorCode::AuthFailed);
+    }
+    if RATE_LIMIT_STATUS_CODES.contains(&base.status_code) {
+        return TtsError::new(TtsErrorCode::RateLimited);
     }
     if QUOTA_STATUS_CODES.contains(&base.status_code) {
         return TtsError::new(TtsErrorCode::Quota);
@@ -211,9 +215,13 @@ mod tests {
             let error = error_for(ResponseTemplate::new(200).set_body_json(error_body(code))).await;
             assert_eq!(error.code, TtsErrorCode::AuthFailed, "status_code {code}");
         }
-        for code in [1002, 1008, 1039, 2053, 2056] {
+        for code in [1008, 2053, 2056] {
             let error = error_for(ResponseTemplate::new(200).set_body_json(error_body(code))).await;
             assert_eq!(error.code, TtsErrorCode::Quota, "status_code {code}");
+        }
+        for code in [1002, 1039, 2045] {
+            let error = error_for(ResponseTemplate::new(200).set_body_json(error_body(code))).await;
+            assert_eq!(error.code, TtsErrorCode::RateLimited, "status_code {code}");
         }
         let error = error_for(ResponseTemplate::new(200).set_body_json(error_body(2013))).await;
         assert_eq!(error.code, TtsErrorCode::Unexpected);
@@ -223,7 +231,7 @@ mod tests {
     #[tokio::test]
     async fn maps_http_statuses() {
         assert_eq!(error_for(ResponseTemplate::new(401)).await.code, TtsErrorCode::AuthFailed);
-        assert_eq!(error_for(ResponseTemplate::new(429)).await.code, TtsErrorCode::Quota);
+        assert_eq!(error_for(ResponseTemplate::new(429)).await.code, TtsErrorCode::RateLimited);
         assert_eq!(error_for(ResponseTemplate::new(500)).await.code, TtsErrorCode::Unexpected);
     }
 

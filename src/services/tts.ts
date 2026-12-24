@@ -16,7 +16,7 @@ export interface TtsRequest {
   baseUrl?: string;
 }
 
-export const TTS_ERROR_CODES = ["noKey", "authFailed", "quota", "network", "unexpected"] as const;
+export const TTS_ERROR_CODES = ["noKey", "authFailed", "quota", "rateLimited", "network", "unexpected"] as const;
 export type TtsErrorCode = (typeof TTS_ERROR_CODES)[number];
 
 export interface TtsError {

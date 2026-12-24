@@ -131,6 +131,8 @@
         "example": "欢迎 小熊软糖 进入直播间"
       }
     },
+    "readChatNames": "读弹幕时念出发送者的名字",
+    "readChatNamesHint": "关掉后只读弹幕内容。开着时，同一个人 5 秒内连发的弹幕，后一条也不再重复念名字。",
     "limitQueue": "弹幕太多时只读最新的",
     "limitQueueHint": "排队超过 {{count}} 条时丢掉最早的弹幕，礼物、醒目留言和上舰优先",
     "skipNoise": "跳过纯表情和刷屏",
@@ -183,7 +185,8 @@
   "errors": {
     "noKey": "还没有填 API Key",
     "authFailed": "Key 无效，或者站点、区域选错了",
-    "quota": "余额不足，或者请求太频繁",
+    "quota": "余额或额度不足",
+    "rateLimited": "请求太频繁，语音服务暂时限流，稍后会自动恢复",
     "network": "连不上语音服务，请检查网络",
     "unexpected": "语音服务返回了错误",
     "playback": "音频播放不了",

@@ -144,7 +144,7 @@ mod tests {
     async fn maps_http_statuses() {
         assert_eq!(error_for(401).await.code, TtsErrorCode::AuthFailed);
         assert_eq!(error_for(403).await.code, TtsErrorCode::AuthFailed);
-        assert_eq!(error_for(429).await.code, TtsErrorCode::Quota);
+        assert_eq!(error_for(429).await.code, TtsErrorCode::RateLimited);
         let error = error_for(400).await;
         assert_eq!(error.code, TtsErrorCode::Unexpected);
         assert_eq!(error.detail.as_deref(), Some("HTTP 400 Bad Request"));

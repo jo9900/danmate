@@ -120,7 +120,7 @@ mod tests {
         assert_eq!(error_for(ResponseTemplate::new(401)).await.code, TtsErrorCode::AuthFailed);
         assert_eq!(error_for(ResponseTemplate::new(403)).await.code, TtsErrorCode::AuthFailed);
         assert_eq!(error_for(ResponseTemplate::new(402)).await.code, TtsErrorCode::Quota);
-        assert_eq!(error_for(ResponseTemplate::new(429)).await.code, TtsErrorCode::Quota);
+        assert_eq!(error_for(ResponseTemplate::new(429)).await.code, TtsErrorCode::RateLimited);
     }
 
     #[tokio::test]

@@ -85,7 +85,10 @@ fn non_blank(value: Option<&str>) -> Option<&str> {
 pub enum TtsErrorCode {
     NoKey,
     AuthFailed,
+    /// No credit left, or a usage limit that will not lift by waiting a moment.
     Quota,
+    /// Too many requests just now; the same request works again shortly.
+    RateLimited,
     Network,
     Unexpected,
 }
@@ -111,7 +114,8 @@ impl TtsError {
     fn from_status(status: StatusCode, message: &str) -> Self {
         match status.as_u16() {
             401 | 403 => Self::new(TtsErrorCode::AuthFailed),
-            402 | 429 => Self::new(TtsErrorCode::Quota),
+            402 => Self::new(TtsErrorCode::Quota),
+            429 => Self::new(TtsErrorCode::RateLimited),
             code => {
                 let detail = if message.trim().is_empty() { format!("HTTP {code}") } else { message.to_owned() };
                 Self::unexpected(&detail)
@@ -268,7 +272,7 @@ mod tests {
         assert_eq!(code(401), TtsErrorCode::AuthFailed);
         assert_eq!(code(403), TtsErrorCode::AuthFailed);
         assert_eq!(code(402), TtsErrorCode::Quota);
-        assert_eq!(code(429), TtsErrorCode::Quota);
+        assert_eq!(code(429), TtsErrorCode::RateLimited);
         assert_eq!(code(500), TtsErrorCode::Unexpected);
         let error = TtsError::from_status(StatusCode::BAD_GATEWAY, "");
         assert_eq!(error.detail.as_deref(), Some("HTTP 502"));

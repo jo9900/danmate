@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import dayjs from "dayjs";
 import i18n from "../../../i18n";
 import { subscribeLiveEvents } from "../../../services/liveEvents";
+import { writeLog } from "../../../services/logs";
 import { formatLine } from "../engine/formatLine";
 import { createProviderHealth } from "../engine/providerHealth";
 import { createVoiceEngine } from "../engine/voiceEngine";
@@ -10,13 +11,15 @@ import { useVoiceStore } from "../store";
 import { SYSTEM_PROVIDER } from "../types";
 
 const NAMESPACE = "voice";
+const LOG_SCOPE = "voice";
 
 function startEngine(): () => void {
   const store = useVoiceStore;
   const health = createProviderHealth();
   const engine = createVoiceEngine(
     {
-      formatLine: (event) => formatLine(event, (key, values) => i18n.t(key, { ...values, ns: NAMESPACE })),
+      formatLine: (event, options) =>
+        formatLine(event, (key, values) => i18n.t(key, { ...values, ns: NAMESPACE }), options),
       speak(line, { forceSystemVoice }) {
         const { settings } = store.getState();
         const isKeyed = settings.activeProvider !== SYSTEM_PROVIDER;
@@ -37,7 +40,12 @@ function startEngine(): () => void {
           const skippedFor = health.lastErrorCode() ?? undefined;
           return { ...handle, done: handle.done.then((outcome) => ({ ...outcome, errorCode: outcome.errorCode ?? skippedFor })) };
         }
-        void handle.done.then((outcome) => health.report(outcome.errorCode, dayjs().valueOf()));
+        void handle.done.then((outcome) => {
+          const change = health.report(outcome.errorCode, dayjs().valueOf());
+          // Says in the exported log why the system voice took over, without the text that was read.
+          if (change.isBlocked) writeLog("warn", LOG_SCOPE, `${provider} not used until its settings change: ${outcome.errorCode}`);
+          else if (change.pausedMs !== null) writeLog("warn", LOG_SCOPE, `${provider} skipped for ${change.pausedMs / 1000} s: ${outcome.errorCode}`);
+        });
         return handle;
       },
       onChange: (snapshot) => store.getState().setPlayback(snapshot),

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { COOLDOWN_MS, FAILURES_BEFORE_COOLDOWN, createProviderHealth } from "./providerHealth";
+import {
+  COOLDOWN_MS,
+  FAILURES_BEFORE_COOLDOWN,
+  QUOTA_COOLDOWN_MS,
+  RATE_LIMIT_COOLDOWN_MS,
+  createProviderHealth,
+} from "./providerHealth";
 
 describe("provider health", () => {
   it("skips the provider for a while after several failures in a row", () => {
@@ -31,7 +37,21 @@ describe("provider health", () => {
     expect(health.isUsable(COOLDOWN_MS)).toBe(false);
   });
 
-  it.each(["noKey", "authFailed", "quota"])("stops using the provider after %s until it is reset", (code) => {
+  it("comes back by itself shortly after a rate limit", () => {
+    const health = createProviderHealth();
+    expect(health.report("rateLimited", 0)).toEqual({ pausedMs: RATE_LIMIT_COOLDOWN_MS, isBlocked: false });
+    expect(health.isUsable(RATE_LIMIT_COOLDOWN_MS - 1)).toBe(false);
+    expect(health.isUsable(RATE_LIMIT_COOLDOWN_MS)).toBe(true);
+  });
+
+  it("is tried again later after running out of credit", () => {
+    const health = createProviderHealth();
+    health.report("quota", 0);
+    expect(health.isUsable(QUOTA_COOLDOWN_MS - 1)).toBe(false);
+    expect(health.isUsable(QUOTA_COOLDOWN_MS)).toBe(true);
+  });
+
+  it.each(["noKey", "authFailed"])("stops using the provider after %s until it is reset", (code) => {
     const health = createProviderHealth();
     health.report(code, 0);
     expect(health.isUsable(0)).toBe(false);
