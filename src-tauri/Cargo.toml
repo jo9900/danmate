@@ -32,7 +32,6 @@ futures-util = "0.3.34"
 flate2 = "1.1.11"
 brotli = "9.1.6"
 md-5 = "0.11.0"
-sha2 = "0.11.3"
 base64 = "0.23.1"
 url = "2.5.9"
 urlencoding = "2.1.3"
@@ -50,6 +49,7 @@ socket2 = "0.6"
 [target.'cfg(windows)'.dependencies]
 # Needed by name for the code that `windows::core::implement` generates.
 windows-core = "0.62.2"
+windows-numerics = "0.3"
 
 [target.'cfg(windows)'.dependencies.windows]
 version = "0.62.2"
@@ -59,8 +59,10 @@ features = [
   "Graphics_DirectX_Direct3D11",
   "Win32_Devices_FunctionDiscovery",
   "Win32_Devices_Properties",
+  "Win32_Graphics_Direct2D_Common",
   "Win32_Graphics_Direct3D11",
   "Win32_Graphics_Direct3D_Fxc",
+  "Win32_Graphics_DirectWrite",
   "Win32_Graphics_Dwm",
   "Win32_Graphics_Dxgi_Common",
   "Win32_Graphics_Gdi",

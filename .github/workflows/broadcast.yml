@@ -14,22 +14,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  engine:
+  unit:
     runs-on: windows-2025
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+          cache-on-failure: true
+      - name: Test
+        working-directory: src-tauri
+        run: |
+          New-Item ../dist -ItemType Directory -Force | Out-Null
+          "<title>-</title>" > ../dist/index.html
+          cargo test
+
+  engine:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      # The full optimization of a shipped build takes long and changes little here.
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
       - name: Build
         working-directory: src-tauri
         run: |
           New-Item ../dist -ItemType Directory -Force | Out-Null
           "<title>-</title>" > ../dist/index.html
-          cargo test --lib broadcast
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo build --release --example broadcast_check
       - name: Install FFmpeg
         run: choco install ffmpeg --yes --no-progress

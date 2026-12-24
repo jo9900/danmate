@@ -12,11 +12,13 @@ use windows::Win32::System::Power::{ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTE
 use windows::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_HIGHEST};
 use windows::core::Result;
 
+use super::board_painter::BoardPainter;
 use super::capture::{Capture, Target};
 use super::graphics::{Graphics, Painter, Preview, Source};
 use super::system::{Processes, app_windows, is_minimized, screens};
 use super::video_encoder::{EncodedPicture, VideoEncoder};
 use super::{Clock, Exit};
+use crate::broadcast::board::Board;
 use crate::broadcast::flv::video_body;
 use crate::broadcast::outlet::Packet;
 use crate::broadcast::rtmp::MediaKind;
@@ -27,6 +29,8 @@ const LOG_SCOPE: &str = "broadcast";
 const PREVIEW_FPS: u32 = 15;
 /// While live the preview is a check only, and the computer has better things to do.
 const PREVIEW_FPS_LIVE: u32 = 5;
+/// Size the widgets are drawn at while there is no broadcast.
+const DEFAULT_SIZE: (u32, u32) = (1920, 1080);
 const LOOK_AGAIN: Duration = Duration::from_secs(1);
 /// Pictures that may be late before the rest of them is given up.
 const MAX_CATCH_UP: u64 = 5;
@@ -55,7 +59,7 @@ pub struct Pictures {
 }
 
 impl Pictures {
-    pub fn start(clock: Clock, exit: Exit) -> Self {
+    pub fn start(clock: Clock, exit: Exit, board: Arc<Mutex<Board>>) -> Self {
         let (orders, inbox) = channel();
         let status = Arc::new(Mutex::new(PicturesStatus::default()));
         let is_stopping = Arc::new(AtomicBool::new(false));
@@ -63,6 +67,7 @@ impl Pictures {
             inbox,
             clock,
             exit,
+            board,
             status: status.clone(),
             is_stopping: is_stopping.clone(),
             choice: None,
@@ -112,6 +117,7 @@ struct Worker {
     inbox: Receiver<Order>,
     clock: Clock,
     exit: Exit,
+    board: Arc<Mutex<Board>>,
     status: Arc<Mutex<PicturesStatus>>,
     is_stopping: Arc<AtomicBool>,
     choice: Option<PictureChoice>,
@@ -131,6 +137,7 @@ struct Setup {
     capture: Option<Capture>,
     target: Option<Target>,
     encoder: Option<VideoEncoder>,
+    widgets: Option<BoardPainter>,
 }
 
 impl Worker {
@@ -163,6 +170,7 @@ impl Worker {
             capture: None,
             target: None,
             encoder: None,
+            widgets: None,
         };
         let mut last_look: Option<Instant> = None;
         let mut index = 0;
@@ -281,6 +289,7 @@ impl Worker {
             is_hardware: encoder.is_hardware,
             encoded: self.encoder_before.encoded + encoder.encoded(),
             dropped: self.encoder_before.dropped + encoder.dropped(),
+            card_memory_mb: setup.graphics.memory_mb(),
         });
         self.status.lock().unwrap_or_else(PoisonError::into_inner).encoder = encoder;
     }
@@ -294,6 +303,16 @@ impl Worker {
         }
         let source = picture.as_ref().map(|(texture, width, height)| Source { texture, width: *width, height: *height });
 
+        let (width, height) = self.format.as_ref().map_or(DEFAULT_SIZE, |format| (format.width, format.height));
+        if setup.widgets.as_ref().is_none_or(|widgets| !widgets.has_size(width, height)) {
+            setup.widgets = Some(BoardPainter::new(&setup.graphics, width, height)?);
+        }
+        let mut layer = None;
+        if let Some(widgets) = &mut setup.widgets {
+            widgets.update(&mut self.board.lock().unwrap_or_else(PoisonError::into_inner))?;
+            layer = Some(widgets.picture());
+        }
+
         if let (Some(encoder), Some(format)) = (&mut setup.encoder, &self.format) {
             if let Some(outlet) = self.exit.current() {
                 encoder.set_bitrate(outlet.bits_per_second());
@@ -302,7 +321,8 @@ impl Worker {
                 }
             }
             let captured = captured.unwrap_or_else(Instant::now);
-            let result = encoder.encode(&setup.graphics, &setup.painter, source.as_ref(), format, index, captured);
+            let result =
+                encoder.encode(&setup.graphics, &setup.painter, source.as_ref(), layer, format, index, captured);
             if let Err(error) = result {
                 self.encoder_before.encoded += encoder.encoded();
                 self.encoder_before.dropped += encoder.dropped();
@@ -311,9 +331,9 @@ impl Worker {
         }
 
         let every = self.format.as_ref().map_or(1, |format| u64::from(format.fps / PREVIEW_FPS_LIVE));
-        if index % every == 0
+        if index.is_multiple_of(every)
             && let Some(preview) = &self.preview
-            && let Some(pixels) = setup.preview.next(&setup.graphics, &setup.painter, source.as_ref())?
+            && let Some(pixels) = setup.preview.next(&setup.graphics, &setup.painter, source.as_ref(), layer)?
             && !preview(pixels)
         {
             self.preview = None;

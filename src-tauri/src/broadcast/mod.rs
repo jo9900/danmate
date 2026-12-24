@@ -1,7 +1,8 @@
-//! Streams to a live platform without OBS: captures a window or a screen, mixes the sounds
+//! Streams to a live platform: captures a window or a screen, mixes the sounds
 //! the streamer added, encodes both and sends them.
 
 pub mod bitrate;
+pub mod board;
 #[cfg(windows)]
 mod engine;
 #[cfg(not(windows))]
@@ -12,13 +13,17 @@ pub mod mixing;
 pub mod outlet;
 pub mod rtmp;
 
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use serde::{Deserialize, Serialize};
 use tauri::State;
 use tauri::ipc::{Channel, InvokeResponseBody};
+use tokio::sync::broadcast::error::RecvError;
 
+use crate::events::EventBus;
 use crate::logs;
+use crate::widgets::Widgets;
+use board::{Board, BoardLayout};
 pub use engine::{Session, sources};
 use outlet::OutletStatus;
 use rtmp::Target;
@@ -163,6 +168,8 @@ pub struct EncoderStatus {
     pub is_hardware: bool,
     pub encoded: u64,
     pub dropped: u64,
+    /// Memory of the graphics card in use, when the card tells.
+    pub card_memory_mb: Option<u32>,
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
@@ -192,14 +199,46 @@ pub enum BroadcastError {
     NotPrepared,
 }
 
-/// Exists while the go-live page is open or a broadcast runs.
-#[derive(Default)]
-pub struct BroadcastSession(Mutex<Option<Session>>);
+pub struct BroadcastSession {
+    /// Exists while the go-live page is open or a broadcast runs.
+    session: Mutex<Option<Session>>,
+    board: Arc<Mutex<Board>>,
+}
 
 impl BroadcastSession {
-    fn lock(&self) -> MutexGuard<'_, Option<Session>> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    /// Keeps the widgets in the picture in step with the room and the settings.
+    pub fn new(bus: &EventBus, widgets: &Widgets) -> Self {
+        let board = Arc::new(Mutex::new(Board::default()));
+        let (mut events, mut config) = (bus.subscribe(), widgets.watch_config());
+        lock(&board).set_config(config.borrow_and_update().clone());
+        tauri::async_runtime::spawn({
+            let board = board.clone();
+            async move {
+                loop {
+                    tokio::select! {
+                        event = events.recv() => match event {
+                            Ok(event) => lock(&board).handle(&event.event),
+                            Err(RecvError::Lagged(_)) => {}
+                            Err(RecvError::Closed) => return,
+                        },
+                        Ok(()) = config.changed() => {
+                            let config = config.borrow_and_update().clone();
+                            lock(&board).set_config(config);
+                        }
+                    }
+                }
+            }
+        });
+        Self { session: Mutex::new(None), board }
     }
+
+    fn lock(&self) -> MutexGuard<'_, Option<Session>> {
+        lock(&self.session)
+    }
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 type Result<T> = std::result::Result<T, BroadcastError>;
@@ -221,7 +260,7 @@ pub fn broadcast_open(session: State<'_, BroadcastSession>, preview: Channel<Inv
         return Err(BroadcastError::Unsupported);
     }
     let sink: PreviewSink = Box::new(move |pixels| preview.send(InvokeResponseBody::Raw(pixels)).is_ok());
-    session.lock().get_or_insert_with(Session::start).set_preview(Some(sink));
+    session.lock().get_or_insert_with(|| Session::start(session.board.clone())).set_preview(Some(sink));
     Ok(())
 }
 
@@ -247,6 +286,12 @@ pub fn broadcast_set_sounds(session: State<'_, BroadcastSession>, choices: Vec<S
     if let Some(session) = session.lock().as_ref() {
         session.set_sounds(choices);
     }
+}
+
+/// Where the widgets stand in the picture.
+#[tauri::command(async)]
+pub fn broadcast_set_layout(session: State<'_, BroadcastSession>, layout: BoardLayout) {
+    lock(&session.board).set_layout(layout);
 }
 
 #[tauri::command(async)]

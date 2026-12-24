@@ -3,17 +3,46 @@
 //! A sound is `program:<exe>`, `input:<part of a name>` or `output:<part of a name>`;
 //! the title `screen` takes the first screen. Used by the checks on a Windows machine.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
+use danmate_lib::broadcast::board::{Board, BoardLayout, Place};
 use danmate_lib::broadcast::rtmp::Target;
 use danmate_lib::broadcast::{Format, PictureChoice, Session, SoundChoice, SoundInput, sources};
+use danmate_lib::events::LiveEvent;
+use danmate_lib::widgets::{Goal, WidgetConfig};
 
 fn format(text: &str) -> Format {
     let numbers: Vec<u32> = text.split(['x', '@', ':']).map(|part| part.parse().expect("a number")).collect();
     let [width, height, fps, video_kbps] = numbers[..] else { panic!("four numbers") };
     Format { width, height, fps, video_kbps }
+}
+
+/// Widgets with something on them, away from the middle where the checks look.
+fn sample_board() -> Arc<Mutex<Board>> {
+    let place = |x, y, width, height| Place { is_on: true, x, y, width, height };
+    let mut board = Board::default();
+    board.set_config(WidgetConfig {
+        goal: Some(Goal { label: "Fans".into(), current: 320.0, target: 500.0 }),
+        ..WidgetConfig::default()
+    });
+    board.set_layout(BoardLayout {
+        font_size: 28.0,
+        chat: place(0.7, 0.05, 0.28, 0.6),
+        alerts: place(0.02, 0.05, 0.4, 0.3),
+        goal: place(0.02, 0.85, 0.4, 0.12),
+    });
+    let user = || "\u{6a58}\u{5b50}\u{6c7d}\u{6c34}".to_owned();
+    for index in 0..12 {
+        board.handle(&LiveEvent::Chat { user: user(), uid: 1, text: format!("Line {index} \u{54c8}\u{54c8} \u{1f602}") });
+    }
+    board.handle(&LiveEvent::SuperChat { user: user(), uid: 1, text: "A paid message that is long enough to wrap".into(), price_cny: 30.0 });
+    for _ in 0..20 {
+        board.handle(&LiveEvent::Gift { user: user(), uid: 1, gift_name: "Flower".into(), count: 10, price_cny: 1.0 });
+    }
+    board.handle(&LiveEvent::Enter { user: user(), uid: 2 });
+    Arc::new(Mutex::new(board))
 }
 
 fn main() {
@@ -44,7 +73,7 @@ fn main() {
         SoundChoice { id: sound.clone(), input, volume: 1.0, is_muted: false }
     });
 
-    let mut session = Session::start();
+    let mut session = Session::start(sample_board());
     session.set_picture(Some(picture));
     session.set_sounds(choices.collect());
     let previews = Arc::new(AtomicU64::new(0));

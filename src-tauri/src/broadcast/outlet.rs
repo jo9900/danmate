@@ -401,7 +401,11 @@ mod tests {
         let target = Target::new("rtmp://127.0.0.1:9/live", "key").unwrap();
         let facts = StreamFacts { width: 16, height: 16, fps: 30, video_kbps: 1000, audio_kbps: 128 };
         let outlet = Outlet::start(target, facts);
-        std::thread::sleep(Duration::from_millis(500));
+        // Windows asks a closed port several times before it reports the refusal.
+        let end = Instant::now() + Duration::from_secs(10);
+        while outlet.status().state == OutletState::Connecting && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(20));
+        }
         assert_eq!(outlet.status().state, OutletState::Reconnecting);
         assert_eq!(outlet.status().failure, OutletFailure::Network);
     }

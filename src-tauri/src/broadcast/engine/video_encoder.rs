@@ -14,7 +14,7 @@ use windows::Win32::System::Com::{CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInst
 use windows::Win32::System::Variant::VARIANT;
 use windows::core::{Error, GUID, Interface, PWSTR, Result};
 
-use super::graphics::{Graphics, Painter, Planes, Source};
+use super::graphics::{Graphics, Layer, Painter, Planes, Source};
 use crate::broadcast::Format;
 use crate::broadcast::flv::{ParameterSets, is_keyframe};
 use crate::logs;
@@ -89,7 +89,7 @@ impl VideoEncoder {
         unsafe { MFStartup(MF_VERSION, MFSTARTUP_LITE)? };
         let output = Arc::new(output);
         if Planes::supports_nv12(graphics) {
-            for (name, activate) in hardware_encoders() {
+            for (name, activate) in hardware_encoders(graphics.vendor) {
                 let forward = output.clone();
                 match Self::hardware(graphics, format, &name, &activate, Box::new(move |picture| forward(picture))) {
                     Ok(encoder) => return Ok(encoder),
@@ -154,11 +154,13 @@ impl VideoEncoder {
     }
 
     /// Draws and hands over the picture with this number. Skips it when the encoder is behind.
+    #[expect(clippy::too_many_arguments, reason = "one picture and everything that is drawn into it")]
     pub fn encode(
         &mut self,
         graphics: &Graphics,
         painter: &Painter,
         source: Option<&Source<'_>>,
+        layer: Option<Layer<'_>>,
         format: &Format,
         index: u64,
         captured: Instant,
@@ -181,11 +183,11 @@ impl VideoEncoder {
                 };
                 let (texture, slice) = texture_of(&sample)?;
                 let planes = Planes::of_nv12(graphics, &texture, slice, format.width, format.height)?;
-                painter.paint(graphics, source, &planes)?;
+                painter.paint(graphics, source, layer, &planes)?;
                 sample
             }
             Pictures::InMemory { planes, luma, chroma, buffer } => {
-                painter.paint(graphics, source, planes)?;
+                painter.paint(graphics, source, layer, planes)?;
                 unsafe {
                     graphics.context.CopyResource(&luma[1], &luma[0]);
                     graphics.context.CopyResource(&chroma[1], &chroma[0]);
@@ -443,7 +445,8 @@ pub fn memory_sample(bytes: &[u8]) -> Result<IMFSample> {
     }
 }
 
-fn hardware_encoders() -> Vec<(String, IMFActivate)> {
+/// The ones made for the card that draws come first: pictures reach them without a detour.
+fn hardware_encoders(vendor: u32) -> Vec<(String, IMFActivate)> {
     let output = MFT_REGISTER_TYPE_INFO { guidMajorType: MFMediaType_Video, guidSubtype: MFVideoFormat_H264 };
     let flags = MFT_ENUM_FLAG_HARDWARE | MFT_ENUM_FLAG_SORTANDFILTER;
     let (mut list, mut count) = (std::ptr::null_mut(), 0);
@@ -451,21 +454,26 @@ fn hardware_encoders() -> Vec<(String, IMFActivate)> {
         if MFTEnumEx(MFT_CATEGORY_VIDEO_ENCODER, flags, None, Some(&output), &mut list, &mut count).is_err() {
             return Vec::new();
         }
-        let encoders = (0..count as usize)
-            .filter_map(|index| list.add(index).read())
-            .map(|activate| (name_of(&activate).unwrap_or_default(), activate))
+        let mut found: Vec<IMFActivate> = (0..count as usize).filter_map(|index| list.add(index).read()).collect();
+        let wanted = format!("VEN_{vendor:04X}");
+        found.sort_by_key(|activate| {
+            !text_of(activate, &MFT_ENUM_HARDWARE_VENDOR_ID_Attribute).is_ok_and(|text| text.eq_ignore_ascii_case(&wanted))
+        });
+        let encoders = found
+            .into_iter()
+            .map(|activate| (text_of(&activate, &MFT_FRIENDLY_NAME_Attribute).unwrap_or_default(), activate))
             .collect();
         CoTaskMemFree(Some(list.cast()));
         encoders
     }
 }
 
-fn name_of(activate: &IMFActivate) -> Result<String> {
-    let (mut name, mut length) = (PWSTR::null(), 0);
+fn text_of(activate: &IMFActivate, attribute: &GUID) -> Result<String> {
+    let (mut raw, mut length) = (PWSTR::null(), 0);
     unsafe {
-        activate.GetAllocatedString(&MFT_FRIENDLY_NAME_Attribute, &mut name, &mut length)?;
-        let text = name.to_string().unwrap_or_default();
-        CoTaskMemFree(Some(name.0.cast()));
+        activate.GetAllocatedString(attribute, &mut raw, &mut length)?;
+        let text = raw.to_string().unwrap_or_default();
+        CoTaskMemFree(Some(raw.0.cast()));
         Ok(text)
     }
 }

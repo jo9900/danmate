@@ -1,5 +1,8 @@
 //! Stands in for the engine on systems it does not run on yet.
 
+use std::sync::{Arc, Mutex};
+
+use super::board::Board;
 use super::rtmp::Target;
 use super::{BroadcastError, BroadcastStatus, Format, PictureChoice, PreviewSink, SoundChoice, Sources};
 
@@ -8,7 +11,7 @@ pub const IS_SUPPORTED: bool = false;
 pub struct Session;
 
 impl Session {
-    pub fn start() -> Self {
+    pub fn start(_: Arc<Mutex<Board>>) -> Self {
         Self
     }
 

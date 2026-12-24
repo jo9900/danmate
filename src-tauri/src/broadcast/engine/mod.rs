@@ -1,6 +1,7 @@
 //! Everything that needs Windows: capture, sound, encoding.
 
 mod audio;
+mod board_painter;
 mod capture;
 mod devices;
 mod graphics;
@@ -14,6 +15,7 @@ use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
+use super::board::Board;
 use super::outlet::{Outlet, Packet};
 use super::rtmp::{StreamFacts, Target};
 use super::{
@@ -70,10 +72,10 @@ pub struct Session {
 }
 
 impl Session {
-    pub fn start() -> Self {
+    pub fn start(board: Arc<Mutex<Board>>) -> Self {
         let (clock, exit) = (Clock(Instant::now()), Exit::default());
         Self {
-            pictures: Pictures::start(clock, exit.clone()),
+            pictures: Pictures::start(clock, exit.clone(), board),
             sounds: Sounds::start(clock, exit.clone()),
             exit,
             format: None,

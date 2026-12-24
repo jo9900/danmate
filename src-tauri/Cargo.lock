@@ -874,7 +874,6 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
- "sha2",
  "socket2",
  "tauri",
  "tauri-build",
@@ -892,6 +891,7 @@ dependencies = [
  "urlencoding",
  "windows",
  "windows-core",
+ "windows-numerics",
  "wiremock",
 ]
 
