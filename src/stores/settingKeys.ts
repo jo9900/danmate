@@ -12,6 +12,7 @@ export const SETTING_KEYS = {
   obsAutoPush: "obs.autoPush",
   obsAutoConnect: "obs.autoConnect",
   widgetPrefs: "overlay.widgets",
+  overlayLocked: "overlay.locked",
   goalTarget: "room.goalTarget",
   shortcuts: "shortcuts",
 } as const;

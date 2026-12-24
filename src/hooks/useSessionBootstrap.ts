@@ -35,7 +35,11 @@ async function restoreSession(): Promise<void> {
 export function useSessionBootstrap(): void {
   useEffect(() => {
     void restoreSession().catch(() => undefined);
-    void useOverlayStore.getState().refresh();
+    void useOverlayStore
+      .getState()
+      .refresh()
+      .then(() => useOverlayStore.getState().restoreLock())
+      .catch(() => undefined);
     void restoreObs().catch(() => undefined);
   }, []);
 }
