@@ -137,11 +137,12 @@ try {
   await page.getByRole("progressbar").waitFor();
   await sleep(700);
   await shot("downloading");
+  const { received } = await invoke("melotts_status");
   await button("先不下载了").click();
   const cancelled = await state("missing", 5);
   await button("下载").click();
-  const seen = await invoke("melotts_status");
-  report("cancelled after ms, then continued", { cancelled, seen });
+  const continued = await waitFor(async () => (await invoke("melotts_status")).received || null, 20);
+  expect("a cancelled download continues where it stopped", continued?.found >= received, { cancelled, received, continued });
   report("downloaded, installed and running after ms", await state("running", 240));
   await page.getByText("已启动，可以试听。").waitFor();
 

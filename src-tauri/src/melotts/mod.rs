@@ -224,7 +224,8 @@ impl MeloTts {
     async fn remove(&self) -> std::io::Result<()> {
         self.shared.update(|inner| {
             stop(inner);
-            inner.is_wanted = false;
+            // Nothing may start it while its files are being deleted.
+            inner.is_installed = false;
         });
         // Windows keeps the files locked until the program is really gone.
         let mut result = self.shared.package.remove();
@@ -491,6 +492,18 @@ done
         assert_eq!(fixture.melotts.status(), Status::Missing { problem: None });
         fixture.melotts.install_from(fixture.folder.join("fake"));
         fixture.wait_for(Status::Missing { problem: Some(InstallProblem::WrongFile) }).await;
+    }
+
+    #[tokio::test]
+    async fn starts_again_when_its_files_come_back_after_removing_them() {
+        let fixture = Fixture::installed("back");
+        fixture.melotts.set_wanted(true);
+        fixture.wait_for(Status::Running).await;
+        fixture.melotts.remove().await.unwrap();
+        assert_eq!(fixture.melotts.status(), Status::Missing { problem: None });
+        fs::create_dir_all(fixture.folder.join("voice")).unwrap();
+        finish_install(&fixture.melotts.shared, Ok(()));
+        fixture.wait_for(Status::Running).await;
     }
 
     #[test]
