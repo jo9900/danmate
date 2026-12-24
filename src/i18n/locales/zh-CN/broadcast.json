@@ -1,0 +1,153 @@
+{
+  "tabs": {
+    "sounds": "声音",
+    "widgets": "画面上的弹幕和提醒"
+  },
+  "picture": {
+    "panel": "观众看到的画面",
+    "wholeScreen": "整个屏幕",
+    "change": "更换",
+    "pick": "选择画面",
+    "emptyTitle": "还没有选要直播的画面",
+    "emptyText": "可以选一个窗口，比如游戏，也可以选整个屏幕。",
+    "screenPrivacy": "正在播整个屏幕：弹出的消息、聊天窗口和密码框，观众都看得到。只想播游戏的话，改选游戏窗口。"
+  },
+  "picker": {
+    "title": "选择画面",
+    "hint": "选一个窗口时，观众只看得到这个窗口。没看到游戏的话，先把游戏打开，列表会自动更新。",
+    "windows": "窗口",
+    "screens": "整个屏幕",
+    "loading": "正在查找…",
+    "noWindows": "没有找到打开的窗口。",
+    "screen": "屏幕 {{number}}",
+    "screenSize": "{{width}} × {{height}}"
+  },
+  "sounds": {
+    "add": "添加声音",
+    "emptyTitle": "观众现在听不到任何声音",
+    "emptyText": "点右上角的「添加声音」，把要播出去的声音加进来，比如游戏、麦克风、语音软件或虚拟声卡。",
+    "level": "音量大小",
+    "volume": "{{name}} 的音量",
+    "percent": "{{value}}%",
+    "mute": "静音",
+    "muteLabel": "静音 {{name}}",
+    "remove": "移除",
+    "removeLabel": "移除 {{name}}",
+    "openSettings": "打开系统设置",
+    "state": {
+      "heard": "有声音",
+      "quiet": "现在没有声音",
+      "muted": "已静音，观众听不到",
+      "notRunning": "没在运行，打开后自动接上",
+      "unplugged": "设备没连接，插上后自动接上",
+      "denied": "Windows 不允许使用麦克风，需要在系统设置里打开",
+      "failed": "打不开，正在自动重试"
+    },
+    "repeat": {
+      "output": "「{{name}}」已经包含从它播放的所有声音，再单独加程序，观众可能会听到两遍。两种留一种就好。",
+      "virtualCard": "如果有程序的声音已经送进「{{name}}」，又在这里单独加了那个程序，观众会听到两遍。"
+    }
+  },
+  "addSound": {
+    "title": "添加声音",
+    "hint": "点一下就加进来，可以连着加几个。耳机里照常听得到，不受影响。",
+    "sounding": "正在出声的程序",
+    "nothingSounding": "现在没有程序在出声。先让游戏或语音软件出点声音，它就会排到这里。",
+    "inputs": "麦克风和虚拟声卡",
+    "own": "Danmate",
+    "danmate": "Danmate 朗读",
+    "danmateSub": "让观众也听到朗读弹幕的声音",
+    "otherPrograms": "其他打开的程序",
+    "outputs": "从某个设备播放的所有声音",
+    "added": "已添加"
+  },
+  "widgets": {
+    "chat": {
+      "title": "弹幕框",
+      "sub": "最新的弹幕、礼物和进场"
+    },
+    "alerts": {
+      "title": "礼物和上舰提醒",
+      "sub": "有人送礼或上舰时弹出几秒"
+    },
+    "goal": {
+      "title": "目标进度条",
+      "sub": "本场粉丝目标的进度",
+      "subNone": "还没设目标，到「直播间」页设置"
+    },
+    "fontSize": "字号",
+    "dragHint": "在上面的画面里拖动方框移动，拖右下角的圆点改大小。",
+    "test": "发一条测试提醒",
+    "testFailed": "测试提醒没发出去",
+    "reset": "恢复默认位置",
+    "frameLabel": "{{name}}的位置，用方向键移动，按住 Shift 改大小"
+  },
+  "quality": {
+    "title": "画质",
+    "resolution": "分辨率",
+    "frameRate": "帧率",
+    "fps": "{{value}} 帧",
+    "bitrate": "码率",
+    "mbps": "{{value}} Mbps",
+    "hint": "码率要低于你的上传网速。网络变差时会自动降低，恢复后再升回来。",
+    "fixed": "直播中不能改画质，下播后再改。"
+  },
+  "facts": {
+    "line": "推流",
+    "connecting": "连接中",
+    "live": "正常",
+    "reconnecting": "重新连接中",
+    "failed": "已中断",
+    "rate": "码率",
+    "delay": "本机延迟",
+    "ms": "{{value}} 毫秒",
+    "lost": "丢帧",
+    "encoder": "编码"
+  },
+  "trouble": {
+    "resume": "继续送画面",
+    "pick": "重新选画面",
+    "onProcessor": "没有找到可用的显卡编码，正在用处理器压缩画面，玩游戏时可能会卡。建议改成 720p 30 帧，或更新显卡驱动。",
+    "notSending": {
+      "title": "直播间开着，但 Danmate 没有在送画面。",
+      "text": "如果你正用别的设备直播，不用管它。"
+    },
+    "refused": {
+      "title": "B 站断开了推流。",
+      "text": "直播可能已被结束，先到 B 站看一眼直播间的状态。"
+    },
+    "unreachable": {
+      "title": "推流断了，多次重连都没有成功。",
+      "text": "检查网络后点「继续送画面」。"
+    },
+    "reconnecting": {
+      "title": "推流断了，正在自动重新连接。",
+      "text": "观众现在看不到新的画面。"
+    },
+    "pictureGone": {
+      "title": "要直播的窗口或屏幕不见了，观众看到的是黑屏。",
+      "text": "重新打开同一个窗口会自动接上。"
+    },
+    "pictureFailed": {
+      "title": "抓不到这个画面，观众看到的是黑屏。",
+      "text": "正在重试。可以把游戏改成无边框窗口，或改选整个屏幕。"
+    },
+    "pictureMinimized": {
+      "title": "要直播的窗口最小化了，画面停住不动。",
+      "text": "把窗口还原就会继续。"
+    },
+    "slowNetwork": {
+      "title": "上传网速不够，画质已自动降低。",
+      "text": "网络恢复后会自动升回来。"
+    },
+    "slowComputer": {
+      "title": "电脑来不及处理画面，正在丢帧。",
+      "text": "下次开播前把画质调低一些。"
+    }
+  },
+  "unsupported": {
+    "title": "直播推流暂时只支持 Windows",
+    "text": "这台电脑上还不能用 Danmate 抓画面和开播。",
+    "stillWorks": "弹幕、朗读和悬浮窗照常可以用，也可以在这里改标题。"
+  }
+}

@@ -7,15 +7,13 @@ export const SETTING_KEYS = {
   openOverlay: "goLive.openOverlay",
   startVoice: "goLive.startVoice",
   liveStartedAtMs: "live.startedAtMs",
-  obsHost: "obs.host",
-  obsPort: "obs.port",
-  obsAutoPush: "obs.autoPush",
-  obsAutoConnect: "obs.autoConnect",
+  broadcastPicture: "broadcast.picture",
+  broadcastSounds: "broadcast.sounds",
+  broadcastQuality: "broadcast.quality",
+  broadcastLayout: "broadcast.layout",
+  areRetiredValuesCleared: "retired.obsCleared",
   widgetPrefs: "overlay.widgets",
   overlayLocked: "overlay.locked",
   goalTarget: "room.goalTarget",
   shortcuts: "shortcuts",
 } as const;
-
-export const DEFAULT_OBS_HOST = "127.0.0.1";
-export const DEFAULT_OBS_PORT = 4455;

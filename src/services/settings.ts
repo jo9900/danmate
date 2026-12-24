@@ -13,6 +13,11 @@ export async function writeSetting<T>(key: string, value: T): Promise<void> {
   await store.save();
 }
 
+export async function deleteSettings(keys: readonly string[]): Promise<void> {
+  for (const key of keys) await store.delete(key);
+  await store.save();
+}
+
 export async function clearSettings(): Promise<void> {
   await store.clear();
   await store.save();

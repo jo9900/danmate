@@ -208,6 +208,8 @@ impl Worker {
         let mut is_new = false;
         while let Ok(order) = self.inbox.try_recv() {
             match order {
+                // The page sends its choices again whenever it opens.
+                Order::Picture(choice) if choice == self.choice => {}
                 Order::Picture(choice) => {
                     self.choice = choice;
                     setup.capture = None;

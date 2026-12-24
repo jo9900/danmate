@@ -4,7 +4,7 @@ import zhTW from "../i18n/locales/zh-TW/common.json";
 import { toCommandError } from "../services/commandError";
 import { errorMessageKey, KNOWN_ERROR_CODES } from "./errorMessage";
 
-/** Error codes listed in docs/architecture.md, sections A and B, plus the shared ones. */
+/** Every error code of the backend. */
 const CONTRACT_CODES = [
   "network",
   "notLoggedIn",
@@ -13,9 +13,11 @@ const CONTRACT_CODES = [
   "areaNotAllowed",
   "rateLimited",
   "unexpected",
-  "obsUnreachable",
-  "obsAuthFailed",
-  "obsNotConnected",
+  "broadcastUnsupported",
+  "noGraphics",
+  "noEncoder",
+  "badTarget",
+  "notPrepared",
   "keychain",
 ];
 

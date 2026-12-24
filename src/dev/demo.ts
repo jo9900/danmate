@@ -3,6 +3,8 @@
 // populated screens can be reviewed in a plain browser.
 import dayjs from "dayjs";
 import i18n from "../i18n";
+import type { BroadcastStatus } from "../services/broadcast";
+import { useBroadcastStore } from "../stores/broadcastStore";
 import { useLiveStore } from "../stores/liveStore";
 import { useOverlayStore } from "../stores/overlayStore";
 import { useSessionStore } from "../stores/sessionStore";
@@ -27,6 +29,8 @@ function seedSettings(): void {
     [SETTING_KEYS.goalTarget]: DEMO_GOAL_TARGET,
     [SETTING_KEYS.recentAreas]: demoData.recentAreas,
     [SETTING_KEYS.openOverlay]: true,
+    [SETTING_KEYS.broadcastPicture]: demoData.picture,
+    [SETTING_KEYS.broadcastSounds]: demoData.sounds,
   };
   const loaded = Object.fromEntries(Object.values(SETTING_KEYS).map((key) => [key, true]));
   useSettingsStore.setState({ values, loaded });
@@ -43,6 +47,18 @@ function seedEvents(): void {
   useLiveStore.setState({ connection: { state: "connected" } });
 }
 
+function seedBroadcast(isLive: boolean): void {
+  const { broadcast } = demoData;
+  const status = { ...broadcast, encoder: isLive ? broadcast.encoder : null, outlet: isLive ? broadcast.outlet : null };
+  useBroadcastStore.setState({
+    isSupported: true,
+    status: status as BroadcastStatus,
+    quietIds: demoData.quietSoundIds,
+    loadSupport: doNothing,
+    refresh: doNothing,
+  });
+}
+
 /** The QR step after the saved login stopped working. */
 function seedExpiredLogin(): void {
   localStorage.setItem(RISK_ACCEPTED_KEY, "1");
@@ -52,7 +68,6 @@ function seedExpiredLogin(): void {
 function seedFaceAuth(): void {
   useSessionStore.setState({
     flowError: { code: "needFaceAuth", detail: "https://demo.invalid/face-verify?token=sample" },
-    flowWarnings: [{ code: "obsNotConnected" }],
   });
 }
 
@@ -68,14 +83,13 @@ export function seedDemo(mode: string): void {
     room: { ...demoData.room, isLive },
     isLive,
     liveStartedAtMs: isLive ? dayjs().subtract(DEMO_ELAPSED_MINUTES, "minute").valueOf() : null,
-    stream: isLive ? { server: "rtmp://demo.invalid/live", key: "demo-key-not-real" } : null,
-    obs: { connected: true, version: "31.0.0", streaming: isLive },
+    isStartedHere: isLive,
     areaGroups: demoData.areaGroups,
     refresh: doNothing,
     refreshRoom: doNothing,
-    refreshObs: doNothing,
     loadAreas: doNothing,
   });
+  seedBroadcast(isLive);
   useOverlayStore.setState({ status: { visible: isLive, locked: false }, refresh: doNothing });
   if (isLive) seedEvents();
   if (mode === FACE_AUTH_MODE) seedFaceAuth();

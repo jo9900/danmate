@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { guardWindowClose } from "../services/appWindow";
+import { useBroadcastStore } from "../stores/broadcastStore";
 import { useSessionStore } from "../stores/sessionStore";
 
-/** Asks before quitting while the stream is live: closing the app does not end the stream. */
+/** Asks before quitting while the stream is live: closing the app cuts the picture off but does not end the stream. */
 export function useCloseGuard(): void {
   const { t } = useTranslation("live");
 
@@ -12,7 +13,8 @@ export function useCloseGuard(): void {
     let unlisten: (() => void) | undefined;
     guardWindowClose(() => {
       if (!useSessionStore.getState().isLive) return null;
-      return { title: t("quit.title"), message: t("quit.message") };
+      const isSending = useBroadcastStore.getState().status?.outlet != null;
+      return { title: t("quit.title"), message: t(isSending ? "quit.messageSending" : "quit.message") };
     })
       .then((stop) => {
         if (isDisposed) stop();

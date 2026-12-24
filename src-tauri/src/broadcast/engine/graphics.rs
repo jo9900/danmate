@@ -16,8 +16,8 @@ use windows::Win32::Graphics::Dxgi::{
 use windows::core::{Interface, PCSTR, Result, s};
 
 /// Preview size. Small, because every picture travels to the interface.
-pub const PREVIEW_WIDTH: u32 = 480;
-pub const PREVIEW_HEIGHT: u32 = 270;
+pub const PREVIEW_WIDTH: u32 = 640;
+pub const PREVIEW_HEIGHT: u32 = 360;
 /// Lets streaming keep its pace while a game uses the whole card.
 const GPU_PRIORITY: i32 = 7;
 

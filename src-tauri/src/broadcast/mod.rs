@@ -188,6 +188,7 @@ pub struct BroadcastStatus {
 #[serde(tag = "code", rename_all = "camelCase")]
 pub enum BroadcastError {
     #[error("this system is not supported")]
+    #[serde(rename = "broadcastUnsupported")]
     Unsupported,
     #[error("the graphics card cannot be used")]
     NoGraphics,

@@ -30,11 +30,10 @@
   },
   "widgets": {
     "panel": "元件",
-    "copyUrl": "複製 OBS 網址",
     "toggleLabel": "顯示{{name}}",
     "chat": {
       "title": "彈幕框",
-      "sub": "懸浮視窗 · 也可放進 OBS"
+      "sub": "即時彈幕和禮物"
     },
     "alerts": {
       "title": "禮物和上艦提醒",
@@ -42,7 +41,7 @@
     },
     "superChat": {
       "title": "醒目留言",
-      "sub": "顯示在彈幕框裡，用彈幕框的網址"
+      "sub": "顯示在彈幕框裡"
     },
     "goal": {
       "title": "目標進度條",
@@ -51,7 +50,7 @@
     },
     "follow": {
       "title": "追蹤提醒",
-      "sub": "和禮物提醒用同一個網址"
+      "sub": "有人關注時跳出"
     },
     "enter": {
       "title": "進場提示",
@@ -72,13 +71,9 @@
     "overlay": "懸浮視窗",
     "hidden": "未顯示",
     "unlocked": "未鎖定，可拖曳",
-    "locked": "已鎖定，滑鼠可穿過",
-    "widgetAddress": "OBS 元件網址",
-    "port": "本機 {{port}} 連接埠",
-    "unavailable": "尚未就緒"
+    "locked": "已鎖定，滑鼠可穿過"
   },
   "actions": {
-    "copyAll": "複製 OBS 網址",
     "test": "傳一則測試提醒",
     "testFailed": "測試提醒沒有送出",
     "show": "顯示懸浮視窗",

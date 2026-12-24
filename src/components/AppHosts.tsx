@@ -1,3 +1,4 @@
+import { useBroadcastWatch } from "../hooks/useBroadcastWatch";
 import { useCloseGuard } from "../hooks/useCloseGuard";
 import { useGlobalShortcuts } from "../hooks/useGlobalShortcuts";
 import { useLiveEventsFeed } from "../hooks/useLiveEventsFeed";
@@ -8,6 +9,7 @@ import { useWidgetConfigSync } from "../hooks/useWidgetConfigSync";
 export function AppHosts(): null {
   useLiveEventsFeed();
   useSessionBootstrap();
+  useBroadcastWatch();
   useWidgetConfigSync();
   useGlobalShortcuts();
   useCloseGuard();

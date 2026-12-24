@@ -6,6 +6,7 @@ import { TextField } from "../../components/TextField";
 import type { GoLiveForm } from "../../hooks/useGoLiveForm";
 import { useSessionStore } from "../../stores/sessionStore";
 import { AreaPicker } from "./AreaPicker";
+import { QualityFields } from "./QualityFields";
 import styles from "./LiveInfoPanel.module.css";
 
 function AccountRow() {
@@ -37,10 +38,12 @@ function AccountRow() {
 
 interface LiveInfoPanelProps {
   form: GoLiveForm;
+  /** False where only the title can be changed and the stream ended. */
+  canBroadcast: boolean;
 }
 
-/** Account, title, area and what should happen right after going live. */
-export function LiveInfoPanel({ form }: LiveInfoPanelProps) {
+/** Account, title, area, quality and what should happen right after going live. */
+export function LiveInfoPanel({ form, canBroadcast }: LiveInfoPanelProps) {
   const { t } = useTranslation("live");
   const isLive = useSessionStore((state) => state.isLive);
   const areaGroups = useSessionStore((state) => state.areaGroups);
@@ -55,32 +58,38 @@ export function LiveInfoPanel({ form }: LiveInfoPanelProps) {
         value={form.title}
         onChange={(event) => form.setTitle(event.target.value)}
       />
-      <AreaPicker
-        value={form.area}
-        groups={areaGroups}
-        recents={form.recentAreas}
-        isDisabled={isLive}
-        onChoose={form.chooseArea}
-        onRetry={() => void loadAreas()}
-      />
-      <ToggleRow
-        title={t("info.connectChat")}
-        sub={t("info.connectChatSub")}
-        isOn={form.connectChat}
-        onToggle={form.setConnectChat}
-      />
-      <ToggleRow
-        title={t("info.openOverlay")}
-        sub={t("info.openOverlaySub")}
-        isOn={form.openOverlay}
-        onToggle={form.setOpenOverlay}
-      />
-      <ToggleRow
-        title={t("info.startVoice")}
-        sub={t("info.startVoiceSub")}
-        isOn={form.startVoice}
-        onToggle={form.setStartVoice}
-      />
+      {canBroadcast && (
+        <>
+          <AreaPicker
+            value={form.area}
+            groups={areaGroups}
+            recents={form.recentAreas}
+            isDisabled={isLive}
+            onChoose={form.chooseArea}
+            onRetry={() => void loadAreas()}
+          />
+          <QualityFields isDisabled={isLive} />
+          <ToggleRow
+            title={t("info.connectChat")}
+            sub={t("info.connectChatSub")}
+            isOn={form.connectChat}
+            onToggle={form.setConnectChat}
+          />
+          <ToggleRow
+            title={t("info.openOverlay")}
+            sub={t("info.openOverlaySub")}
+            isOn={form.openOverlay}
+            onToggle={form.setOpenOverlay}
+          />
+          <ToggleRow
+            title={t("info.startVoice")}
+            sub={t("info.startVoiceSub")}
+            isOn={form.startVoice}
+            onToggle={form.setStartVoice}
+          />
+          <p className={styles.sub}>{t("reminder")}</p>
+        </>
+      )}
     </Panel>
   );
 }

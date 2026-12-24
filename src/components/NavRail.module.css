@@ -24,6 +24,7 @@
 }
 
 .item {
+  position: relative;
   height: 52px;
   border: none;
   border-radius: 8px;
@@ -55,4 +56,14 @@
 
 .spacer {
   flex: 1;
+}
+
+.alert {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-danger);
 }

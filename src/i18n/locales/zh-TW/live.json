@@ -1,7 +1,7 @@
 {
   "title": "開播",
   "hintFirstTime": "第一次使用，需要先開啟並登入",
-  "hintReady": "填好標題和分區，按右下角開始",
+  "hintReady": "選好畫面和聲音，填好標題和分區，點右下角開始",
   "hintLive": "正在直播，下播按鈕在右下角",
   "reminder": "開播用的不是 B 站官方開放的方式，帳號有被處罰的可能。你已在首次開啟時確認。",
   "status": {
@@ -23,7 +23,7 @@
   "gate": {
     "panel": "開啟開播",
     "heading": "在 Danmate 裡開播",
-    "body": "開啟並登入後，可以直接在這裡填標題、選分區、開播和下播，並取得伺服器位址和串流金鑰。彈幕也用同一個登入接收。",
+    "body": "開啟並登入後，可以直接在這裡選畫面、加聲音、填標題、選分區，然後開播和下播。彈幕也用同一個登入接收。",
     "riskTitle": "開啟前，請先看完這四點",
     "risk": {
       "unofficial": {
@@ -97,38 +97,6 @@
     "noMatch": "找不到這個分區，換個關鍵字試試。",
     "recent": "最近用過"
   },
-  "stream": {
-    "panel": "串流資訊",
-    "server": "伺服器位址",
-    "key": "串流金鑰",
-    "afterStart": "開播後顯示",
-    "show": "顯示",
-    "hide": "隱藏",
-    "keyHint": "串流金鑰預設會遮蔽，視窗切到背景時會自動重新遮蔽。拿到串流金鑰就能用你的直播間開播，不要給別人看。",
-    "notKept": "推流碼只在點「開始直播」時拿到，重新開啟 Danmate 後不會保留。OBS 正在推流的話不受影響；需要再看推流碼時，先下播再重新開播。"
-  },
-  "obs": {
-    "label": "OBS 連線",
-    "connected": "OBS 已連線",
-    "disconnected": "OBS 未連線",
-    "connectedSub": "透過 OBS 內建的 WebSocket，{{host}} 的 {{port}} 連接埠",
-    "connectedStreaming": "OBS 正在串流 · {{host}} 的 {{port}} 連接埠",
-    "disconnectedSub": "連上以後，開播時可以自動填好串流資訊並開始串流",
-    "edit": "修改",
-    "disconnect": "中斷連線",
-    "host": "位址",
-    "port": "連接埠",
-    "password": "密碼",
-    "passwordSaved": "已儲存，留空則不變更",
-    "passwordOptional": "沒設密碼就留空",
-    "connect": "連線",
-    "reconnect": "重新連線",
-    "connecting": "連線中…",
-    "autoPush": "開播時自動填進 OBS 並開始串流",
-    "autoPushSub": "不用複製貼上，串流金鑰不經過剪貼簿",
-    "manualHint": "想自己填時，關掉上面的開關，用複製按鈕手動填：OBS 設定 › 串流 › 服務選「自訂」。",
-    "manualHintDisconnected": "沒連上 OBS 時，用上面的複製按鈕手動填：OBS 設定 › 串流 › 服務選「自訂」。要連線 OBS，先在 OBS 的「工具 › WebSocket 伺服器設定」裡啟用伺服器。"
-  },
   "faceAuth": {
     "title": "B 站要求本人先做人臉驗證，才能開播",
     "step1": "用 B 站手機端掃左邊的 QR Code（要用開播的這個帳號）",
@@ -144,7 +112,8 @@
   "blocker": {
     "noTitle": "先填直播標題",
     "noArea": "先選分區",
-    "cooldown": "剛才沒有成功，先看一下上面的提示，過幾秒再試"
+    "cooldown": "剛才沒有成功，先看一下上面的提示，過幾秒再試",
+    "noPicture": "先選要直播的畫面"
   },
   "actions": {
     "saveTitle": "只改標題",
@@ -157,6 +126,7 @@
   },
   "quit": {
     "title": "正在直播",
-    "message": "現在結束 Danmate 不會下播，B 站直播間會繼續顯示直播中，彈幕和朗讀會停止。確定結束？"
+    "message": "現在結束 Danmate 不會下播，B 站直播間會繼續顯示直播中，彈幕和朗讀會停止。確定結束？",
+    "messageSending": "現在退出 Danmate，觀眾的畫面會馬上中斷，但 B 站直播間不會自動下播。想結束直播，請先點「下播」。仍要退出？"
   }
 }
