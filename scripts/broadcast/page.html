@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Danmate check page</title>
+<style>
+  body { margin: 0; height: 100vh; background: #000; overflow: hidden; }
+  body.on { background: #fff; }
+  i { position: absolute; bottom: 0; left: 0; width: 24px; height: 24px; background: #888; }
+</style>
+<i></i>
+<script>
+  // Flashes white and beeps at the same moment, once a second.
+  const BEEP_SECONDS = 0.1;
+  const context = new AudioContext({ latencyHint: "interactive", sampleRate: 48000 });
+  let next = Math.ceil(context.currentTime) + 1;
+  const flashes = [];
+  setInterval(() => {
+    while (next < context.currentTime + 0.5) {
+      const tone = new OscillatorNode(context, { frequency: 1000 });
+      const volume = new GainNode(context, { gain: 0.5 });
+      tone.connect(volume).connect(context.destination);
+      tone.start(next);
+      tone.stop(next + BEEP_SECONDS);
+      flashes.push(next);
+      next += 1;
+    }
+  }, 100);
+  const marker = document.querySelector("i");
+  const draw = (now) => {
+    const heard = context.getOutputTimestamp();
+    const time = heard.contextTime + (now - heard.performanceTime) / 1000;
+    while (flashes.length > 0 && flashes[0] + BEEP_SECONDS < time) flashes.shift();
+    document.body.classList.toggle("on", flashes.length > 0 && flashes[0] <= time);
+    marker.style.left = `${(now / 5) % (innerWidth - 24)}px`;
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+</script>

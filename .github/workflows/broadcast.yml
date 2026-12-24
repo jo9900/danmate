@@ -1,0 +1,58 @@
+name: Broadcast check
+
+# Captures, mixes, encodes and streams to a server on the same machine, then looks at what arrived.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/built-in-broadcast]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: broadcast-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Build
+        working-directory: src-tauri
+        run: |
+          New-Item ../dist -ItemType Directory -Force | Out-Null
+          "<title>-</title>" > ../dist/index.html
+          cargo test --lib broadcast
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --release --example broadcast_check
+      - name: Install FFmpeg
+        run: choco install ffmpeg --yes --no-progress
+      - name: Media features
+        run: |
+          Get-WindowsFeature Server-Media-Foundation | Format-Table
+          Install-WindowsFeature Server-Media-Foundation | Format-Table
+      - name: Install VB-CABLE
+        run: ./scripts/broadcast/install-vb-cable.ps1
+      - name: Let desktop apps record on this machine
+        run: |
+          foreach ($root in "HKLM:", "HKCU:") {
+            foreach ($key in "microphone", "microphone\NonPackaged") {
+              $path = "$root\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\$key"
+              New-Item $path -Force | Out-Null
+              Set-ItemProperty $path -Name Value -Value Allow
+            }
+          }
+      - name: Stream and look at the result
+        run: ./scripts/broadcast/check.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: broadcast-check
+          path: artifacts
+          retention-days: 7

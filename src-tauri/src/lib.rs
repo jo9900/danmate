@@ -1,3 +1,4 @@
+pub mod broadcast;
 pub mod events;
 pub mod logs;
 pub mod obs;
@@ -59,6 +60,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(bus.clone())
+        .manage(broadcast::BroadcastSession::default())
         .setup(move |app| {
             bus.attach(app.handle().clone());
             platform::platform_setup(app.handle(), bus.clone());
@@ -78,6 +80,16 @@ pub fn run() {
         secrets::secret_set,
         secrets::secret_has,
         secrets::secret_delete,
+        broadcast::broadcast_supported,
+        broadcast::broadcast_sources,
+        broadcast::broadcast_open,
+        broadcast::broadcast_close,
+        broadcast::broadcast_set_picture,
+        broadcast::broadcast_set_sounds,
+        broadcast::broadcast_status,
+        broadcast::broadcast_prepare,
+        broadcast::broadcast_connect,
+        broadcast::broadcast_stop,
         obs::obs_connect,
         obs::obs_status,
         obs::obs_disconnect,
@@ -113,6 +125,16 @@ pub fn run() {
         secrets::secret_set,
         secrets::secret_has,
         secrets::secret_delete,
+        broadcast::broadcast_supported,
+        broadcast::broadcast_sources,
+        broadcast::broadcast_open,
+        broadcast::broadcast_close,
+        broadcast::broadcast_set_picture,
+        broadcast::broadcast_set_sounds,
+        broadcast::broadcast_status,
+        broadcast::broadcast_prepare,
+        broadcast::broadcast_connect,
+        broadcast::broadcast_stop,
         obs::obs_connect,
         obs::obs_status,
         obs::obs_disconnect,
