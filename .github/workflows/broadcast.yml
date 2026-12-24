@@ -51,28 +51,47 @@ jobs:
           New-Item ../dist -ItemType Directory -Force | Out-Null
           "<title>-</title>" > ../dist/index.html
           cargo build --release --example broadcast_check
-      - name: Install FFmpeg
-        run: choco install ffmpeg --yes --no-progress
-      - name: Media features
-        run: |
-          Get-WindowsFeature Server-Media-Foundation | Format-Table
-          Install-WindowsFeature Server-Media-Foundation | Format-Table
-      - name: Install VB-CABLE
-        run: ./scripts/broadcast/install-vb-cable.ps1
-      - name: Let desktop apps record on this machine
-        run: |
-          foreach ($root in "HKLM:", "HKCU:") {
-            foreach ($key in "microphone", "microphone\NonPackaged") {
-              $path = "$root\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\$key"
-              New-Item $path -Force | Out-Null
-              Set-ItemProperty $path -Name Value -Value Allow
-            }
-          }
+      - name: Set up sound, media and FFmpeg
+        run: ./scripts/broadcast/prepare.ps1
       - name: Stream and look at the result
         run: ./scripts/broadcast/check.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: broadcast-check
+          path: artifacts
+          retention-days: 7
+
+  # The real installer and the real interface. This is also the build that is handed out.
+  app:
+    runs-on: windows-2025
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+      - run: npm ci
+      - run: npm test
+      - run: npm run tauri build -- --bundles nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: danmate-windows
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+      - name: Set up sound, media and FFmpeg
+        run: ./scripts/broadcast/prepare.ps1
+      - name: Install and use the app
+        run: ./scripts/broadcast/app-check.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-check
           path: artifacts
           retention-days: 7

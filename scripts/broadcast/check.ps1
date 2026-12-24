@@ -3,12 +3,9 @@ $ErrorActionPreference = "Stop"
 $out = "artifacts"
 New-Item $out -ItemType Directory -Force | Out-Null
 $check = "src-tauri/target/release/examples/broadcast_check.exe"
-$edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
 
 ffmpeg -v error -y -f lavfi -i "sine=3000:r=48000:d=600" -ac 2 "$out/other.wav"
-$page = "file:///" + (Resolve-Path scripts/broadcast/page.html).Path.Replace("\", "/")
-Start-Process $edge "--app=$page", "--user-data-dir=$env:RUNNER_TEMP\edge", "--no-first-run",
-  "--autoplay-policy=no-user-gesture-required", "--window-size=1280,760", "--window-position=0,0"
+./scripts/broadcast/open-page.ps1
 Start-Process ffplay "-nodisp", "-loglevel", "quiet", "-loop", "0", "$out/other.wav" -WindowStyle Hidden
 Start-Sleep 8
 
