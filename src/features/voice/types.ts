@@ -27,6 +27,8 @@ export interface ProviderConfig {
 
 export interface ReadRules {
   kinds: Record<LiveEventKind, boolean>;
+  /** Say who sent a chat line; when off, only the text is read. */
+  readChatNames: boolean;
   /** Skip chat that is only emoji or punctuation, and the same text repeated by one user. */
   skipNoise: boolean;
   /** Chat longer than this many characters is not read. */
@@ -65,6 +67,7 @@ const BASE_CONFIG: ProviderConfig = {
 
 export const DEFAULT_RULES: ReadRules = {
   kinds: { chat: true, gift: true, superChat: true, guard: true, enter: false, follow: true },
+  readChatNames: true,
   skipNoise: true,
   maxLength: 40,
   limitQueue: true,

@@ -33,6 +33,12 @@ export function RulesPanel() {
       ))}
       <hr className={styles.divider} />
       <ToggleRow
+        title={t("rules.readChatNames")}
+        hint={t("rules.readChatNamesHint")}
+        checked={rules.readChatNames}
+        onChange={(readChatNames) => update({ readChatNames })}
+      />
+      <ToggleRow
         title={t("rules.limitQueue")}
         hint={t("rules.limitQueueHint", { count: rules.queueLimit })}
         checked={rules.limitQueue}

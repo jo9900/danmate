@@ -6,10 +6,16 @@ export type Translate = (key: string, values?: Record<string, string | number>) 
 const KNOWN_GUARD_LEVELS = [1, 2, 3];
 const DEFAULT_GUARD_LEVEL = 3;
 
+export interface FormatOptions {
+  /** Read a chat line without saying who sent it. */
+  omitName?: boolean;
+}
+
 /** The sentence that is spoken for an event. */
-export function formatLine(event: LiveEvent, translate: Translate): string {
+export function formatLine(event: LiveEvent, translate: Translate, options: FormatOptions = {}): string {
   switch (event.kind) {
     case "chat":
+      if (options.omitName) return event.text;
       return translate("templates.chat", { user: event.user, text: event.text });
     case "gift":
       return translate("templates.gift", { user: event.user, giftName: event.giftName, count: event.count });

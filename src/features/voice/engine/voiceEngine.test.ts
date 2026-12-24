@@ -391,3 +391,49 @@ describe("a line that never finishes", () => {
     }
   });
 });
+
+describe("who sent a chat line", () => {
+  function setupWithNames(ruleOverrides: Partial<ReadRules> = {}) {
+    const spoken: string[] = [];
+    const engine = createVoiceEngine(
+      {
+        formatLine: (event, options) =>
+          event.kind === "chat" ? (options.omitName ? event.text : `${event.user}: ${event.text}`) : event.kind,
+        speak(line) {
+          spoken.push(line.text);
+          return { done: Promise.resolve({}), cancel: () => undefined, pause: () => undefined, resume: () => undefined };
+        },
+        onChange: () => undefined,
+      },
+      { ...DEFAULT_RULES, limitQueue: false, ...ruleOverrides },
+    );
+    const all = () => [...spoken, ...engine.getSnapshot().queue.map((line) => line.text)];
+    return { engine, all };
+  }
+  const chatAt = (tsMs: number, text: string, user = "ann", uid = 1): LiveEvent => ({ ...chat(text, user, uid), tsMs });
+
+  it("is not repeated for the same person's next line within five seconds", () => {
+    const { engine, all } = setupWithNames();
+    engine.handleEvent(chatAt(1000, "one"));
+    engine.handleEvent(chatAt(5999, "two"));
+    engine.handleEvent(chatAt(11000, "three"));
+    expect(all()).toEqual(["ann: one", "two", "ann: three"]);
+  });
+
+  it("is said again when someone else, or another kind of event, came in between", () => {
+    const { engine, all } = setupWithNames();
+    engine.handleEvent(chatAt(1000, "one"));
+    engine.handleEvent(chatAt(2000, "hi", "bob", 2));
+    engine.handleEvent(chatAt(3000, "two"));
+    engine.handleEvent({ ...follow(), tsMs: 3500 });
+    engine.handleEvent(chatAt(4000, "three"));
+    expect(all()).toEqual(["ann: one", "bob: hi", "ann: two", "follow", "ann: three"]);
+  });
+
+  it("is never said when the rule is switched off", () => {
+    const { engine, all } = setupWithNames({ readChatNames: false });
+    engine.handleEvent(chatAt(1000, "one"));
+    engine.handleEvent(chatAt(60000, "two", "bob", 2));
+    expect(all()).toEqual(["one", "two"]);
+  });
+});

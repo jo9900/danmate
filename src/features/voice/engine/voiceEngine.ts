@@ -1,5 +1,6 @@
 import type { LiveEvent, LiveEventKind } from "../../../types/liveEvent";
 import { HARD_QUEUE_LIMIT, type ReadRules } from "../types";
+import type { FormatOptions } from "./formatLine";
 import { containsBlockedWord, countCharacters, isMutedUser, isSymbolsOnly } from "./textRules";
 
 export interface SpokenLine {
@@ -40,7 +41,7 @@ export interface EngineSnapshot {
 }
 
 export interface EngineDeps {
-  formatLine(event: LiveEvent): string;
+  formatLine(event: LiveEvent, options: FormatOptions): string;
   speak(line: SpokenLine, options: SpeakOptions): SpeakHandle;
   onChange(snapshot: EngineSnapshot): void;
 }
@@ -69,6 +70,16 @@ const MAX_LINE_MS_PER_CHAR = 600;
 
 const PRIORITY_KINDS: readonly LiveEventKind[] = ["gift", "superChat", "guard"];
 const MAX_REMEMBERED_USERS = 500;
+/** A chat line sent this soon after the same person's previous one is read without the name again. */
+const SAME_SENDER_WINDOW_MS = 5000;
+
+/** The line accepted last, to tell whether the next one continues it. */
+interface PreviousLine {
+  kind: LiveEventKind;
+  uid: number;
+  user: string;
+  tsMs: number;
+}
 
 export const EMPTY_SNAPSHOT: EngineSnapshot = {
   current: null,
@@ -95,6 +106,7 @@ export function createVoiceEngine(deps: EngineDeps, initialRules: ReadRules): Vo
   let lastErrorCode: string | null = null;
   let nextLineId = 1;
   const lastChatByUser = new Map<number, string>();
+  let previousLine: PreviousLine | null = null;
 
   const getSnapshot = (): EngineSnapshot => ({
     current: active?.line ?? null,
@@ -120,12 +132,21 @@ export function createVoiceEngine(deps: EngineDeps, initialRules: ReadRules): Vo
     return isSymbolsOnly(trimmed) || isRepeat(uid, trimmed);
   }
 
+  function continuesPreviousChat(event: LiveEvent): boolean {
+    if (!previousLine || previousLine.kind !== "chat") return false;
+    if (previousLine.uid !== event.uid || previousLine.user !== event.user) return false;
+    const gapMs = event.tsMs - previousLine.tsMs;
+    return gapMs >= 0 && gapMs < SAME_SENDER_WINDOW_MS;
+  }
+
   function toLine(event: LiveEvent): SpokenLine | null {
     if (!rules.kinds[event.kind]) return null;
     if (isMutedUser(event.user, event.uid, rules.mutedUsers)) return null;
     if (event.kind === "chat" && shouldSkipChat(event.uid, event.text)) return null;
     if (containsBlockedWord(contentOf(event), rules.blockedWords)) return null;
-    const text = deps.formatLine(event);
+    const omitName = event.kind === "chat" && (!rules.readChatNames || continuesPreviousChat(event));
+    const text = deps.formatLine(event, { omitName });
+    previousLine = { kind: event.kind, uid: event.uid, user: event.user, tsMs: event.tsMs };
     return { id: nextLineId++, kind: event.kind, text, isPriority: PRIORITY_KINDS.includes(event.kind) };
   }
 
