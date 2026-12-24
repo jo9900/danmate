@@ -32,6 +32,7 @@ function startEngine(): () => void {
             config: settings.providers[provider],
             settings,
             fallBackToSystem: true,
+            kind: line.kind,
           }),
         );
         if (provider === SYSTEM_PROVIDER) {

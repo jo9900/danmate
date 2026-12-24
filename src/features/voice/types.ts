@@ -23,6 +23,18 @@ export interface ProviderConfig {
   groupId: string;
   region: string;
   baseUrl: string;
+  /** MiniMax: emotion for every line; "" lets the model choose. */
+  emotion: string;
+  /** MiniMax: emotion for gifts and guard purchases; "" uses `emotion`. */
+  cheerEmotion: string;
+  /** MiniMax: -12 to 12. */
+  pitch: number;
+  /** MiniMax voice colouring, each -100 to 100. */
+  modifyPitch: number;
+  modifyIntensity: number;
+  modifyTimbre: number;
+  /** MiniMax: "" applies no effect. */
+  soundEffect: string;
 }
 
 export interface ReadRules {
@@ -63,6 +75,13 @@ const BASE_CONFIG: ProviderConfig = {
   groupId: "",
   region: "",
   baseUrl: "",
+  emotion: "",
+  cheerEmotion: "",
+  pitch: 0,
+  modifyPitch: 0,
+  modifyIntensity: 0,
+  modifyTimbre: 0,
+  soundEffect: "",
 };
 
 export const DEFAULT_RULES: ReadRules = {

@@ -14,6 +14,20 @@ export interface TtsRequest {
   groupId?: string;
   region?: string;
   baseUrl?: string;
+  /** MiniMax only; absent lets the model choose. */
+  emotion?: string;
+  /** MiniMax only, -12 to 12. */
+  pitch?: number;
+  /** MiniMax only. */
+  voiceModify?: VoiceModify;
+}
+
+/** MiniMax voice colouring; each number runs from -100 to 100 and 0 changes nothing. */
+export interface VoiceModify {
+  pitch: number;
+  intensity: number;
+  timbre: number;
+  soundEffect?: string;
 }
 
 export const TTS_ERROR_CODES = ["noKey", "authFailed", "quota", "rateLimited", "rejected", "network", "unexpected"] as const;

@@ -228,5 +228,38 @@
     "cancelNote": "取消",
     "notePlaceholder": "例如：清脆少女",
     "noteFor": "{{voice}} 的備註"
+  },
+  "tuning": {
+    "emotion": "語氣",
+    "cheerEmotion": "禮物和上艦的語氣",
+    "emotionHint": "「自動」由 MiniMax 根據句子內容決定語氣，這是原來的效果。點「試聽」可以先聽一下。",
+    "more": "更多微調",
+    "less": "收起微調",
+    "reset": "恢復預設",
+    "pitch": "音高（負數更低，正數更高）",
+    "modifyPitch": "明暗（負數更低沉，正數更明亮）",
+    "modifyIntensity": "力度（負數更有力，正數更柔和）",
+    "modifyTimbre": "質感（負數更多鼻音，正數更清脆）",
+    "effect": "音效",
+    "moreHint": "這些都是 MiniMax 提供的選項，0 和「無」表示不改變聲音。目前的模型或音色不支援某一項時，那一句會按原來的聲音讀，不會讀不出來。",
+    "emotions": {
+      "auto": "自動",
+      "same": "和左邊一樣",
+      "happy": "開心",
+      "calm": "平靜",
+      "fluent": "流暢",
+      "surprised": "驚訝",
+      "sad": "難過",
+      "angry": "生氣",
+      "fearful": "害怕",
+      "disgusted": "嫌棄"
+    },
+    "effects": {
+      "none": "無",
+      "spacious_echo": "空曠回聲",
+      "auditorium_echo": "禮堂回聲",
+      "lofi_telephone": "電話音",
+      "robotic": "機器人"
+    }
   }
 }

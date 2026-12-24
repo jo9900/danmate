@@ -9,6 +9,7 @@ import { PROVIDER_FIELDS, SPEED_RANGES } from "../providerFields";
 import { useVoiceStore } from "../store";
 import { isKeyedProvider } from "../types";
 import { ApiKeyField } from "./ApiKeyField";
+import { MinimaxTuning } from "./MinimaxTuning";
 import { RecentVoices } from "./RecentVoices";
 import { SliderField } from "./SliderField";
 import { SystemVoiceSelect } from "./SystemVoiceSelect";
@@ -98,6 +99,7 @@ export function ProviderForm({ editor }: ProviderFormProps) {
           />
         </>
       )}
+      {selected === "minimax" && <MinimaxTuning config={draft} onChange={change} />}
       {!isKeyedProvider(selected) && (
         <SystemVoiceSelect value={draft.voice} onChange={(voice) => change({ voice })} />
       )}

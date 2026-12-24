@@ -80,6 +80,29 @@ pub struct TtsRequest {
     pub region: Option<String>,
     #[serde(default)]
     pub base_url: Option<String>,
+    /// MiniMax only: a fixed emotion; absent lets the model choose from the text.
+    #[serde(default)]
+    pub emotion: Option<String>,
+    /// MiniMax only: semitone-like steps, -12 to 12.
+    #[serde(default)]
+    pub pitch: Option<i32>,
+    /// MiniMax only: voice colouring applied after synthesis.
+    #[serde(default)]
+    pub voice_modify: Option<VoiceModify>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VoiceModify {
+    /// Each from -100 to 100; 0 leaves the voice as it is.
+    #[serde(default)]
+    pub pitch: i32,
+    #[serde(default)]
+    pub intensity: i32,
+    #[serde(default)]
+    pub timbre: i32,
+    #[serde(default)]
+    pub sound_effect: Option<String>,
 }
 
 impl TtsRequest {
@@ -306,6 +329,9 @@ pub(crate) mod test_support {
             group_id: None,
             region: None,
             base_url: None,
+            emotion: None,
+            pitch: None,
+            voice_modify: None,
         }
     }
 

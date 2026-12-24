@@ -1,4 +1,5 @@
 import i18n from "../../i18n";
+import type { LiveEventKind } from "../../types/liveEvent";
 import type { VoiceEngine } from "./engine/voiceEngine";
 import { createSpeaker, type SpeakRequest } from "./playback/speaker";
 import { SYSTEM_PROVIDER, type ProviderConfig, type ProviderId, type VoiceSettings } from "./types";
@@ -27,6 +28,7 @@ interface SpeakRequestInput {
   config: ProviderConfig;
   settings: VoiceSettings;
   fallBackToSystem: boolean;
+  kind?: LiveEventKind;
 }
 
 export function buildSpeakRequest(input: SpeakRequestInput): SpeakRequest {
@@ -39,5 +41,6 @@ export function buildSpeakRequest(input: SpeakRequestInput): SpeakRequest {
     volume: settings.volume,
     language: i18n.language,
     fallBackToSystem: input.fallBackToSystem,
+    kind: input.kind,
   };
 }
