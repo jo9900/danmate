@@ -9,6 +9,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "bundle": "node scripts/melotts/build.mjs && tauri build --config src-tauri/tauri.melotts.json",
     "test": "vitest run"
   },
   "dependencies": {

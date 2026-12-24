@@ -7,6 +7,7 @@ import { formatLine } from "../engine/formatLine";
 import { createProviderHealth } from "../engine/providerHealth";
 import { createVoiceEngine } from "../engine/voiceEngine";
 import { buildSpeakRequest, setActiveEngine, speaker } from "../runtime";
+import { useMelottsLifetime } from "../hooks/useMelottsLifetime";
 import { useVoiceStore } from "../store";
 import { SYSTEM_PROVIDER } from "../types";
 
@@ -90,6 +91,7 @@ function startEngine(): () => void {
 
 /** Mounted once at the app root. Turns live events into speech; renders nothing. */
 export function VoiceEngineHost(): null {
+  useMelottsLifetime();
   useEffect(() => {
     void useVoiceStore.getState().load();
     return startEngine();

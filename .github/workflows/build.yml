@@ -18,12 +18,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src-tauri
+          workspaces: |
+            src-tauri
+            tools/melotts-bridge
       - run: npm ci
       - run: npm test
       - run: cargo test
         working-directory: src-tauri
-      - run: npm run tauri build
+      - run: npm run bundle
       - uses: actions/upload-artifact@v4
         with:
           name: streamerpal-windows

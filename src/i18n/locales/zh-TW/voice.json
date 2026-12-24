@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "朗讀",
-    "hint": "選一家語音服務，填入你自己的 API Key",
+    "hint": "選一種聲音。使用網路上的語音服務要填入你自己的 API Key",
     "loading": "正在讀取設定…"
   },
   "providers": {
@@ -18,11 +18,15 @@
     "openai": {
       "name": "OpenAI 相容介面"
     },
+    "melotts": {
+      "name": "MeloTTS（本機）"
+    },
     "system": {
       "name": "系統內建語音"
     },
     "configured": "已設定",
     "notConfigured": "尚未設定",
+    "notDownloaded": "尚未下載",
     "free": "免費，不需要 Key",
     "inUse": "使用中",
     "fallbackNote": "目前這家出錯或餘額不足時，會自動改用系統內建語音繼續唸。",
@@ -49,9 +53,37 @@
     "systemVoiceMissing": "這台電腦沒有可用的系統語音。",
     "keyNote": "Key 只存在本機的系統鑰匙圈裡。朗讀的費用由 {{provider}} 直接向你收取。",
     "systemNote": "用電腦內建的語音朗讀，不需連網，也不用花錢。",
+    "melottsNote": "中文女聲，在這台電腦上合成。免費、不需連網，只用處理器，不佔顯示卡。選用它以後，開啟應用程式時會自動啟動，關閉應用程式時會自動結束。",
     "previewNote": "試聽和儲存時，新填的 Key 會先存進系統鑰匙圈。",
     "minimaxLibrary": "開啟 MiniMax 聲音庫",
     "minimaxLibraryHint": "會用瀏覽器開啟上面所選站點的聲音庫。在那裡挑好聲音，把它的 ID 複製回來填進音色欄。"
+  },
+  "melotts": {
+    "missing": "第一次使用要先下載聲音，約 167 MB，只需要下載一次。",
+    "download": "下載",
+    "pickFile": "選擇已下載的檔案",
+    "pickFolder": "選擇資料夾",
+    "slowHint": "下載太慢或下載不了時，可以用別的方式下載同一個檔案，再點「選擇已下載的檔案」。以前收到的 MeloTTS 壓縮檔或解壓縮後的資料夾也能直接選。",
+    "openInBrowser": "用瀏覽器下載",
+    "downloading": "已下載 {{received}} / {{total}} MB。可以離開這個頁面，下載會繼續。",
+    "cancel": "先不下載了",
+    "restart": "重新啟動",
+    "remove": "刪除聲音檔案",
+    "actionFailed": "沒有成功，請再試一次。",
+    "states": {
+      "unavailable": "這個版本沒有附帶本機聲音。",
+      "unpacking": "正在檢查和解壓縮，通常不到一分鐘…",
+      "off": "已裝好，目前沒有執行。",
+      "starting": "正在啟動…",
+      "running": "已啟動，可以試聽。",
+      "failed": "本機聲音連續幾次意外結束，已停止重試。彈幕會先用系統內建語音唸。"
+    },
+    "problems": {
+      "download": "下載中斷了。再點「下載」會接著上次的進度繼續。",
+      "damaged": "檔案不完整或內容不對，沒有安裝。請重新下載。",
+      "wrongFile": "這裡面沒有 MeloTTS 的聲音檔案，請換一個檔案或資料夾。",
+      "disk": "讀寫檔案失敗，請看看硬碟空間夠不夠（需要約 400 MB）。"
+    }
   },
   "fields": {
     "minimax": {
@@ -174,6 +206,7 @@
   },
   "preview": {
     "sample": "這是一則試聽，直播時彈幕會用這個語音唸出來。",
+    "starting": "正在啟動聲音，幾秒後就能聽到…",
     "playing": "正在試聽…"
   },
   "notice": {
@@ -188,12 +221,15 @@
     "quota": "餘額或額度不足",
     "rateLimited": "請求太頻繁，語音服務暫時限流，稍後會自動恢復",
     "rejected": "這一句被語音服務拒絕了，可能含有敏感詞或讀不了的字元",
+    "notRunning": "本機聲音正在啟動，或是沒有執行",
+    "tooSlow": "電腦太忙，來不及合成這一句",
     "network": "連不上語音服務，請檢查網路",
     "unexpected": "語音服務回傳了錯誤",
     "playback": "音訊無法播放",
     "noSystemVoice": "這台電腦沒有可用的系統語音",
     "keychain": "系統鑰匙圈讀寫失敗",
     "keyRequired": "請先填 API Key",
+    "voiceMissing": "請先下載聲音",
     "fieldRequired": "請先填「{{field}}」",
     "detail": "{{message}}（{{detail}}）"
   },

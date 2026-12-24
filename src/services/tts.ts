@@ -1,6 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 
-export type TtsProviderId = "minimax" | "azure" | "elevenlabs" | "openai";
+/** Services on the web, each used with the user's own key. */
+export type KeyedProviderId = "minimax" | "azure" | "elevenlabs" | "openai";
+/** Everything the backend can speak with; "melotts" runs on this computer and needs no key. */
+export type TtsProviderId = KeyedProviderId | "melotts";
 export type MinimaxSite = "cn" | "intl";
 
 export interface TtsRequest {
@@ -45,7 +48,17 @@ export interface VoiceModify {
   soundEffect?: string;
 }
 
-export const TTS_ERROR_CODES = ["noKey", "authFailed", "quota", "rateLimited", "rejected", "network", "unexpected"] as const;
+export const TTS_ERROR_CODES = [
+  "noKey",
+  "authFailed",
+  "quota",
+  "rateLimited",
+  "rejected",
+  "notRunning",
+  "tooSlow",
+  "network",
+  "unexpected",
+] as const;
 export type TtsErrorCode = (typeof TTS_ERROR_CODES)[number];
 
 export interface TtsError {
