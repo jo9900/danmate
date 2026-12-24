@@ -25,4 +25,11 @@ if ($links -contains "Danmate.lnk" -or $links -notcontains "StreamerPal.lnk") { 
 
 Start-Process "$env:LOCALAPPDATA\StreamerPal\streamerpal.exe"
 node scripts/broadcast/upgrade-check.mjs read
-exit $LASTEXITCODE
+$code = $LASTEXITCODE
+# The icon in the taskbar and the title bar.
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+$picture = New-Object System.Drawing.Bitmap $size.Width, $size.Height
+[System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+$picture.Save("$PWD/artifacts/desktop.png")
+exit $code
