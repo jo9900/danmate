@@ -1,5 +1,5 @@
-//! Streams to a live platform: captures a window or a screen, mixes the sounds
-//! the streamer added, encodes both and sends them.
+//! Streams to a live platform: puts windows, screens, pictures and texts together into one picture,
+//! mixes the sounds the streamer added, encodes both and sends them.
 
 pub mod bitrate;
 pub mod board;
@@ -11,25 +11,39 @@ mod engine;
 pub mod flv;
 pub mod mixing;
 pub mod outlet;
+mod pictures_folder;
 pub mod rtmp;
+pub mod scene;
 
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use tauri::State;
 use tauri::ipc::{Channel, InvokeResponseBody};
+use tauri::{State, WebviewWindow};
 use tokio::sync::broadcast::error::RecvError;
 
 use crate::events::EventBus;
 use crate::logs;
 use crate::widgets::Widgets;
-use board::{Board, BoardLayout};
+use board::Board;
 pub use engine::{Session, sources};
 use outlet::OutletStatus;
+pub use scene::PictureChoice;
 use rtmp::Target;
+use scene::Scene;
 
-/// Takes one preview picture (RGBA) and says whether anybody still wants them.
-pub type PreviewSink = Box<dyn Fn(Vec<u8>) -> bool + Send>;
+/// Longest change from one scene to the next.
+const MAX_FADE: Duration = Duration::from_secs(2);
+
+/// Looks at the preview.
+pub struct Viewer {
+    /// Takes one picture (width and height as four bytes each, then NV12) and says whether more are wanted.
+    pub show: Box<dyn Fn(Vec<u8>) -> bool + Send>,
+    /// True while nobody can see the preview.
+    pub is_hidden: Box<dyn Fn() -> bool + Send>,
+}
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -49,20 +63,6 @@ impl Format {
             && (15..=60).contains(&self.fps)
             && (500..=20_000).contains(&self.video_kbps)
     }
-}
-
-#[derive(Clone, Debug, PartialEq, Deserialize)]
-#[serde(tag = "kind", rename_all = "camelCase")]
-pub enum PictureChoice {
-    Window {
-        /// Known while the window that was picked is still open.
-        handle: Option<i64>,
-        program: String,
-        title: String,
-    },
-    Screen {
-        name: String,
-    },
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -127,16 +127,25 @@ pub struct SoundDevice {
     pub is_output: bool,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+/// A window, screen, picture or text of the scene on air.
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub enum PictureState {
-    /// Nothing chosen.
-    #[default]
-    None,
+pub struct PartStatus {
+    pub id: String,
+    pub state: PartState,
+    /// Its own size, 0 while that is not known. Texts are measured at `REFERENCE_FONT_SIZE`.
+    pub width: u32,
+    pub height: u32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PartState {
+    Loading,
     Showing,
     /// The window sends no new pictures while it is minimized.
     Minimized,
-    /// Closed or unplugged; comes back by itself.
+    /// Closed or unplugged, which comes back by itself, or a missing file.
     Gone,
     Failed,
 }
@@ -177,7 +186,7 @@ pub struct EncoderStatus {
 #[derive(Clone, Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BroadcastStatus {
-    pub picture: PictureState,
+    pub parts: Vec<PartStatus>,
     pub sounds: Vec<SoundStatus>,
     pub mix_peak: f32,
     pub sound_breaks: u64,
@@ -200,17 +209,21 @@ pub enum BroadcastError {
     BadTarget,
     #[error("the encoder was not started")]
     NotPrepared,
+    #[error("this file is not a usable picture")]
+    BadImage,
 }
 
 pub struct BroadcastSession {
     /// Exists while the go-live page is open or a broadcast runs.
     session: Mutex<Option<Session>>,
     board: Arc<Mutex<Board>>,
+    /// The program's own copies of the pictures in all scenes.
+    images: PathBuf,
 }
 
 impl BroadcastSession {
     /// Keeps the widgets in the picture in step with the room and the settings.
-    pub fn new(bus: &EventBus, widgets: &Widgets) -> Self {
+    pub fn new(bus: &EventBus, widgets: &Widgets, images: PathBuf) -> Self {
         let board = Arc::new(Mutex::new(Board::default()));
         let (mut events, mut config) = (bus.subscribe(), widgets.watch_config());
         lock(&board).set_config(config.borrow_and_update().clone());
@@ -232,7 +245,7 @@ impl BroadcastSession {
                 }
             }
         });
-        Self { session: Mutex::new(None), board }
+        Self { session: Mutex::new(None), board, images }
     }
 
     fn lock(&self) -> MutexGuard<'_, Option<Session>> {
@@ -258,13 +271,41 @@ pub fn broadcast_sources() -> Sources {
 
 /// Starts capturing for the preview and the level meters, or shows a running broadcast again.
 #[tauri::command(async)]
-pub fn broadcast_open(session: State<'_, BroadcastSession>, preview: Channel<InvokeResponseBody>) -> Result<()> {
+pub fn broadcast_open(
+    window: WebviewWindow,
+    session: State<'_, BroadcastSession>,
+    preview: Channel<InvokeResponseBody>,
+) -> Result<()> {
     if !engine::IS_SUPPORTED {
         return Err(BroadcastError::Unsupported);
     }
-    let sink: PreviewSink = Box::new(move |pixels| preview.send(InvokeResponseBody::Raw(pixels)).is_ok());
-    session.lock().get_or_insert_with(|| Session::start(session.board.clone())).set_preview(Some(sink));
+    let viewer = Viewer {
+        show: Box::new(move |picture| preview.send(InvokeResponseBody::Raw(picture)).is_ok()),
+        is_hidden: hidden_check(&window),
+    };
+    let start = || Session::start(session.board.clone(), session.images.clone());
+    session.lock().get_or_insert_with(start).set_preview(Some(viewer));
     Ok(())
+}
+
+#[cfg(windows)]
+fn hidden_check(window: &WebviewWindow) -> Box<dyn Fn() -> bool + Send> {
+    let handle = window.hwnd().map(|handle| handle.0 as isize);
+    Box::new(move || handle.as_ref().is_ok_and(|&handle| engine::is_minimized(handle)))
+}
+
+#[cfg(not(windows))]
+fn hidden_check(_: &WebviewWindow) -> Box<dyn Fn() -> bool + Send> {
+    Box::new(|| false)
+}
+
+/// The size the preview is shown at, in pixels of the screen.
+#[tauri::command(async)]
+pub fn broadcast_set_preview_size(session: State<'_, BroadcastSession>, width: u32, height: u32) {
+    let even = |length: u32, longest: u32| length.clamp(160, longest) & !1;
+    if let Some(session) = session.lock().as_ref() {
+        session.set_preview_size((even(width, 1600), even(height, 900)));
+    }
 }
 
 /// Ends the preview. A broadcast goes on.
@@ -277,11 +318,31 @@ pub fn broadcast_close(session: State<'_, BroadcastSession>) {
     }
 }
 
+/// Puts a scene on air, or changes the one that is.
 #[tauri::command(async)]
-pub fn broadcast_set_picture(session: State<'_, BroadcastSession>, choice: Option<PictureChoice>) {
+pub fn broadcast_show_scene(session: State<'_, BroadcastSession>, scene: Scene, fade_ms: u64) {
+    lock(&session.board).set_shows_alerts(scene.has_alerts());
     if let Some(session) = session.lock().as_ref() {
-        session.set_picture(choice);
+        session.show(scene, Duration::from_millis(fade_ms).min(MAX_FADE));
     }
+}
+
+/// Keeps a copy of a picture, so that the original can be moved or deleted. Returns the name of the copy.
+#[tauri::command(async)]
+pub fn broadcast_add_image(session: State<'_, BroadcastSession>, path: PathBuf) -> Result<String> {
+    if !engine::is_image(&path) {
+        return Err(BroadcastError::BadImage);
+    }
+    pictures_folder::keep(&session.images, &path).map_err(|error| {
+        logs::error("broadcast", &format!("cannot copy a picture: {error}"));
+        BroadcastError::BadImage
+    })
+}
+
+/// Deletes the copies that no scene uses any more.
+#[tauri::command(async)]
+pub fn broadcast_clean_images(session: State<'_, BroadcastSession>, used: Vec<String>) {
+    pictures_folder::clean(&session.images, &used);
 }
 
 #[tauri::command(async)]
@@ -289,12 +350,6 @@ pub fn broadcast_set_sounds(session: State<'_, BroadcastSession>, choices: Vec<S
     if let Some(session) = session.lock().as_ref() {
         session.set_sounds(choices);
     }
-}
-
-/// Where the widgets stand in the picture.
-#[tauri::command(async)]
-pub fn broadcast_set_layout(session: State<'_, BroadcastSession>, layout: BoardLayout) {
-    lock(&session.board).set_layout(layout);
 }
 
 #[tauri::command(async)]

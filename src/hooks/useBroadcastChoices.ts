@@ -1,21 +1,18 @@
 import { useCallback } from "react";
-import type { PictureLayout, SoundInput } from "../services/broadcast";
+import type { SoundInput } from "../services/broadcast";
 import { SETTING_KEYS } from "../stores/settingKeys";
 import {
-  DEFAULT_LAYOUT,
   DEFAULT_QUALITY,
   isSameInput,
   type Quality,
-  type SavedPicture,
   type SavedSound,
 } from "../utils/broadcast";
 import { useSetting } from "./useSetting";
 
 const NO_SOUNDS: SavedSound[] = [];
 
-export const usePicture = () => useSetting<SavedPicture | null>(SETTING_KEYS.broadcastPicture, null);
 export const useQuality = () => useSetting<Quality>(SETTING_KEYS.broadcastQuality, DEFAULT_QUALITY);
-export const useLayout = () => useSetting<PictureLayout>(SETTING_KEYS.broadcastLayout, DEFAULT_LAYOUT);
+export const useFade = () => useSetting<boolean>(SETTING_KEYS.broadcastFade, true);
 
 export interface NewSound {
   input: SoundInput;

@@ -1,10 +1,11 @@
-// Drives the installed app like a streamer would: picks a window, adds sounds, places the
-// widgets, goes live to a server on this machine, loses the network, and stops. Only the calls
+// Drives the installed app like a streamer would: fills two scenes with windows, pictures, texts and
+// widgets, starts the app again, adds sounds, goes live to a server on this machine, changes scenes, loses
+// the network, and stops. Only the calls
 // to Bilibili are answered here instead of by the app.
 //
 //   node app-check.mjs <path to StreamerPal.exe> <output folder> <minutes of the long broadcast>
 import { execFile, spawn } from "node:child_process";
-import { createWriteStream, readFileSync, writeFileSync } from "node:fs";
+import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -81,7 +82,7 @@ net
   .listen(LINE_PORT, "127.0.0.1");
 
 /** Runs in the page before the app: answers the commands that would reach Bilibili. */
-function answerForBilibili({ linePort, key }) {
+function answerForBilibili({ linePort, key, image }) {
   const area = { areaId: 236, areaName: "主机游戏", parentAreaId: 6, parentAreaName: "单机游戏" };
   const room = { roomId: 23456789, title: "", ...area, isLive: false, userName: "测试主播", followerCount: 4321 };
   const answers = {
@@ -99,14 +100,24 @@ function answerForBilibili({ linePort, key }) {
     live_update_title: () => null,
     danmaku_connect: () => null,
     danmaku_disconnect: () => null,
+    // The system's file dialog cannot be used from here.
+    "plugin:dialog|open": () => image,
   };
   const realFetch = window.fetch;
   window.fetch = (input, init) => {
-    const command = /^https?:\/\/ipc\.localhost\/(\w+)$/.exec(String(input))?.[1];
+    const path = /^https?:\/\/ipc\.localhost\/([^/?]+)$/.exec(String(input))?.[1];
+    const command = path && decodeURIComponent(path);
     const answer = command && Object.hasOwn(answers, command) ? answers[command] : null;
     if (!answer) return realFetch(input, init);
     const headers = { "Content-Type": "application/json", "Tauri-Response": "ok" };
     return Promise.resolve(new Response(JSON.stringify(answer()), { headers }));
+  };
+  // Counts what the preview really paints.
+  window.paintedPreviews = 0;
+  const { drawImage } = CanvasRenderingContext2D.prototype;
+  CanvasRenderingContext2D.prototype.drawImage = function (...values) {
+    window.paintedPreviews += 1;
+    return drawImage.apply(this, values);
   };
 }
 
@@ -133,12 +144,13 @@ async function appProcesses() {
 
 const SHOW_MINIMIZED = 6;
 const SHOW_RESTORED = 9;
-async function showCheckPage(how) {
+async function showWindow(program, how, title = "*") {
   const script = `
     Add-Type -Namespace Check -Name Window -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);'
-    Get-Process msedge | Where-Object MainWindowTitle -like '*StreamerPal check page*' | ForEach-Object { [Check.Window]::ShowWindow($_.MainWindowHandle, ${how}) }`;
+    Get-Process ${program} | Where-Object MainWindowTitle -like '${title}' | Where-Object MainWindowHandle -ne 0 | ForEach-Object { [Check.Window]::ShowWindow($_.MainWindowHandle, ${how}) }`;
   await powershell(script);
 }
+const showCheckPage = (how) => showWindow("msedge", how, "*StreamerPal check page*");
 
 function load(before, after) {
   const cores = Number(process.env.NUMBER_OF_PROCESSORS);
@@ -167,15 +179,39 @@ async function connect() {
   throw new Error("the app did not open its window");
 }
 
-spawn(app, [], { stdio: "ignore" });
-const page = await connect();
+/** What the version before scenes saved: chat at the left, no goal. */
+function writeFormerSettings() {
+  const place = (x, y, width, height, isOn) => ({ isOn, x, y, width, height });
+  const layout = {
+    fontSize: 26,
+    chat: place(0.05, 0.3, 0.26, 0.5, true),
+    alerts: place(0.3, 0.05, 0.4, 0.24, true),
+    goal: place(0.02, 0.86, 0.4, 0.12, false),
+  };
+  const folder = `${process.env.APPDATA}/com.jo9900.danmate`;
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(`${folder}/settings.json`, JSON.stringify({ "broadcast.layout": layout }));
+}
+
 const pageErrors = [];
-page.on("pageerror", (error) => pageErrors.push(String(error)));
-page.on("console", (message) => message.type() === "error" && pageErrors.push(message.text()));
-page.setDefaultTimeout(20_000);
-await page.addInitScript(answerForBilibili, { linePort: LINE_PORT, key: KEY });
-await page.evaluate(() => localStorage.setItem("danmate.language", "zh-CN"));
-await page.reload();
+async function openApp() {
+  spawn(app, [], { stdio: "ignore" });
+  const opened = await connect();
+  opened.on("pageerror", (error) => pageErrors.push(String(error)));
+  opened.on("console", (message) => message.type() === "error" && pageErrors.push(message.text()));
+  opened.setDefaultTimeout(20_000);
+  const image = resolve("src-tauri/icons/icon.png");
+  await opened.addInitScript(answerForBilibili, { linePort: LINE_PORT, key: KEY, image });
+  await opened.evaluate(() => localStorage.setItem("danmate.language", "zh-CN"));
+  await opened.reload();
+  return opened;
+}
+async function closeApp() {
+  await powershell("taskkill /IM streamerpal.exe; Start-Sleep 3; taskkill /F /IM streamerpal.exe 2>$null; Start-Sleep 2; exit 0");
+}
+
+writeFormerSettings();
+let page = await openApp();
 
 let shots = 0;
 const shot = async (name) => {
@@ -205,21 +241,131 @@ async function loudestPeaks() {
   }
   return peaks;
 }
-const summary = ({ encoder, outlet, mixPeak, soundBreaks, picture }) => ({ picture, mixPeak, soundBreaks, encoder, outlet });
+const summary = ({ encoder, outlet, mixPeak, soundBreaks, parts }) => ({ parts, mixPeak, soundBreaks, encoder, outlet });
+
+/** The check page is the first thing in the picture. */
+const pageIs = (state) => (now) => now.parts[0]?.state === state;
+const allShow = (count) => (now) => now.parts.length === count && now.parts.every((part) => part.state === "showing");
+const frame = (kind) => page.locator(`[data-item="${kind}"]`);
+/** Frames as shares of the picture, in percent. */
+async function places() {
+  return page.evaluate(() => {
+    const picture = document.querySelector("[data-picture]").getBoundingClientRect();
+    const percent = (part, whole) => Math.round((part / whole) * 1000) / 10;
+    return [...document.querySelectorAll("[data-item]")].map((element) => {
+      const box = element.getBoundingClientRect();
+      return [
+        element.dataset.item,
+        percent(box.x - picture.x, picture.width),
+        percent(box.y - picture.y, picture.height),
+        percent(box.width, picture.width),
+        percent(box.height, picture.height),
+      ];
+    });
+  });
+}
+async function drag(target, dx, dy) {
+  const box = await target.boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 6 });
+  await page.mouse.up();
+}
+async function previewsPerSecond() {
+  const before = await page.evaluate(() => window.paintedPreviews);
+  await sleep(4000);
+  return ((await page.evaluate(() => window.paintedPreviews)) - before) / 4;
+}
 
 let failure = null;
 try {
   await button("开播").click();
-  await page.getByText("还没有选要直播的画面").waitFor();
+  await page.getByText("这个场景还没有画面").waitFor();
   await shot("first-time");
   expect("start is locked without a picture", await button("开始直播").isDisabled());
+
+  const former = Object.fromEntries((await places()).map(([kind, ...place]) => [kind, place]));
+  expect("the layout from before is the first scene", former.chat?.[0] === 5 && former.alerts && !former.goal, former);
 
   await button("选择画面").click();
   await page.getByRole("button", { name: /StreamerPal check page/ }).waitFor();
   await shot("pick-picture");
   await page.getByRole("button", { name: /StreamerPal check page/ }).click();
-  report("picture showing", (await until((now) => now.picture === "showing", 10))?.afterMs ?? "never");
+  report("picture showing", (await until(pageIs("showing"), 10))?.afterMs ?? "never");
+  await sleep(1000);
+  const preview = await page.evaluate(() => {
+    const canvas = document.querySelector("[data-picture] canvas");
+    return { pixels: canvas.width, shown: Math.round(canvas.getBoundingClientRect().width * devicePixelRatio) };
+  });
+  expect("the preview has every pixel it is shown with", Math.abs(preview.pixels - preview.shown) < 4, preview);
+  report("previews a second", await previewsPerSecond());
 
+  await frame("chat").click();
+  const from = (await places()).find(([kind]) => kind === "chat");
+  await drag(frame("chat"), 60, -20);
+  const to = (await places()).find(([kind]) => kind === "chat");
+  expect("a widget can be dragged", to[1] - from[1] > 3 && from[2] - to[2] > 1, { from, to });
+  for (let index = 0; index < 3; index += 1) {
+    await button("发一条测试提醒").click();
+    await sleep(400);
+  }
+  await sleep(600);
+  await shot("widgets");
+
+  await button("添加来源").click();
+  await button("图片").click();
+  await frame("image").waitFor();
+  await drag(frame("image"), -120, 60);
+  await button("添加来源").click();
+  await button("文字").click();
+  await page.getByRole("textbox", { name: "文字内容" }).fill("今晚打到通关 Good evening");
+  await until(allShow(3), 10);
+  await sleep(500);
+  await drag(page.locator("[data-corner=se]"), 60, 30);
+  await drag(frame("text"), -40, 90);
+  await sleep(600);
+  await shot("image-and-text");
+
+  await button("管理场景").click();
+  await button("新建场景").click();
+  await page.getByRole("textbox", { name: "场景名称" }).nth(1).fill("马上回来");
+  await page.keyboard.press("Enter");
+  await shot("scenes");
+  await button("关闭").click();
+  await button("马上回来").click();
+  await page.getByText("这个场景还没有画面").waitFor();
+  await button("选择画面").click();
+  await page.getByRole("button", { name: /^屏幕 1/ }).click();
+  await button("添加来源").click();
+  await page.getByRole("button", { name: /StreamerPal check page/ }).click();
+  report("second scene showing after ms", (await until(allShow(2), 10))?.afterMs ?? "never");
+  await sleep(1000);
+  await shot("second-scene");
+  const second = await places();
+  await button("场景 1").click();
+  await until(allShow(3), 10);
+  await sleep(600);
+  const first = await places();
+
+  await closeApp();
+  page = await openApp();
+  await button("开播").click();
+  report("after starting again all is showing after ms", (await until(allShow(3), 20))?.afterMs ?? "never");
+  await sleep(1000);
+  const firstAgain = await places();
+  await shot("started-again");
+  await button("马上回来").click();
+  await until(allShow(2), 10);
+  await sleep(600);
+  const secondAgain = await places();
+  const isSame = (one, other) => JSON.stringify(one) === JSON.stringify(other);
+  expect("everything is where it was after starting again", isSame(first, firstAgain) && isSame(second, secondAgain), {
+    first, firstAgain, second, secondAgain,
+  });
+  await button("场景 1").click();
+
+  await page.getByRole("tab", { name: "声音" }).click();
   await button("添加声音").click();
   await page.getByText("正在出声的程序").waitFor();
   await sleep(1500);
@@ -232,23 +378,6 @@ try {
   expect("warns about the virtual sound card", await page.getByText("观众会听到两遍").isVisible());
   report("loudest peaks before live", await loudestPeaks());
   await page.getByRole("button", { name: /^静音 CABLE/ }).click();
-
-  await page.getByRole("tab", { name: "画面上的弹幕和提醒" }).click();
-  const frame = page.getByRole("group", { name: /^弹幕框/ });
-  const from = await frame.boundingBox();
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(from.x + from.width / 2 - 60, from.y + from.height / 2 - 20, { steps: 6 });
-  await page.mouse.up();
-  const to = await frame.boundingBox();
-  expect("a widget can be dragged", Math.abs(from.x - 60 - to.x) < 4, { from: Math.round(from.x), to: Math.round(to.x) });
-  for (let index = 0; index < 3; index += 1) {
-    await button("发一条测试提醒").click();
-    await sleep(400);
-  }
-  await sleep(600);
-  await shot("widgets");
-  await page.getByRole("tab", { name: "声音" }).click();
 
   await page.getByPlaceholder("给这场直播起个标题").fill("本机测试");
   await page.getByRole("switch", { name: /开播后打开悬浮窗/ }).click().catch(() => undefined);
@@ -270,12 +399,60 @@ try {
   const text = await page.evaluate(() => document.body.innerText);
   expect("the stream key is not on the page", !text.includes(KEY) && !text.includes("rtmp://"));
 
+  report("previews a second while live", await previewsPerSecond());
+
+  const beforeChanges = await status();
+  const changes = [];
+  for (let change = 0; change < 10; change += 1) {
+    const isSecond = change % 2 === 0;
+    await button(isSecond ? "马上回来" : "场景 1").click();
+    changes.push((await until(allShow(isSecond ? 2 : 3), 5))?.afterMs ?? "never");
+    if (change === 0) {
+      await sleep(500);
+      await shot("second-scene-live");
+    }
+    await sleep(1500);
+  }
+  const afterChanges = await status();
+  const grown = (read) => read(afterChanges) - read(beforeChanges);
+  const breaks = {
+    reconnects: grown((now) => now.outlet.reconnects),
+    skipped: grown((now) => now.outlet.skipped),
+    soundBreaks: grown((now) => now.soundBreaks),
+  };
+  expect("changing scenes ten times breaks nothing", Object.values(breaks).every((count) => count === 0), {
+    ...breaks, changes, dropped: grown((now) => now.encoder.dropped), worstDelayMs: afterChanges.outlet.worstDelayMs,
+  });
+
+  await page.getByRole("tab", { name: "画面" }).click();
+  await frame("text").click();
+  await page.keyboard.press("Delete");
+  await page.getByText(/^正在直播，删除/).waitFor();
+  await shot("asks-before-deleting");
+  await button("保留").click();
+  expect("deleting asks first while live", (await frame("text").count()) === 1);
+  await frame("text").click();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Control+z");
+  const undone = (await places()).find(([kind]) => kind === "text");
+  expect("undo puts it back", isSame(undone, first.find(([kind]) => kind === "text")), undone);
+
+  await showWindow("streamerpal", SHOW_MINIMIZED);
+  await sleep(1000);
+  const hiddenFrom = await appProcesses();
+  const hiddenPreviews = await previewsPerSecond();
+  await sleep(6000);
+  expect("no preview while minimized", hiddenPreviews === 0, hiddenPreviews);
+  report("load while minimized, percent of all cores", load(hiddenFrom, await appProcesses()));
+  await showWindow("streamerpal", SHOW_RESTORED);
+  await sleep(1000);
+
   await showCheckPage(SHOW_MINIMIZED);
-  report("noticed the minimized window after ms", (await until((now) => now.picture === "minimized", 10))?.afterMs ?? "never");
+  report("noticed the minimized window after ms", (await until(pageIs("minimized"), 10))?.afterMs ?? "never");
   await sleep(600);
   await shot("window-minimized");
   await showCheckPage(SHOW_RESTORED);
-  report("picture back after ms", (await until((now) => now.picture === "showing", 10))?.afterMs ?? "never");
+  report("picture back after ms", (await until(pageIs("showing"), 10))?.afterMs ?? "never");
 
   line.cut();
   report("noticed the cut after ms", (await until((now) => now.outlet?.state === "reconnecting", 15))?.afterMs ?? "never");
@@ -326,7 +503,7 @@ try {
   });
 
   await powershell("Get-Process msedge | Where-Object MainWindowTitle -like '*StreamerPal check page*' | ForEach-Object { $_.CloseMainWindow() }");
-  const gone = await until((now) => now.picture === "gone", 15);
+  const gone = await until(pageIs("gone"), 15);
   expect("noticed the closed window", gone, gone?.afterMs);
   await sleep(2500);
   await shot("window-closed");

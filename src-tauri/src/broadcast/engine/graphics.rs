@@ -1,4 +1,4 @@
-//! The graphics card: draws the captured picture into the one that is streamed and into the preview.
+//! The graphics card: draws the parts of a scene into the picture that is streamed and into the preview.
 
 use windows::Win32::Foundation::HMODULE;
 use windows::Win32::Graphics::Direct3D::Fxc::D3DCompile;
@@ -7,7 +7,7 @@ use windows::Win32::Graphics::Direct3D::{
 };
 use windows::Win32::Graphics::Direct3D11::*;
 use windows::Win32::Graphics::Dxgi::Common::{
-    DXGI_FORMAT, DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_FORMAT_NV12, DXGI_FORMAT_R8_UNORM, DXGI_FORMAT_R8G8_UNORM, DXGI_FORMAT_R8G8B8A8_UNORM,
+    DXGI_FORMAT, DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_FORMAT_NV12, DXGI_FORMAT_R8_UNORM, DXGI_FORMAT_R8G8_UNORM,
     DXGI_SAMPLE_DESC,
 };
 use windows::Win32::Graphics::Dxgi::{
@@ -15,16 +15,15 @@ use windows::Win32::Graphics::Dxgi::{
 };
 use windows::core::{Interface, PCSTR, Result, s};
 
-/// Preview size. Small, because every picture travels to the interface.
-pub const PREVIEW_WIDTH: u32 = 640;
-pub const PREVIEW_HEIGHT: u32 = 360;
+use crate::broadcast::scene::Place;
+
 /// Lets streaming keep its pace while a game uses the whole card.
 const GPU_PRIORITY: i32 = 7;
 
 const SHADERS: &str = r"
 Texture2D source : register(t0);
 SamplerState smooth_sampler : register(s0);
-cbuffer Shape : register(b0) { float2 used; float2 spread; float2 origin; float2 unused; };
+cbuffer Shape : register(b0) { float2 used; float2 spread; float2 origin; float opacity; float unused; };
 
 struct Corner { float4 position : SV_Position; float2 at : TEXCOORD0; };
 
@@ -42,7 +41,7 @@ float4 color_at(float2 at) {
         + source.Sample(smooth_sampler, middle + spread * float2(1, -1))
         + source.Sample(smooth_sampler, middle + spread * float2(-1, 1))
         + source.Sample(smooth_sampler, middle + spread * float2(1, 1));
-    return sum / 4;
+    return sum / 4 * opacity;
 }
 
 float4 color(Corner corner) : SV_Target { return color_at(corner.at); }
@@ -108,39 +107,40 @@ impl Graphics {
         } else {
             (D3D11_USAGE_DEFAULT, D3D11_BIND_RENDER_TARGET.0 as u32, 0)
         };
-        self.create_texture(format, width, height, usage, bind, access)
-    }
-
-    fn create_texture(
-        &self,
-        format: DXGI_FORMAT,
-        width: u32,
-        height: u32,
-        usage: D3D11_USAGE,
-        bind: u32,
-        access: u32,
-    ) -> Result<ID3D11Texture2D> {
-        let description = D3D11_TEXTURE2D_DESC {
-            Width: width,
-            Height: height,
-            MipLevels: 1,
-            ArraySize: 1,
+        self.create_texture(&D3D11_TEXTURE2D_DESC {
             Format: format,
-            SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
             Usage: usage,
             BindFlags: bind,
             CPUAccessFlags: access,
-            MiscFlags: 0,
-        };
+            ..plain(width, height)
+        })
+    }
+
+    fn create_texture(&self, description: &D3D11_TEXTURE2D_DESC) -> Result<ID3D11Texture2D> {
         let mut texture = None;
-        unsafe { self.device.CreateTexture2D(&description, None, Some(&mut texture))? };
+        unsafe { self.device.CreateTexture2D(description, None, Some(&mut texture))? };
         Ok(texture.expect("a created texture"))
     }
 
-    /// A transparent picture that is drawn into and then laid over the captured one.
+    /// A transparent picture that is drawn into and then used as a part of a scene.
     pub fn layer(&self, width: u32, height: u32) -> Result<ID3D11Texture2D> {
-        let bind = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
-        self.create_texture(DXGI_FORMAT_B8G8R8A8_UNORM, width, height, D3D11_USAGE_DEFAULT, bind.0 as u32, 0)
+        self.create_texture(&plain(width, height))
+    }
+
+    /// A picture from memory (BGRA, colours multiplied by opacity) that stays sharp at any smaller size.
+    pub fn still(&self, pixels: &[u8], width: u32, height: u32) -> Result<ID3D11Texture2D> {
+        let texture = self.create_texture(&D3D11_TEXTURE2D_DESC {
+            MipLevels: 0,
+            MiscFlags: D3D11_RESOURCE_MISC_GENERATE_MIPS.0 as u32,
+            ..plain(width, height)
+        })?;
+        let mut view = None;
+        unsafe {
+            self.context.UpdateSubresource(&texture, 0, None, pixels.as_ptr().cast(), width * 4, 0);
+            self.device.CreateShaderResourceView(&texture, None, Some(&mut view))?;
+            self.context.GenerateMips(&view.expect("a created view"));
+        }
+        Ok(texture)
     }
 
     /// Copies rows out of a readable texture. With `wait` off, `None` means that it is not ready yet.
@@ -163,6 +163,21 @@ impl Graphics {
     }
 }
 
+fn plain(width: u32, height: u32) -> D3D11_TEXTURE2D_DESC {
+    D3D11_TEXTURE2D_DESC {
+        Width: width,
+        Height: height,
+        MipLevels: 1,
+        ArraySize: 1,
+        Format: DXGI_FORMAT_B8G8R8A8_UNORM,
+        SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
+        Usage: D3D11_USAGE_DEFAULT,
+        BindFlags: (D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE).0 as u32,
+        CPUAccessFlags: 0,
+        MiscFlags: 0,
+    }
+}
+
 fn create_device(driver: D3D_DRIVER_TYPE, extra: D3D11_CREATE_DEVICE_FLAG) -> Result<ID3D11Device> {
     let mut device = None;
     let flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT | extra;
@@ -172,17 +187,16 @@ fn create_device(driver: D3D_DRIVER_TYPE, extra: D3D11_CREATE_DEVICE_FLAG) -> Re
     Ok(device.expect("a created device"))
 }
 
-/// A captured picture. `width` and `height` are the used part of the texture.
-pub struct Source<'a> {
-    pub texture: &'a ID3D11Texture2D,
-    pub width: u32,
-    pub height: u32,
+/// One part of the finished picture.
+pub struct Piece {
+    pub texture: ID3D11Texture2D,
+    /// The used part of the texture, from its upper left corner.
+    pub size: (u32, u32),
+    pub place: Place,
+    pub opacity: f32,
 }
 
-/// The widgets: a transparent picture and the parts of it that have something on them.
-pub type Layer<'a> = (&'a ID3D11Texture2D, &'a [Area]);
-
-/// Where a picture for the encoder goes: brightness and colour in separate planes.
+/// Where a finished picture goes: brightness and colour in separate planes.
 pub struct Planes {
     luma: ID3D11RenderTargetView,
     chroma: ID3D11RenderTargetView,
@@ -257,7 +271,7 @@ impl Painter {
         unsafe {
             device.CreateVertexShader(&compile(s!("cover"), s!("vs_5_0"))?, None, Some(&mut cover))?;
             let smooth = D3D11_SAMPLER_DESC {
-                Filter: D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT,
+                Filter: D3D11_FILTER_MIN_MAG_MIP_LINEAR,
                 AddressU: D3D11_TEXTURE_ADDRESS_CLAMP,
                 AddressV: D3D11_TEXTURE_ADDRESS_CLAMP,
                 AddressW: D3D11_TEXTURE_ADDRESS_CLAMP,
@@ -296,84 +310,64 @@ impl Painter {
         })
     }
 
-    /// Fills the planes with the source in its own shape on black, and the widgets on top.
-    pub fn paint(
-        &self,
-        graphics: &Graphics,
-        source: Option<&Source<'_>>,
-        layer: Option<Layer<'_>>,
-        planes: &Planes,
-    ) -> Result<()> {
+    /// Fills the planes with the pieces on black, the first one at the back.
+    pub fn paint(&self, graphics: &Graphics, pieces: &[Piece], planes: &Planes) -> Result<()> {
         let context = &graphics.context;
         unsafe {
             context.ClearRenderTargetView(&planes.luma, &BLACK_LUMA);
             context.ClearRenderTargetView(&planes.chroma, &BLACK_CHROMA);
         }
-        self.paint_all(graphics, source, layer, (planes.width, planes.height), |area| {
+        self.paint_all(graphics, pieces, (planes.width, planes.height), |area| {
             self.draw(context, &planes.luma, &self.luma, area);
             self.draw(context, &planes.chroma, &self.chroma, area.halved());
         })
     }
 
-    fn paint_color(
-        &self,
-        graphics: &Graphics,
-        source: Option<&Source<'_>>,
-        layer: Option<Layer<'_>>,
-        target: &ID3D11RenderTargetView,
-    ) -> Result<()> {
-        unsafe { graphics.context.ClearRenderTargetView(target, &BLACK) };
-        self.paint_all(graphics, source, layer, (PREVIEW_WIDTH, PREVIEW_HEIGHT), |area| {
-            self.draw(&graphics.context, target, &self.color, area);
-        })
+    /// Keeps what the pieces look like at this moment.
+    pub fn snapshot(&self, graphics: &Graphics, pieces: &[Piece], size: (u32, u32)) -> Result<ID3D11Texture2D> {
+        let texture = graphics.layer(size.0, size.1)?;
+        let target = view(graphics, &texture, None)?;
+        unsafe { graphics.context.ClearRenderTargetView(&target, &BLACK) };
+        self.paint_all(graphics, pieces, size, |area| self.draw(&graphics.context, &target, &self.color, area))?;
+        Ok(texture)
     }
 
     fn paint_all(
         &self,
         graphics: &Graphics,
-        source: Option<&Source<'_>>,
-        layer: Option<Layer<'_>>,
+        pieces: &[Piece],
         (width, height): (u32, u32),
         draw: impl Fn(Area),
     ) -> Result<()> {
         let context = &graphics.context;
-        // Also for the captured picture: edges and corners of windows can be transparent.
+        // Also for captured pictures: edges and corners of windows can be transparent.
         unsafe { context.OMSetBlendState(&self.over, None, u32::MAX) };
-        if let Some(source) = source {
-            let area = fit(source.width, source.height, width, height);
-            let whole = Area { left: 0, top: 0, width: source.width, height: source.height };
-            self.prepare(graphics, source.texture, whole, area.width)?;
+        for piece in pieces {
+            let area = Area::of(piece.place, width, height);
+            self.prepare(graphics, piece, area.width)?;
             draw(area);
-        }
-        if let Some((texture, areas)) = layer {
-            let (layer_width, layer_height) = size_of_texture(texture);
-            for area in areas {
-                let target = area.scaled((layer_width, layer_height), (width, height));
-                self.prepare(graphics, texture, *area, target.width)?;
-                draw(target);
-            }
         }
         self.release(context);
         Ok(())
     }
 
-    /// Points the shaders at one part of a texture.
-    fn prepare(&self, graphics: &Graphics, texture: &ID3D11Texture2D, part: Area, target_width: u32) -> Result<()> {
+    /// Points the shaders at one piece.
+    fn prepare(&self, graphics: &Graphics, piece: &Piece, target_width: u32) -> Result<()> {
         let mut picture = None;
-        unsafe { graphics.device.CreateShaderResourceView(texture, None, Some(&mut picture))? };
-        let (width, height) = size_of_texture(texture);
-        let (width, height) = (width as f32, height as f32);
-        // Shrinking to less than half skips source pixels unless the samples spread out.
-        let ratio = part.width as f32 / target_width as f32;
-        let spread = if ratio > 2.0 { ratio / 4.0 } else { 0.0 };
+        unsafe { graphics.device.CreateShaderResourceView(&piece.texture, None, Some(&mut picture))? };
+        let description = describe(&piece.texture);
+        let (width, height) = (description.Width as f32, description.Height as f32);
+        // Shrinking to less than half skips pixels unless the samples spread out or smaller copies exist.
+        let ratio = piece.size.0 as f32 / target_width as f32;
+        let spread = if ratio > 2.0 && description.MipLevels == 1 { ratio / 4.0 } else { 0.0 };
         let shape: [f32; 8] = [
-            part.width as f32 / width,
-            part.height as f32 / height,
+            piece.size.0 as f32 / width,
+            piece.size.1 as f32 / height,
             spread / width,
             spread / height,
-            part.left as f32 / width,
-            part.top as f32 / height,
             0.0,
+            0.0,
+            piece.opacity,
             0.0,
         ];
         let context = &graphics.context;
@@ -416,47 +410,56 @@ impl Painter {
     }
 }
 
-/// The small picture for the interface, drawn from the same source with the same shape rules.
+/// The picture for the interface, in the size it is shown there: brightness, then colour, as in NV12.
 pub struct Preview {
-    target: ID3D11Texture2D,
-    view: ID3D11RenderTargetView,
-    copy: ID3D11Texture2D,
+    planes: Planes,
+    luma: [ID3D11Texture2D; 2],
+    chroma: [ID3D11Texture2D; 2],
     is_waiting: bool,
 }
 
 impl Preview {
-    pub fn new(graphics: &Graphics) -> Result<Self> {
-        let create = |readable| graphics.texture(DXGI_FORMAT_R8G8B8A8_UNORM, PREVIEW_WIDTH, PREVIEW_HEIGHT, readable);
-        let target = create(false)?;
-        Ok(Self { view: view(graphics, &target, None)?, target, copy: create(true)?, is_waiting: false })
+    pub fn new(graphics: &Graphics, (width, height): (u32, u32)) -> Result<Self> {
+        let (planes, luma, chroma) = Planes::separate(graphics, width, height)?;
+        let luma = [luma, graphics.texture(DXGI_FORMAT_R8_UNORM, width, height, true)?];
+        let chroma = [chroma, graphics.texture(DXGI_FORMAT_R8G8_UNORM, width / 2, height / 2, true)?];
+        Ok(Self { planes, luma, chroma, is_waiting: false })
+    }
+
+    pub fn size(&self) -> (u32, u32) {
+        (self.planes.width, self.planes.height)
     }
 
     /// Hands back the picture drawn last time and draws the next one, so nothing waits for the card.
-    pub fn next(
-        &mut self,
-        graphics: &Graphics,
-        painter: &Painter,
-        source: Option<&Source<'_>>,
-        layer: Option<Layer<'_>>,
-    ) -> Result<Option<Vec<u8>>> {
-        let mut pixels = Vec::new();
+    /// Width and height come first, four bytes each.
+    pub fn next(&mut self, graphics: &Graphics, painter: &Painter, pieces: &[Piece]) -> Result<Option<Vec<u8>>> {
+        let mut picture = None;
         if self.is_waiting {
-            pixels.reserve((PREVIEW_WIDTH * PREVIEW_HEIGHT * 4) as usize);
-            if !graphics.read(&self.copy, PREVIEW_WIDTH as usize * 4, PREVIEW_HEIGHT as usize, false, &mut pixels)? {
+            let (row, rows) = (self.planes.width as usize, self.planes.height as usize);
+            let mut bytes = Vec::with_capacity(8 + row * rows * 3 / 2);
+            bytes.extend_from_slice(&self.planes.width.to_le_bytes());
+            bytes.extend_from_slice(&self.planes.height.to_le_bytes());
+            if !graphics.read(&self.luma[1], row, rows, false, &mut bytes)?
+                || !graphics.read(&self.chroma[1], row, rows / 2, false, &mut bytes)?
+            {
                 return Ok(None);
             }
+            picture = Some(bytes);
         }
-        painter.paint_color(graphics, source, layer, &self.view)?;
-        unsafe { graphics.context.CopyResource(&self.copy, &self.target) };
+        painter.paint(graphics, pieces, &self.planes)?;
+        unsafe {
+            graphics.context.CopyResource(&self.luma[1], &self.luma[0]);
+            graphics.context.CopyResource(&self.chroma[1], &self.chroma[0]);
+        }
         self.is_waiting = true;
-        Ok((!pixels.is_empty()).then_some(pixels))
+        Ok(picture)
     }
 }
 
-fn size_of_texture(texture: &ID3D11Texture2D) -> (u32, u32) {
+fn describe(texture: &ID3D11Texture2D) -> D3D11_TEXTURE2D_DESC {
     let mut description = D3D11_TEXTURE2D_DESC::default();
     unsafe { texture.GetDesc(&mut description) };
-    (description.Width, description.Height)
+    description
 }
 
 fn compile(entry: PCSTR, model: PCSTR) -> Result<Vec<u8>> {
@@ -468,6 +471,7 @@ fn compile(entry: PCSTR, model: PCSTR) -> Result<Vec<u8>> {
     }
 }
 
+/// Pixels of the finished picture. Edges are even, as the colour plane needs.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Area {
     pub left: u32,
@@ -477,29 +481,20 @@ pub struct Area {
 }
 
 impl Area {
+    pub fn of(place: Place, width: u32, height: u32) -> Self {
+        let edge = |share: f32, whole: u32| ((share.clamp(0.0, 1.0) * whole as f32 / 2.0).round() as u32 * 2).min(whole);
+        let span = |start: f32, length: f32, whole: u32| {
+            let first = edge(start, whole).min(whole - 2);
+            (first, edge(start + length, whole).max(first + 2) - first)
+        };
+        let (left, width) = span(place.x, place.width, width);
+        let (top, height) = span(place.y, place.height, height);
+        Self { left, top, width, height }
+    }
+
     fn halved(self) -> Self {
         Self { left: self.left / 2, top: self.top / 2, width: self.width / 2, height: self.height / 2 }
     }
-
-    /// The same part of a picture with another size.
-    fn scaled(self, from: (u32, u32), to: (u32, u32)) -> Self {
-        let across = |length: u32| ((length * to.0 + from.0 / 2) / from.0) & !1;
-        let down = |length: u32| ((length * to.1 + from.1 / 2) / from.1) & !1;
-        Self {
-            left: across(self.left),
-            top: down(self.top),
-            width: across(self.width).max(2),
-            height: down(self.height).max(2),
-        }
-    }
-}
-
-/// The largest centred area with the source's shape. Edges are even, as the colour plane needs.
-fn fit(width: u32, height: u32, into_width: u32, into_height: u32) -> Area {
-    let scale = f64::min(f64::from(into_width) / f64::from(width), f64::from(into_height) / f64::from(height));
-    let even = |length: u32, limit: u32| (((f64::from(length) * scale).round() as u32) & !1).clamp(2, limit);
-    let (width, height) = (even(width, into_width), even(height, into_height));
-    Area { left: ((into_width - width) / 2) & !1, top: ((into_height - height) / 2) & !1, width, height }
 }
 
 #[cfg(test)]
@@ -507,15 +502,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn same_shape_fills_the_picture() {
-        assert_eq!(fit(2560, 1440, 1920, 1080), Area { left: 0, top: 0, width: 1920, height: 1080 });
-    }
-
-    #[test]
-    fn other_shapes_are_centred() {
-        assert_eq!(fit(1024, 768, 1920, 1080), Area { left: 240, top: 0, width: 1440, height: 1080 });
-        let wide = fit(3440, 1440, 1920, 1080);
-        assert_eq!((wide.left, wide.width), (0, 1920));
-        assert!(wide.top.abs_diff(1080 - wide.top - wide.height) <= 2);
+    fn areas_are_even_and_inside() {
+        assert_eq!(Area::of(Place::WHOLE, 1280, 720), Area { left: 0, top: 0, width: 1280, height: 720 });
+        let corner = Area::of(Place { x: 0.9995, y: 0.3333, width: 0.2, height: 0.3333 }, 1280, 720);
+        assert_eq!(corner.left + corner.width, 1280);
+        assert_eq!((corner.top % 2, corner.height % 2, corner.width), (0, 0, 2));
     }
 }

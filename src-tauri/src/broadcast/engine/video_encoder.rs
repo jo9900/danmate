@@ -14,7 +14,7 @@ use windows::Win32::System::Com::{CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInst
 use windows::Win32::System::Variant::VARIANT;
 use windows::core::{Error, GUID, Interface, PWSTR, Result};
 
-use super::graphics::{Graphics, Layer, Painter, Planes, Source};
+use super::graphics::{Graphics, Painter, Piece, Planes};
 use crate::broadcast::Format;
 use crate::broadcast::flv::{ParameterSets, is_keyframe};
 use crate::logs;
@@ -155,13 +155,11 @@ impl VideoEncoder {
     }
 
     /// Draws and hands over the picture with this number. Skips it when the encoder is behind.
-    #[expect(clippy::too_many_arguments, reason = "one picture and everything that is drawn into it")]
     pub fn encode(
         &mut self,
         graphics: &Graphics,
         painter: &Painter,
-        source: Option<&Source<'_>>,
-        layer: Option<Layer<'_>>,
+        pieces: &[Piece],
         format: &Format,
         index: u64,
         captured: Instant,
@@ -184,11 +182,11 @@ impl VideoEncoder {
                 };
                 let (texture, slice) = texture_of(&sample)?;
                 let planes = Planes::of_nv12(graphics, &texture, slice, format.width, format.height)?;
-                painter.paint(graphics, source, layer, &planes)?;
+                painter.paint(graphics, pieces, &planes)?;
                 sample
             }
             Pictures::InMemory { planes, luma, chroma, buffer } => {
-                painter.paint(graphics, source, layer, planes)?;
+                painter.paint(graphics, pieces, planes)?;
                 unsafe {
                     graphics.context.CopyResource(&luma[1], &luma[0]);
                     graphics.context.CopyResource(&chroma[1], &chroma[0]);

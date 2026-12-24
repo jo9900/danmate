@@ -58,27 +58,6 @@ impl Words {
     }
 }
 
-/// A widget's area as shares of the picture, 0 to 1.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Place {
-    pub is_on: bool,
-    pub x: f32,
-    pub y: f32,
-    pub width: f32,
-    pub height: f32,
-}
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct BoardLayout {
-    /// Pixels in a picture 1080 lines high.
-    pub font_size: f32,
-    pub chat: Place,
-    pub alerts: Place,
-    pub goal: Place,
-}
-
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum RowStyle {
     Plain,
@@ -107,7 +86,7 @@ pub struct Alert {
 #[derive(Default)]
 pub struct Board {
     config: WidgetConfig,
-    layout: BoardLayout,
+    shows_alerts: bool,
     rows: VecDeque<Row>,
     entered: Vec<String>,
     last_entered: Option<Instant>,
@@ -118,10 +97,6 @@ pub struct Board {
 }
 
 impl Board {
-    pub fn layout(&self) -> &BoardLayout {
-        &self.layout
-    }
-
     pub fn rows(&self) -> impl DoubleEndedIterator<Item = &Row> {
         self.rows.iter()
     }
@@ -149,12 +124,13 @@ impl Board {
         self.revision += 1;
     }
 
-    pub fn set_layout(&mut self, layout: BoardLayout) {
-        if !layout.alerts.is_on {
+    /// Alerts that nobody can see do not wait for the next scene that has a place for them.
+    pub fn set_shows_alerts(&mut self, shows_alerts: bool) {
+        if !shows_alerts {
             self.alerts.clear();
             self.showing = None;
         }
-        self.layout = layout;
+        self.shows_alerts = shows_alerts;
         self.revision += 1;
     }
 
@@ -168,7 +144,7 @@ impl Board {
         if let Some(row) = self.row_for(event) {
             self.push_row(row);
         }
-        if self.layout.alerts.is_on
+        if self.shows_alerts
             && let Some(alert) = self.alert_for(event)
         {
             if self.alerts.len() == MAX_QUEUED_ALERTS {
@@ -281,11 +257,9 @@ fn price(cny: f64) -> String {
 mod tests {
     use super::*;
 
-    const SHOWN: Place = Place { is_on: true, x: 0.0, y: 0.0, width: 0.5, height: 0.5 };
-
     fn board() -> Board {
         let mut board = Board::default();
-        board.set_layout(BoardLayout { font_size: 28.0, chat: SHOWN, alerts: SHOWN, goal: SHOWN });
+        board.set_shows_alerts(true);
         board
     }
 

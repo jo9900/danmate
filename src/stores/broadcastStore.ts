@@ -17,9 +17,6 @@ interface BroadcastStore {
   status: BroadcastStatus | null;
   /** Sounds that work but have been silent for a while. */
   quietIds: string[];
-  /** Handle of the window that was picked in this run. */
-  pickedHandle: number | null;
-  setPickedHandle: (handle: number | null) => void;
   loadSupport: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -39,8 +36,6 @@ export const useBroadcastStore = create<BroadcastStore>((set) => ({
   isSupported: null,
   status: null,
   quietIds: [],
-  pickedHandle: null,
-  setPickedHandle: (pickedHandle) => set({ pickedHandle }),
   loadSupport: async () => {
     set({ isSupported: await isBroadcastSupported().catch(() => false) });
   },

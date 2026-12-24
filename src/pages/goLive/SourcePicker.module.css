@@ -1,0 +1,10 @@
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.failure {
+  margin: 0;
+  color: var(--color-danger-text);
+}

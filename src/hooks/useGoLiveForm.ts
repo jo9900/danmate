@@ -2,11 +2,13 @@ import { useCallback, useMemo, useState } from "react";
 import { useVoiceSummary, voiceActions } from "../features/voice";
 import { toCommandError, updateLiveTitle } from "../services/bilibili";
 import { runStartLive } from "../stores/goLiveFlow";
+import { useSceneStore } from "../stores/sceneStore";
 import { useSessionStore } from "../stores/sessionStore";
 import { SETTING_KEYS } from "../stores/settingKeys";
 import { rememberArea, type AreaChoice } from "../utils/areas";
-import { toFormat, type SavedPicture } from "../utils/broadcast";
-import { usePicture, useQuality } from "./useBroadcastChoices";
+import { toFormat } from "../utils/broadcast";
+import { currentScene, hasPicture } from "../utils/scenes";
+import { useQuality } from "./useBroadcastChoices";
 import { useSetting } from "./useSetting";
 import { useTransientValue } from "./useTransientValue";
 
@@ -39,10 +41,10 @@ export interface GoLiveForm {
   saveTitle: () => void;
 }
 
-function findMissingInput(title: string, area: AreaChoice | null, picture: SavedPicture | null): StartBlocker | null {
+function findMissingInput(title: string, area: AreaChoice | null, isPictureSet: boolean): StartBlocker | null {
   if (title.length === 0) return "noTitle";
   if (area === null) return "noArea";
-  return picture === null ? "noPicture" : null;
+  return isPictureSet ? null : "noPicture";
 }
 
 /** Title, area and options of the go-live form, remembered between runs, plus its two actions. */
@@ -55,7 +57,7 @@ export function useGoLiveForm(): GoLiveForm {
   const [openOverlay, setOpenOverlay] = useSetting(SETTING_KEYS.openOverlay, false);
   const [startVoice, setStartVoice] = useSetting(SETTING_KEYS.startVoice, false);
   const [quality] = useQuality();
-  const [picture] = usePicture();
+  const isPictureSet = useSceneStore(({ book }) => book !== null && hasPicture(currentScene(book)));
   const { isPaused } = useVoiceSummary();
   const [isBusy, setIsBusy] = useState(false);
   const [titleSaved, showTitleSaved] = useTransientValue<true>(TITLE_SAVED_MS);
@@ -68,7 +70,7 @@ export function useGoLiveForm(): GoLiveForm {
   }, [room]);
   const area = savedArea ?? roomArea;
   const trimmedTitle = title.trim();
-  const inputBlocker = findMissingInput(trimmedTitle, area, picture);
+  const inputBlocker = findMissingInput(trimmedTitle, area, isPictureSet);
   const blocker: StartBlocker | null = inputBlocker ?? (isCoolingDown ? "cooldown" : null);
 
   const launch = useCallback(() => {

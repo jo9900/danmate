@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { BroadcastStatus, OutletStatus } from "../services/broadcast";
 import {
-  DEFAULT_LAYOUT,
   findRepeatRisk,
   findTroubles,
   isSameInput,
   meterLevel,
-  movePlace,
-  resizePlace,
   suggestQuality,
   toFormat,
   type SavedSound,
@@ -39,7 +36,7 @@ const OUTLET: OutletStatus = {
   reconnects: 0,
 };
 const STATUS: BroadcastStatus = {
-  picture: "showing",
+  parts: [{ id: "game", state: "showing", width: 1920, height: 1080 }],
   sounds: [],
   mixPeak: 0,
   soundBreaks: 0,
@@ -47,17 +44,6 @@ const STATUS: BroadcastStatus = {
   outlet: OUTLET,
   seconds: 1,
 };
-
-describe("widget places", () => {
-  it("stay inside the picture", () => {
-    const moved = movePlace(DEFAULT_LAYOUT.chat, 1, -1);
-    expect(moved.x + moved.width).toBeCloseTo(1);
-    expect(moved.y).toBe(0);
-    const large = resizePlace(DEFAULT_LAYOUT.chat, 5, 5);
-    expect(large.x + large.width).toBeCloseTo(1);
-    expect(resizePlace(DEFAULT_LAYOUT.chat, -5, -5).width).toBeGreaterThan(0);
-  });
-});
 
 describe("findRepeatRisk", () => {
   it("accepts programs next to a microphone", () => {
@@ -92,7 +78,8 @@ describe("findTroubles", () => {
     expect(findTroubles(withOutlet({ state: "failed", failure: "refused" }), true, 6000)).toEqual(["refused"]);
     expect(findTroubles(withOutlet({ state: "failed", failure: "network" }), true, 6000)).toEqual(["unreachable"]);
     expect(findTroubles(withOutlet({ targetKbps: 3000 }), true, 6000)).toEqual(["slowNetwork"]);
-    expect(findTroubles({ ...STATUS, picture: "gone" }, true, 6000)).toEqual(["pictureGone"]);
+    const gone = (id: string) => ({ id, state: "gone" as const, width: 0, height: 0 });
+    expect(findTroubles({ ...STATUS, parts: [...STATUS.parts, gone("a"), gone("b")] }, true, 6000)).toEqual(["pictureGone"]);
     const encoder = { name: "", isHardware: true, encoded: 900, dropped: 100, delayMs: 20, cardMemoryMb: null };
     expect(findTroubles({ ...STATUS, encoder }, true, 6000)).toEqual(["slowComputer"]);
   });

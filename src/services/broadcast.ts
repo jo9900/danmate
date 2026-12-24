@@ -56,24 +56,50 @@ export interface BroadcastFormat {
   videoKbps: number;
 }
 
-/** A widget's area as shares of the picture, 0 to 1. */
-export interface WidgetPlace {
-  isOn: boolean;
+/** An area as shares of the picture, 0 to 1. */
+export interface Place {
   x: number;
   y: number;
   width: number;
   height: number;
 }
 
-export interface PictureLayout {
+export type Alignment = "left" | "center" | "right";
+
+export interface Caption {
+  text: string;
   /** Pixels in a picture 1080 lines high. */
   fontSize: number;
-  chat: WidgetPlace;
-  alerts: WidgetPlace;
-  goal: WidgetPlace;
+  /** Red, green and blue, 0 to 255. */
+  color: [number, number, number];
+  isBold: boolean;
+  hasBacking: boolean;
+  alignment: Alignment;
 }
 
-export type PictureState = "none" | "showing" | "minimized" | "gone" | "failed";
+export type ContentChoice =
+  | { kind: "capture"; choice: PictureChoice }
+  | { kind: "image"; file: string }
+  | { kind: "text"; caption: Caption }
+  | { kind: "chat" | "alerts" | "goal"; fontSize: number };
+
+export interface SceneChoice {
+  id: string;
+  /** Visible items, the one at the back first. */
+  items: { id: string; place: Place; content: ContentChoice }[];
+}
+
+export type PartState = "loading" | "showing" | "minimized" | "gone" | "failed";
+
+/** A window, screen, picture or text of the scene on air. */
+export interface PartStatus {
+  id: string;
+  state: PartState;
+  /** Its own size, 0 while that is not known. Texts are measured at font size 100. */
+  width: number;
+  height: number;
+}
+
 export type SoundState = "open" | "waiting" | "denied" | "failed";
 
 export interface SoundStatus {
@@ -106,7 +132,7 @@ export interface OutletStatus {
 }
 
 export interface BroadcastStatus {
-  picture: PictureState;
+  parts: PartStatus[];
   sounds: SoundStatus[];
   mixPeak: number;
   soundBreaks: number;
@@ -115,9 +141,6 @@ export interface BroadcastStatus {
   outlet: OutletStatus | null;
   seconds: number;
 }
-
-export const PREVIEW_WIDTH = 640;
-export const PREVIEW_HEIGHT = 360;
 
 let lastCall: Promise<unknown> = Promise.resolve();
 
@@ -132,17 +155,25 @@ export const isBroadcastSupported = () => invoke<boolean>("broadcast_supported")
 export const getBroadcastSources = () => invoke<BroadcastSources>("broadcast_sources");
 export const getBroadcastStatus = () => invoke<BroadcastStatus | null>("broadcast_status");
 
-/** Starts capturing. `onPicture` gets the broadcast picture as RGBA, `PREVIEW_WIDTH` by `PREVIEW_HEIGHT`. */
-export async function openBroadcast(onPicture: (pixels: ArrayBuffer) => void): Promise<void> {
+/** Starts capturing. `onPicture` gets width and height, four bytes each, and then the picture as NV12. */
+export async function openBroadcast(onPicture: (picture: ArrayBuffer) => void): Promise<void> {
   const preview = new Channel<ArrayBuffer>();
   preview.onmessage = onPicture;
   return inOrder("broadcast_open", { preview });
 }
 
 export const closeBroadcast = () => inOrder<void>("broadcast_close");
-export const setBroadcastPicture = (choice: PictureChoice | null) => inOrder<void>("broadcast_set_picture", { choice });
+/** The size the preview is shown at, in pixels of the screen. */
+export const setPreviewSize = (width: number, height: number) =>
+  inOrder<void>("broadcast_set_preview_size", { width, height });
+/** `fadeMs` only matters when another scene comes on. */
+export const showBroadcastScene = (scene: SceneChoice, fadeMs: number) =>
+  inOrder<void>("broadcast_show_scene", { scene, fadeMs });
+/** Keeps a copy of a picture and returns the copy's name. */
+export const addBroadcastImage = (path: string) => invoke<string>("broadcast_add_image", { path });
+/** Deletes the copies that are not named. */
+export const cleanBroadcastImages = (used: string[]) => invoke<void>("broadcast_clean_images", { used });
 export const setBroadcastSounds = (choices: SoundChoice[]) => inOrder<void>("broadcast_set_sounds", { choices });
-export const setBroadcastLayout = (layout: PictureLayout) => inOrder<void>("broadcast_set_layout", { layout });
 export const prepareBroadcast = (format: BroadcastFormat) => inOrder<void>("broadcast_prepare", { format });
 export const connectBroadcast = (server: string, key: string) => inOrder<void>("broadcast_connect", { server, key });
 export const stopBroadcast = () => inOrder<void>("broadcast_stop");

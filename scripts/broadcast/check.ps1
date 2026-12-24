@@ -36,3 +36,5 @@ Test-Broadcast "cable" "1280x720@30:3000" 15 @("`"input:CABLE Output`"")
 Test-Broadcast "output" "1280x720@30:3000" 15 @("`"output:CABLE Input`"")
 Test-Broadcast "screen" "1280x720@30:3000" 15 @("program:msedge.exe") "screen"
 Test-Broadcast "full" "1920x1080@60:6000" 15 @("program:msedge.exe")
+Test-Broadcast "scenes" "1920x1080@60:6000" 31 @("program:msedge.exe") "scenes StreamerPal check page"
+ffmpeg -v error -y -ss 7.5 -i "$out/scenes.flv" -frames:v 1 "$out/scenes-other.png"

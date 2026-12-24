@@ -1,26 +1,30 @@
 //! Everything that needs Windows: capture, sound, encoding.
 
 mod audio;
-mod board_painter;
 mod capture;
 mod devices;
 mod graphics;
+mod images;
+mod parts;
 mod pictures;
+mod sheets;
 mod sound_encoder;
 mod sounds;
 mod system;
 mod video_encoder;
 
 use std::collections::HashSet;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use super::board::Board;
 use super::outlet::{Outlet, Packet};
 use super::rtmp::{StreamFacts, Target};
+use super::scene::Scene;
 use super::{
-    BroadcastError, BroadcastStatus, Format, PictureChoice, PreviewSink, ScreenItem, SoundChoice, SoundDevice,
-    SoundProgram, Sources, WindowItem,
+    BroadcastError, BroadcastStatus, Format, ScreenItem, SoundChoice, SoundDevice, SoundProgram, Sources, Viewer,
+    WindowItem,
 };
 use pictures::Pictures;
 use sounds::Sounds;
@@ -72,10 +76,11 @@ pub struct Session {
 }
 
 impl Session {
-    pub fn start(board: Arc<Mutex<Board>>) -> Self {
+    /// `images` is the folder with the pictures of all scenes.
+    pub fn start(board: Arc<Mutex<Board>>, images: PathBuf) -> Self {
         let (clock, exit) = (Clock(Instant::now()), Exit::default());
         Self {
-            pictures: Pictures::start(clock, exit.clone(), board),
+            pictures: Pictures::start(clock, exit.clone(), board, images),
             sounds: Sounds::start(clock, exit.clone()),
             exit,
             format: None,
@@ -83,16 +88,21 @@ impl Session {
         }
     }
 
-    pub fn set_picture(&self, choice: Option<PictureChoice>) {
-        self.pictures.choose(choice);
+    /// Another scene comes in while the one before fades out.
+    pub fn show(&self, scene: Scene, fade: Duration) {
+        self.pictures.show(scene, fade);
     }
 
     pub fn set_sounds(&self, choices: Vec<SoundChoice>) {
         self.sounds.set(choices);
     }
 
-    pub fn set_preview(&self, preview: Option<PreviewSink>) {
+    pub fn set_preview(&self, preview: Option<Viewer>) {
         self.pictures.show_preview(preview);
+    }
+
+    pub fn set_preview_size(&self, size: (u32, u32)) {
+        self.pictures.set_preview_size(size);
     }
 
     /// Starts the encoders, so that a problem shows before anybody is live.
@@ -137,7 +147,7 @@ impl Session {
         let pictures = self.pictures.status();
         let (sounds, mix_peak) = self.sounds.status();
         BroadcastStatus {
-            picture: pictures.picture,
+            parts: pictures.parts,
             sounds,
             mix_peak,
             sound_breaks: self.sounds.breaks(),
@@ -157,6 +167,13 @@ impl Drop for Session {
         self.stop();
     }
 }
+
+/// Whether the file is a picture this program can show.
+pub fn is_image(path: &Path) -> bool {
+    images::read(path).is_ok()
+}
+
+pub use system::is_minimized;
 
 /// What the streamer can choose from right now.
 pub fn sources() -> Sources {

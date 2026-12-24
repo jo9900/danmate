@@ -43,7 +43,26 @@
     { "kind": "chat", "user": "南方有雨", "text": "再来一把" },
     { "kind": "chat", "user": "一只咸鱼", "text": "稳了稳了" }
   ],
-  "picture": { "kind": "window", "program": "game.exe", "title": "Sample Game" },
+  "scenes": {
+    "currentId": "playing",
+    "scenes": [
+      {"id": "playing", "name": "游戏中", "items": [
+        {"id": "game", "place": {"x": 0, "y": 0, "width": 1, "height": 1}, "isHidden": false, "isLocked": true, "content": {"kind": "capture", "choice": {"kind": "window", "program": "game.exe", "title": "Sample Game"}}},
+        {"id": "logo", "place": {"x": 0.02, "y": 0.75, "width": 0.12, "height": 0.21}, "isHidden": false, "isLocked": false, "content": {"kind": "image", "file": "logo.png", "name": "头像.png"}},
+        {"id": "title", "place": {"x": 0.02, "y": 0.04, "width": 0.24, "height": 0.08}, "isHidden": false, "isLocked": false, "content": {"kind": "text", "caption": {"text": "今晚打到通关", "fontSize": 56, "color": [255, 255, 255], "isBold": true, "hasBacking": true, "alignment": "left"}}},
+        {"id": "chat", "place": {"x": 0.72, "y": 0.32, "width": 0.26, "height": 0.5}, "isHidden": false, "isLocked": false, "content": {"kind": "chat", "fontSize": 30}},
+        {"id": "alerts", "place": {"x": 0.3, "y": 0.05, "width": 0.4, "height": 0.24}, "isHidden": false, "isLocked": false, "content": {"kind": "alerts", "fontSize": 30}}
+      ]},
+      {"id": "break", "name": "马上回来", "items": [
+        {"id": "soon", "place": {"x": 0.25, "y": 0.42, "width": 0.5, "height": 0.16}, "isHidden": false, "isLocked": false, "content": {"kind": "text", "caption": {"text": "马上回来", "fontSize": 120, "color": [255, 255, 255], "isBold": true, "hasBacking": true, "alignment": "center"}}},
+        {"id": "chat2", "place": {"x": 0.72, "y": 0.32, "width": 0.26, "height": 0.5}, "isHidden": false, "isLocked": false, "content": {"kind": "chat", "fontSize": 30}}
+      ]},
+      {"id": "talking", "name": "聊天", "items": [
+        {"id": "game2", "place": {"x": 0, "y": 0, "width": 1, "height": 1}, "isHidden": false, "isLocked": false, "content": {"kind": "capture", "choice": {"kind": "window", "program": "game.exe", "title": "Sample Game"}}},
+        {"id": "chat3", "place": {"x": 0.55, "y": 0.1, "width": 0.4, "height": 0.8}, "isHidden": false, "isLocked": false, "content": {"kind": "chat", "fontSize": 30}}
+      ]}
+    ]
+  },
   "sounds": [
     {"id": "game", "input": {"kind": "program", "program": "game.exe"}, "label": "Sample Game", "isOutput": false, "volume": 0.8, "isMuted": false},
     {"id": "mic", "input": {"kind": "device", "deviceId": "mic"}, "label": "麦克风 (USB Audio)", "isOutput": false, "volume": 1.2, "isMuted": false},
@@ -52,7 +71,11 @@
   ],
   "quietSoundIds": ["mic"],
   "broadcast": {
-    "picture": "showing",
+    "parts": [
+      {"id": "game", "state": "showing", "width": 1920, "height": 1080},
+      {"id": "logo", "state": "showing", "width": 512, "height": 512},
+      {"id": "title", "state": "showing", "width": 660, "height": 150}
+    ],
     "sounds": [
       {"id": "game", "state": "open", "peak": 0.42},
       {"id": "mic", "state": "open", "peak": 0.001},

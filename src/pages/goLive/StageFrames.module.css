@@ -1,0 +1,140 @@
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.frame,
+.handles {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  width: calc(var(--width) * 100%);
+  height: calc(var(--height) * 100%);
+  box-sizing: border-box;
+}
+
+.frame {
+  border: 1.5px solid transparent;
+  outline: none;
+  cursor: move;
+  touch-action: none;
+}
+
+.outlined {
+  border: 1.5px dashed rgb(var(--color-overlay-rgb) / 0.6);
+  box-shadow: inset 0 0 0 1px var(--color-text-sub);
+}
+
+.frame:hover {
+  border: 1.5px dashed var(--color-accent);
+}
+
+.frame.selected {
+  border: 1.5px solid var(--color-accent);
+}
+
+/* Clicks go to what lies behind. */
+.locked {
+  pointer-events: none;
+}
+
+.locked.selected {
+  border-style: dotted;
+}
+
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 100%;
+  padding: 1px 7px;
+  box-sizing: border-box;
+  border-radius: 0 0 6px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 11px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  display: none;
+}
+
+.outlined .label {
+  display: block;
+  background: var(--color-panel-head);
+  color: var(--color-text-sub);
+}
+
+.frame:hover .label,
+.outlined.selected .label {
+  display: block;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* The name would cover a small text. The list below shows it anyway. */
+.selected:not(.outlined) .label {
+  display: none;
+}
+
+.handles {
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-on-accent);
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--color-accent);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.nw {
+  left: -5px;
+  top: -5px;
+  cursor: nwse-resize;
+}
+
+.ne {
+  right: -5px;
+  top: -5px;
+  cursor: nesw-resize;
+}
+
+.sw {
+  left: -5px;
+  bottom: -5px;
+  cursor: nesw-resize;
+}
+
+.se {
+  right: -5px;
+  bottom: -5px;
+  cursor: nwse-resize;
+}
+
+.guide {
+  position: absolute;
+  background: var(--color-ok);
+  pointer-events: none;
+}
+
+.vertical {
+  left: calc(var(--at) * 100%);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.horizontal {
+  top: calc(var(--at) * 100%);
+  left: 0;
+  right: 0;
+  height: 1px;
+}
