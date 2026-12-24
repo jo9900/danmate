@@ -288,12 +288,15 @@ try {
   report("live again after ms", (await until((now) => now.outlet?.state === "live", 30))?.afterMs ?? "never");
 
   await sleep(5000);
-  line.bytesPerSecond = 150_000;
-  await sleep(25_000);
-  report("on a 1.2 Mbps line", (await status()).outlet);
+  // The check page needs about 0.9 Mbps.
+  line.bytesPerSecond = 87_500;
+  const lowered = await until((now) => now.outlet?.targetKbps < 3000, 60);
+  expect("bitrate goes down on a 0.7 Mbps line", lowered, lowered?.afterMs);
+  await sleep(30_000);
+  report("after 30 s on that line", (await status()).outlet);
   await shot("slow-network");
   line.bytesPerSecond = Infinity;
-  report("bitrate recovered after ms", (await until((now) => now.outlet?.targetKbps >= 2900, 120))?.afterMs ?? "never");
+  report("bitrate recovered after ms", (await until((now) => now.outlet?.targetKbps >= 2900, 240))?.afterMs ?? "never");
 
   await button("直播间").click();
   const start = await appProcesses();
