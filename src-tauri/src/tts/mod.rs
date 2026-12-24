@@ -5,6 +5,7 @@ mod azure;
 mod elevenlabs;
 mod minimax;
 mod openai;
+mod plain_text;
 
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
@@ -268,6 +269,8 @@ pub async fn tts_synthesize(request: TtsRequest) -> Result<tauri::ipc::Response,
     })?;
 
     let started = Instant::now();
+    // What is read comes from viewers: nothing in it may act as markup for the provider.
+    let request = TtsRequest { text: plain_text::for_provider(request.provider, &request.text), ..request };
     let limit = attempt_timeout(&request.text);
     let (result, was_retried) = synthesize_with_retry(http_client(), None, &api_key, &request, limit).await;
     let elapsed_ms = started.elapsed().as_millis();
