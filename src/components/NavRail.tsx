@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { AppLogo } from "./AppLogo";
 import { Icon, type IconName } from "./Icon";
 import styles from "./NavRail.module.css";
 
@@ -37,9 +38,7 @@ export function NavRail({ current, onSelect, alertPage }: NavRailProps) {
 
   return (
     <nav className={styles.rail} aria-label={t("nav.label")}>
-      <div className={styles.logo} aria-hidden="true">
-        D
-      </div>
+      <AppLogo size="small" />
       {PRIMARY_PAGES.map(renderItem)}
       <div className={styles.spacer} />
       {SECONDARY_PAGES.map(renderItem)}

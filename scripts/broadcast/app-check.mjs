@@ -2,7 +2,7 @@
 // widgets, goes live to a server on this machine, loses the network, and stops. Only the calls
 // to Bilibili are answered here instead of by the app.
 //
-//   node app-check.mjs <path to Danmate.exe> <output folder> <minutes of the long broadcast>
+//   node app-check.mjs <path to StreamerPal.exe> <output folder> <minutes of the long broadcast>
 import { execFile, spawn } from "node:child_process";
 import { createWriteStream, readFileSync, writeFileSync } from "node:fs";
 import net from "node:net";
@@ -113,7 +113,7 @@ function answerForBilibili({ linePort, key }) {
 async function appProcesses() {
   const script = `
     $all = Get-CimInstance Win32_Process
-    $root = ($all | Where-Object Name -eq 'danmate.exe' | Select-Object -First 1).ProcessId
+    $root = ($all | Where-Object Name -eq 'streamerpal.exe' | Select-Object -First 1).ProcessId
     $ids = @($root)
     do { $n = $ids.Count; $ids = @($ids + ($all | Where-Object { $ids -contains $_.ParentProcessId }).ProcessId | Select-Object -Unique) } while ($ids.Count -gt $n)
     Get-Process -Id $ids -ErrorAction SilentlyContinue | ForEach-Object {
@@ -136,7 +136,7 @@ const SHOW_RESTORED = 9;
 async function showCheckPage(how) {
   const script = `
     Add-Type -Namespace Check -Name Window -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);'
-    Get-Process msedge | Where-Object MainWindowTitle -like '*Danmate check page*' | ForEach-Object { [Check.Window]::ShowWindow($_.MainWindowHandle, ${how}) }`;
+    Get-Process msedge | Where-Object MainWindowTitle -like '*StreamerPal check page*' | ForEach-Object { [Check.Window]::ShowWindow($_.MainWindowHandle, ${how}) }`;
   await powershell(script);
 }
 
@@ -156,7 +156,7 @@ async function connect() {
   }
   console.log(await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/list`).then((answer) => answer.text(), String));
   const script = `
-    Get-CimInstance Win32_Process | Where-Object Name -match 'danmate|webview' | Select-Object ProcessId, Name, CommandLine | Format-List
+    Get-CimInstance Win32_Process | Where-Object Name -match 'streamerpal|webview' | Select-Object ProcessId, Name, CommandLine | Format-List
     Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2 } -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
@@ -215,9 +215,9 @@ try {
   expect("start is locked without a picture", await button("开始直播").isDisabled());
 
   await button("选择画面").click();
-  await page.getByRole("button", { name: /Danmate check page/ }).waitFor();
+  await page.getByRole("button", { name: /StreamerPal check page/ }).waitFor();
   await shot("pick-picture");
-  await page.getByRole("button", { name: /Danmate check page/ }).click();
+  await page.getByRole("button", { name: /StreamerPal check page/ }).click();
   report("picture showing", (await until((now) => now.picture === "showing", 10))?.afterMs ?? "never");
 
   await button("添加声音").click();
@@ -325,7 +325,7 @@ try {
     worstMs: loaded.outlet.worstDelayMs,
   });
 
-  await powershell("Get-Process msedge | Where-Object MainWindowTitle -like '*Danmate check page*' | ForEach-Object { $_.CloseMainWindow() }");
+  await powershell("Get-Process msedge | Where-Object MainWindowTitle -like '*StreamerPal check page*' | ForEach-Object { $_.CloseMainWindow() }");
   const gone = await until((now) => now.picture === "gone", 15);
   expect("noticed the closed window", gone, gone?.afterMs);
   await sleep(2500);
@@ -345,8 +345,8 @@ try {
   report("last status", await status().catch(() => null));
   console.log(await page.evaluate(() => document.body.innerText).catch(() => ""));
 }
-await page.evaluate((path) => window.__TAURI_INTERNALS__.invoke("logs_export", { path }), `${resolve(out)}/danmate.log`).catch(() => undefined);
-expect("the stream key is not in the log", !readFileSync(`${out}/danmate.log`, "utf8").includes(KEY));
+await page.evaluate((path) => window.__TAURI_INTERNALS__.invoke("logs_export", { path }), `${resolve(out)}/streamerpal.log`).catch(() => undefined);
+expect("the stream key is not in the log", !readFileSync(`${out}/streamerpal.log`, "utf8").includes(KEY));
 report("page errors", pageErrors);
 writeFileSync(`${out}/app-results.json`, JSON.stringify(results, null, 2));
 if (failure) console.error(failure);

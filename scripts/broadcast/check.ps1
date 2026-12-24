@@ -9,7 +9,7 @@ ffmpeg -v error -y -f lavfi -i "sine=3000:r=48000:d=600" -ac 2 "$out/other.wav"
 Start-Process ffplay "-nodisp", "-loglevel", "quiet", "-loop", "0", "$out/other.wav" -WindowStyle Hidden
 Start-Sleep 8
 
-function Test-Broadcast($name, $format, $seconds, $sounds, $title = "Danmate check page") {
+function Test-Broadcast($name, $format, $seconds, $sounds, $title = "StreamerPal check page") {
   Write-Host "::group::$name"
   $file = "$out/$name.flv"
   $server = Start-Process ffmpeg "-v", "warning", "-y", "-listen", "1", "-i", "rtmp://127.0.0.1:19350/live/check", "-c", "copy", $file `

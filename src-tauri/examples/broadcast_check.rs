@@ -7,11 +7,11 @@ use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use danmate_lib::broadcast::board::{Board, BoardLayout, Place};
-use danmate_lib::broadcast::rtmp::Target;
-use danmate_lib::broadcast::{Format, PictureChoice, Session, SoundChoice, SoundInput, sources};
-use danmate_lib::events::LiveEvent;
-use danmate_lib::widgets::{Goal, WidgetConfig};
+use streamerpal_lib::broadcast::board::{Board, BoardLayout, Place};
+use streamerpal_lib::broadcast::rtmp::Target;
+use streamerpal_lib::broadcast::{Format, PictureChoice, Session, SoundChoice, SoundInput, sources};
+use streamerpal_lib::events::LiveEvent;
+use streamerpal_lib::widgets::{Goal, WidgetConfig};
 
 fn format(text: &str) -> Format {
     let numbers: Vec<u32> = text.split(['x', '@', ':']).map(|part| part.parse().expect("a number")).collect();

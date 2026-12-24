@@ -14,7 +14,7 @@ const MAIN_LABEL: &str = "main";
 pub const REMEMBERED_WINDOW_STATE: StateFlags =
     StateFlags::POSITION.union(StateFlags::SIZE).union(StateFlags::MAXIMIZED);
 const LOG_SCOPE: &str = "overlay";
-const WINDOW_TITLE: &str = "Danmate overlay";
+const WINDOW_TITLE: &str = "StreamerPal overlay";
 const DEFAULT_WIDTH: f64 = 520.0;
 const DEFAULT_HEIGHT: f64 = 720.0;
 const MIN_WIDTH: f64 = 240.0;

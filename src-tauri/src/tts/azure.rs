@@ -4,7 +4,7 @@ use super::{non_blank, TtsError, TtsRequest};
 
 const PATH: &str = "/cognitiveservices/v1";
 const OUTPUT_FORMAT: &str = "audio-24khz-48kbitrate-mono-mp3";
-const APP_NAME: &str = "Danmate";
+const APP_NAME: &str = "StreamerPal";
 const DEFAULT_LANGUAGE: &str = "zh-CN";
 const MIN_SPEED: f64 = 0.5;
 const MAX_SPEED: f64 = 2.0;
@@ -126,7 +126,7 @@ mod tests {
             .and(header("Ocp-Apim-Subscription-Key", "test-key"))
             .and(header("Content-Type", "application/ssml+xml"))
             .and(header("X-Microsoft-OutputFormat", "audio-24khz-48kbitrate-mono-mp3"))
-            .and(header("User-Agent", "Danmate"))
+            .and(header("User-Agent", "StreamerPal"))
             .and(body_string(expected))
             .respond_with(ResponseTemplate::new(200).set_body_bytes(vec![1u8, 2, 3]))
             .expect(1)

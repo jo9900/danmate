@@ -64,7 +64,7 @@ pub fn error(scope: &str, message: &str) {
 pub fn dump() -> String {
     let state = state().lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     let header = format!(
-        "Danmate {} on {} {}\n",
+        "StreamerPal {} on {} {}\n",
         env!("CARGO_PKG_VERSION"),
         std::env::consts::OS,
         std::env::consts::ARCH

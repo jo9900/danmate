@@ -19,7 +19,7 @@ const DEFAULT_CHUNK_SIZE: usize = 128;
 const MAX_ANSWER: usize = 1 << 20;
 /// Tells the other side how much may be in flight between its confirmations.
 const WINDOW: u32 = 2_500_000;
-const FLASH_VERSION: &str = "FMLE/3.0 (compatible; Danmate)";
+const FLASH_VERSION: &str = "FMLE/3.0 (compatible; StreamerPal)";
 
 const SET_CHUNK_SIZE: u8 = 1;
 const USER_CONTROL: u8 = 4;
@@ -232,7 +232,7 @@ impl Publisher {
                 ("audiosamplerate", Value::Number(48_000.0)),
                 ("audiosamplesize", Value::Number(16.0)),
                 ("stereo", Value::Flag(true)),
-                ("encoder", Value::Text("Danmate")),
+                ("encoder", Value::Text("StreamerPal")),
             ])
             .0;
         self.send(MEDIA_CHANNEL, METADATA, 0, self.stream_id, &body)

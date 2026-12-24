@@ -4,8 +4,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use danmate_lib::events::{EventBus, GUARD_LEVEL_CAPTAIN, LiveEvent};
-use danmate_lib::widgets::{self, Goal, WidgetConfig};
+use streamerpal_lib::events::{EventBus, GUARD_LEVEL_CAPTAIN, LiveEvent};
+use streamerpal_lib::widgets::{self, Goal, WidgetConfig};
 
 const EVENT_INTERVAL: Duration = Duration::from_millis(600);
 

@@ -4,9 +4,9 @@
 
 use std::time::{Duration, Instant};
 
-use danmate_lib::broadcast::flv::{ParameterSets, audio_body, is_keyframe, video_body};
-use danmate_lib::broadcast::outlet::{Outlet, Packet};
-use danmate_lib::broadcast::rtmp::{MediaKind, StreamFacts, Target};
+use streamerpal_lib::broadcast::flv::{ParameterSets, audio_body, is_keyframe, video_body};
+use streamerpal_lib::broadcast::outlet::{Outlet, Packet};
+use streamerpal_lib::broadcast::rtmp::{MediaKind, StreamFacts, Target};
 
 const ADTS_HEADER: usize = 7;
 const DELIMITER: [u8; 5] = [0, 0, 0, 1, 9];

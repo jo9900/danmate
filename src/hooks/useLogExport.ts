@@ -19,7 +19,7 @@ export function useLogExport(): UseLogExportResult {
 
   const exportToFile = useCallback(() => {
     const run = async () => {
-      const path = await pickSavePath(`danmate-${dayjs().format("YYYYMMDD-HHmm")}.log`);
+      const path = await pickSavePath(`streamerpal-${dayjs().format("YYYYMMDD-HHmm")}.log`);
       if (path === null) return;
       await exportLogs(path);
       showOutcome("exported");

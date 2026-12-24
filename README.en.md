@@ -1,8 +1,8 @@
-# Danmate
+# StreamerPal
 
 [简体中文](README.md) | English
 
-A streaming companion for Bilibili: capture, sound mixing, going live, chat and read-aloud in one app, without a separate OBS. Free and open source. The interface is in Simplified and Traditional Chinese.
+A streaming companion for Bilibili: capture, sound mixing, going live, chat and read-aloud in one app, without a separate OBS. Free and open source. Formerly called Danmate. The interface is in Simplified and Traditional Chinese.
 
 ![Go live](docs/images/go-live.png)
 
@@ -13,7 +13,7 @@ A streaming companion for Bilibili: capture, sound mixing, going live, chat and 
 - **Follow chat:** chat, gifts, Super Chats, guard purchases and follows in one window, with session numbers and a follower goal.
 - **Hear chat:** read aloud for free with your computer's voices, or bring your own key for MiniMax, Azure, ElevenLabs or an OpenAI-compatible service. Write your own thank-you sentences; with MiniMax you can also set the emotion, sound effects and a pronunciation dictionary.
 - **Overlay:** chat and gift alerts float over your game, and the mouse passes through once locked.
-- **Data stays on your computer:** login and keys live in the system keychain; Danmate has no server and collects nothing.
+- **Data stays on your computer:** login and keys live in the system keychain; StreamerPal has no server and collects nothing.
 
 The macOS version cannot stream yet; chat, read-aloud and the overlay all work.
 
@@ -25,16 +25,18 @@ The macOS version cannot stream yet; chat, read-aloud and the overlay all work.
 
 ## Download and install
 
-Get the latest version from the [Releases page](https://github.com/jo9900/danmate/releases/latest): the `.dmg` for macOS, the `.exe` for Windows (the `.zip` holds the same `.exe`).
+Get the latest version from the [Releases page](https://github.com/jo9900/streamerpal/releases/latest): the `.dmg` for macOS, the `.exe` for Windows (the `.zip` holds the same `.exe`).
 
 The installers are not code-signed yet, so the system stops them the first time:
 
-- **macOS:** open the dmg and drag Danmate into Applications. If it refuses to open, go to System Settings › Privacy & Security, scroll down and choose "Open Anyway". If it is reported as damaged, run `xattr -cr /Applications/Danmate.app` in Terminal and open it again.
+- **macOS:** open the dmg and drag StreamerPal into Applications. If it refuses to open, go to System Settings › Privacy & Security, scroll down and choose "Open Anyway". If it is reported as damaged, run `xattr -cr /Applications/StreamerPal.app` in Terminal and open it again.
 - **Windows:** run the installer. On "Windows protected your PC", choose "More info", then "Run anyway". WebView2 is required: Windows 11 has it, and on Windows 10 the installer downloads it when missing.
+
+Upgrading from Danmate keeps your settings and login. The Windows installer removes the old Danmate by itself; on macOS, delete Danmate from Applications after installing.
 
 ## Getting started
 
-1. Open Danmate, read the notes on the "开播" (go live) page and log in to your Bilibili account with the QR code.
+1. Open StreamerPal, read the notes on the "开播" (go live) page and log in to your Bilibili account with the QR code.
 2. Press "选择画面" (choose picture) and pick your game window, then "添加声音" (add sound) for everything the audience should hear.
 3. Enter a title, choose a category and press "开始直播" (go live). Chat connects by itself.
 4. To hear chat, pick a voice on the "朗读" (read-aloud) page, press "试听" (preview), and "保存并使用" (save and use) when you like it.
@@ -57,7 +59,7 @@ Built with Tauri 2, React and TypeScript.
 
 ## Support
 
-If Danmate helps you, [a Star ⭐ on this repository](https://github.com/jo9900/danmate) is the simplest way to say so. Problems and ideas are welcome in [Issues](https://github.com/jo9900/danmate/issues).
+If StreamerPal helps you, [a Star ⭐ on this repository](https://github.com/jo9900/streamerpal) is the simplest way to say so. Problems and ideas are welcome in [Issues](https://github.com/jo9900/streamerpal/issues).
 
 ## More from Jetstream Labs
 
@@ -66,7 +68,7 @@ If Danmate helps you, [a Star ⭐ on this repository](https://github.com/jo9900/
 
 ## Notes
 
-Danmate is a third-party tool developed by Jetstream Labs and is not affiliated with Bilibili. Login, chat and going live use unofficial interfaces, and your account could be penalised for it; read the notes in the app first. Paid voice services bill you directly.
+StreamerPal is a third-party tool developed by Jetstream Labs and is not affiliated with Bilibili. Login, chat and going live use unofficial interfaces, and your account could be penalised for it; read the notes in the app first. Paid voice services bill you directly.
 
 ## License
 

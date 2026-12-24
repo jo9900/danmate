@@ -5,12 +5,12 @@ $out = "artifacts"
 New-Item $out -ItemType Directory -Force | Out-Null
 $setup = (Get-ChildItem installer/*.exe).FullName
 Start-Process $setup "/S" -Wait
-$app = "$env:LOCALAPPDATA\Danmate\danmate.exe"
+$app = "$env:LOCALAPPDATA\StreamerPal\streamerpal.exe"
 if (-not (Test-Path $app)) { throw "the installer did not install $app" }
 # Lets the check reach the page inside the app. The matching environment variable is ignored for administrators.
 $policy = "HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
 New-Item $policy -Force | Out-Null
-Set-ItemProperty $policy -Name "danmate.exe" -Value "--remote-debugging-port=9222"
+Set-ItemProperty $policy -Name "streamerpal.exe" -Value "--remote-debugging-port=9222"
 # The first size of the app window does not fit the screen of the test machine.
 if (Get-Command Set-DisplayResolution -ErrorAction SilentlyContinue) { Set-DisplayResolution -Width 1920 -Height 1080 -Force }
 npm install --no-save --no-package-lock playwright-core

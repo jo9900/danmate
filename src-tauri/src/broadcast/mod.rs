@@ -72,7 +72,7 @@ pub enum SoundInput {
     Program { program: String },
     /// A microphone, a virtual sound card, or what an output plays.
     Device { device_id: String },
-    /// Danmate itself, which is its read-aloud.
+    /// This program itself, which is its read-aloud.
     Danmate,
 }
 

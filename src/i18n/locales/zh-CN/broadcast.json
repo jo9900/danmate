@@ -54,8 +54,8 @@
     "sounding": "正在出声的程序",
     "nothingSounding": "现在没有程序在出声。先让游戏或语音软件出点声音，它就会排到这里。",
     "inputs": "麦克风和虚拟声卡",
-    "own": "Danmate",
-    "danmate": "Danmate 朗读",
+    "own": "StreamerPal",
+    "danmate": "StreamerPal 朗读",
     "danmateSub": "让观众也听到朗读弹幕的声音",
     "otherPrograms": "其他打开的程序",
     "outputs": "从某个设备播放的所有声音",
@@ -109,7 +109,7 @@
     "pick": "重新选画面",
     "onProcessor": "没有找到可用的显卡编码，正在用处理器压缩画面，玩游戏时可能会卡。建议改成 720p 30 帧，或更新显卡驱动。",
     "notSending": {
-      "title": "直播间开着，但 Danmate 没有在送画面。",
+      "title": "直播间开着，但 StreamerPal 没有在送画面。",
       "text": "如果你正用别的设备直播，不用管它。"
     },
     "refused": {
@@ -147,7 +147,7 @@
   },
   "unsupported": {
     "title": "直播推流暂时只支持 Windows",
-    "text": "这台电脑上还不能用 Danmate 抓画面和开播。",
+    "text": "这台电脑上还不能用 StreamerPal 抓画面和开播。",
     "stillWorks": "弹幕、朗读和悬浮窗照常可以用，也可以在这里改标题。"
   }
 }

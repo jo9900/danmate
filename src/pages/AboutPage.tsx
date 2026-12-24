@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { AppLogo } from "../components/AppLogo";
 import { Button } from "../components/Button";
 import { PageFrame } from "../components/PageFrame";
 import { Panel } from "../components/Panel";
@@ -20,9 +21,7 @@ export function AboutPage() {
     <PageFrame title={t("title")} status={t("status", { version: __APP_VERSION__ })}>
       <Panel title={t("about")}>
         <div className={styles.identity}>
-          <span className={styles.logo} aria-hidden="true">
-            D
-          </span>
+          <AppLogo size="large" />
           <div>
             <div className={styles.appName}>{t("appName")}</div>
             <div className={styles.sub}>{t("versionLine", { version: __APP_VERSION__ })}</div>
