@@ -1,0 +1,4 @@
+# The prebuilt speech library is linked against the static C runtime, and a
+# static runtime also spares users the Visual C++ redistributable.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
