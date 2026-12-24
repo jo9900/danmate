@@ -15,6 +15,11 @@ body {
   overflow: hidden;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
 button {
   font: inherit;
   color: inherit;

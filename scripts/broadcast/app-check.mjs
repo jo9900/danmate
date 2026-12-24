@@ -144,13 +144,13 @@ async function appProcesses() {
 
 const SHOW_MINIMIZED = 6;
 const SHOW_RESTORED = 9;
-async function showWindow(program, how, title = "*") {
+async function showWindow(title, how) {
   const script = `
-    Add-Type -Namespace Check -Name Window -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);'
-    Get-Process ${program} | Where-Object MainWindowTitle -like '${title}' | Where-Object MainWindowHandle -ne 0 | ForEach-Object { [Check.Window]::ShowWindow($_.MainWindowHandle, ${how}) }`;
+    Add-Type -Namespace Check -Name Window -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how); [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(IntPtr kind, string title);'
+    [Check.Window]::ShowWindow([Check.Window]::FindWindow([IntPtr]::Zero, '${title}'), ${how})`;
   await powershell(script);
 }
-const showCheckPage = (how) => showWindow("msedge", how, "*StreamerPal check page*");
+const showCheckPage = (how) => showWindow("StreamerPal check page", how);
 
 function load(before, after) {
   const cores = Number(process.env.NUMBER_OF_PROCESSORS);
@@ -437,14 +437,14 @@ try {
   const undone = (await places()).find(([kind]) => kind === "text");
   expect("undo puts it back", isSame(undone, first.find(([kind]) => kind === "text")), undone);
 
-  await showWindow("streamerpal", SHOW_MINIMIZED);
+  await showWindow("StreamerPal", SHOW_MINIMIZED);
   await sleep(1000);
   const hiddenFrom = await appProcesses();
   const hiddenPreviews = await previewsPerSecond();
   await sleep(6000);
   expect("no preview while minimized", hiddenPreviews === 0, hiddenPreviews);
   report("load while minimized, percent of all cores", load(hiddenFrom, await appProcesses()));
-  await showWindow("streamerpal", SHOW_RESTORED);
+  await showWindow("StreamerPal", SHOW_RESTORED);
   await sleep(1000);
 
   await showCheckPage(SHOW_MINIMIZED);

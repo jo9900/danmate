@@ -2,7 +2,6 @@ import type { ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../components/Button";
 import { SegmentedControl } from "../../components/SegmentedControl";
-import { ToggleRow } from "../../components/SettingRow";
 import { Slider } from "../../components/Slider";
 import { useImageImport } from "../../hooks/useImageImport";
 import { useSceneEditor, useSelectedItem } from "../../hooks/useSceneEditor";
@@ -65,9 +64,13 @@ function CaptionFields({ id, caption }: CaptionFieldsProps) {
           value={caption.alignment}
           onChange={(alignment) => set({ alignment })}
         />
+        <Button isSmall aria-pressed={caption.isBold} onClick={() => set({ isBold: !caption.isBold })}>
+          {t("text.bold")}
+        </Button>
+        <Button isSmall aria-pressed={caption.hasBacking} onClick={() => set({ hasBacking: !caption.hasBacking })}>
+          {t("text.backing")}
+        </Button>
       </div>
-      <ToggleRow title={t("text.bold")} isOn={caption.isBold} onToggle={(isBold) => set({ isBold })} />
-      <ToggleRow title={t("text.backing")} isOn={caption.hasBacking} onToggle={(hasBacking) => set({ hasBacking })} />
     </>
   );
 }
