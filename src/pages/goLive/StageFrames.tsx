@@ -1,6 +1,5 @@
 import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useShallow } from "zustand/react/shallow";
 import { useFrameDrag } from "../../hooks/useFrameDrag";
 import { useCurrentScene, useItemName, useSceneEditor } from "../../hooks/useSceneEditor";
 import type { Place } from "../../services/broadcast";
@@ -48,7 +47,7 @@ export function StageFrames({ showsOutlines, onSelect }: StageFramesProps) {
   const { t } = useTranslation("broadcast");
   const nameOf = useItemName();
   const scene = useCurrentScene();
-  const parts = useBroadcastStore(useShallow((state) => state.status?.parts ?? []));
+  const parts = useBroadcastStore((state) => state.status?.parts);
   const selectedId = useSceneStore((state) => state.selectedId);
   const select = useSceneStore((state) => state.select);
   const { change, remove } = useSceneEditor();
@@ -57,7 +56,7 @@ export function StageFrames({ showsOutlines, onSelect }: StageFramesProps) {
 
   const visible = (scene?.items ?? [])
     .filter((item) => !item.isHidden)
-    .map((item) => ({ item, box: boxOf(item, parts.find((part) => part.id === item.id)) }));
+    .map((item) => ({ item, box: boxOf(item, parts?.find((part) => part.id === item.id)) }));
   const selected = visible.find(({ item }) => item.id === selectedId);
   const othersOf = (item: SceneItem) => visible.filter((other) => other.item.id !== item.id).map(({ box }) => box);
 

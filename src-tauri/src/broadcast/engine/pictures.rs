@@ -33,6 +33,7 @@ const FIRST_PREVIEW_SIZE: (u32, u32) = (960, 540);
 /// Size the scene is drawn for while there is no broadcast.
 const DEFAULT_SIZE: (u32, u32) = (1920, 1080);
 const LOOK_AGAIN: Duration = Duration::from_secs(1);
+const REPORT_AGAIN: Duration = Duration::from_millis(100);
 /// Pictures that may be late before the rest of them is given up.
 const MAX_CATCH_UP: u64 = 5;
 /// How long the scene before stays when a window sends no picture.
@@ -208,11 +209,13 @@ impl Worker {
         };
         setup.parts.set_scene(&self.scene)?;
         let mut last_look: Option<Instant> = None;
+        let mut last_report: Option<Instant> = None;
         let mut index = 0;
         let mut last_fps = 0;
         while !self.is_stopping.load(Ordering::Relaxed) {
             if self.take_orders(&mut setup)? {
                 last_look = None;
+                last_report = None;
             }
             if self.format.is_some() && setup.encoder.is_none() {
                 self.open_encoder(&mut setup)?;
@@ -233,6 +236,9 @@ impl Worker {
             if last_look.is_none_or(|look| look.elapsed() >= LOOK_AGAIN) {
                 last_look = Some(Instant::now());
                 setup.parts.follow(&setup.graphics);
+            }
+            if last_report.is_none_or(|report| report.elapsed() >= REPORT_AGAIN) {
+                last_report = Some(Instant::now());
                 self.report(&setup)?;
             }
             self.draw(&mut setup, index)?;

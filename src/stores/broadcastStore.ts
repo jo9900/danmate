@@ -4,6 +4,7 @@ import {
   getBroadcastStatus,
   isBroadcastSupported,
   type BroadcastStatus,
+  type PartStatus,
   type SoundStatus,
 } from "../services/broadcast";
 
@@ -32,7 +33,12 @@ function findQuiet(sounds: readonly SoundStatus[], nowMs: number): string[] {
     .map((sound) => sound.id);
 }
 
-export const useBroadcastStore = create<BroadcastStore>((set) => ({
+/** The parts rarely change, but are asked for many times a second. The same list draws nothing again. */
+function keepSame(before: PartStatus[] | undefined, next: PartStatus[]): PartStatus[] {
+  return before && JSON.stringify(before) === JSON.stringify(next) ? before : next;
+}
+
+export const useBroadcastStore = create<BroadcastStore>((set, get) => ({
   isSupported: null,
   status: null,
   quietIds: [],
@@ -40,7 +46,8 @@ export const useBroadcastStore = create<BroadcastStore>((set) => ({
     set({ isSupported: await isBroadcastSupported().catch(() => false) });
   },
   refresh: async () => {
-    const status = await getBroadcastStatus().catch(() => null);
+    const next = await getBroadcastStatus().catch(() => null);
+    const status = next && { ...next, parts: keepSame(get().status?.parts, next.parts) };
     set({ status, quietIds: findQuiet(status?.sounds ?? [], dayjs().valueOf()) });
   },
 }));
