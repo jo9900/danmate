@@ -1,3 +1,5 @@
+<img src="docs/images/logo.png" alt="" width="96" />
+
 # 直播搭子 StreamerPal
 
 简体中文 | [English](README.en.md)
