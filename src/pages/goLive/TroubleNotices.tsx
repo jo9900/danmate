@@ -40,7 +40,7 @@ export function TroubleNotices({ isBusy, onResume, onPick }: TroubleNoticesProps
           )}
         </div>
       ))}
-      {isOnProcessor && (
+      {isOnProcessor && troubles.length === 0 && (
         <div className={styles.notice} role="status">
           <span className={styles.text}>{t("trouble.onProcessor")}</span>
         </div>
