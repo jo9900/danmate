@@ -1,3 +1,4 @@
+import { cleanBroadcastImages } from "../services/broadcast";
 import { deleteSecret } from "../services/secrets";
 import { clearSettings } from "../services/settings";
 import { clearRetiredValues } from "./retiredValues";
@@ -13,6 +14,7 @@ export async function clearLocalData(): Promise<void> {
     useSessionStore.getState().signOut(),
     ...TTS_ACCOUNTS.map((account) => deleteSecret(account)),
     clearSettings(),
+    cleanBroadcastImages([]),
   ]);
   localStorage.clear();
 }
