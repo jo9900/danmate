@@ -7,16 +7,13 @@ import {
   type AreaGroup,
   type CommandError,
   type RoomInfo,
-  type StreamInfo,
 } from "../services/bilibili";
 import { getLoginStatus, logout, type LoginStatus } from "../services/login";
-import { getObsStatus, type ObsStatus } from "../services/obs";
 import { readSetting, writeSetting } from "../services/settings";
 import { useLiveStore } from "./liveStore";
 import { SETTING_KEYS } from "./settingKeys";
 
 const LOGGED_OUT: LoginStatus = { loggedIn: false, uid: null };
-const OBS_DISCONNECTED: ObsStatus = { connected: false, streaming: false };
 const LOGIN_LOST_CODES = ["loginExpired", "notLoggedIn"];
 
 interface SessionData {
@@ -28,10 +25,8 @@ interface SessionData {
   followsAtRoomFetch: number;
   isLive: boolean;
   liveStartedAtMs: number | null;
-  /** Server address and stream key of the stream started here. Memory only: never persisted, never logged. */
-  stream: StreamInfo | null;
-  obs: ObsStatus;
-  obsStartedByUs: boolean;
+  /** The stream was started here in this run. */
+  isStartedHere: boolean;
   overlayOpenedByUs: boolean;
   areaGroups: AreaGroup[];
   /** Outcome of the last start or stop: what stopped it, and what failed along the way. */
@@ -43,12 +38,10 @@ interface SessionActions {
   refresh: () => Promise<void>;
   refreshRoom: () => Promise<void>;
   loadAreas: () => Promise<void>;
-  refreshObs: () => Promise<void>;
   signOut: () => Promise<void>;
   markLoginExpired: () => void;
-  setLive: (stream: StreamInfo, startedAtMs: number) => void;
+  setLive: (startedAtMs: number) => void;
   setOffline: () => void;
-  setObs: (obs: ObsStatus) => void;
   setFlowResult: (error: CommandError | null, warnings: CommandError[]) => void;
 }
 
@@ -61,9 +54,7 @@ const INITIAL: SessionData = {
   followsAtRoomFetch: 0,
   isLive: false,
   liveStartedAtMs: null,
-  stream: null,
-  obs: OBS_DISCONNECTED,
-  obsStartedByUs: false,
+  isStartedHere: false,
   overlayOpenedByUs: false,
   areaGroups: [],
   flowError: null,
@@ -75,8 +66,7 @@ const LOGGED_OUT_DATA: Partial<SessionData> = {
   room: null,
   isLive: false,
   liveStartedAtMs: null,
-  stream: null,
-  obsStartedByUs: false,
+  isStartedHere: false,
   overlayOpenedByUs: false,
 };
 
@@ -104,7 +94,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       const room = await getRoomInfo();
       const followsAtRoomFetch = useLiveStore.getState().counters.follows;
       // A stream started here is trusted over the room info, which can lag behind.
-      if (get().stream) return set({ room, followsAtRoomFetch });
+      if (get().isStartedHere) return set({ room, followsAtRoomFetch });
       if (!room.isLive) {
         if (get().liveStartedAtMs !== null) saveLiveStart(null);
         return set({ room, followsAtRoomFetch, isLive: false, liveStartedAtMs: null });
@@ -125,14 +115,6 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     }
   },
 
-  refreshObs: async () => {
-    try {
-      set({ obs: await getObsStatus() });
-    } catch {
-      set({ obs: OBS_DISCONNECTED });
-    }
-  },
-
   signOut: async () => {
     await disconnectDanmaku().catch(() => undefined);
     await logout();
@@ -141,17 +123,15 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
 
   markLoginExpired: () => set({ ...LOGGED_OUT_DATA, isLoginExpired: true }),
 
-  setLive: (stream, startedAtMs) => {
+  setLive: (startedAtMs) => {
     saveLiveStart(startedAtMs);
-    set({ stream, isLive: true, liveStartedAtMs: startedAtMs });
+    set({ isStartedHere: true, isLive: true, liveStartedAtMs: startedAtMs });
   },
 
   setOffline: () => {
     saveLiveStart(null);
-    set({ stream: null, isLive: false, liveStartedAtMs: null, obsStartedByUs: false, overlayOpenedByUs: false });
+    set({ isStartedHere: false, isLive: false, liveStartedAtMs: null, overlayOpenedByUs: false });
   },
-
-  setObs: (obs) => set({ obs }),
 
   setFlowResult: (flowError, flowWarnings) => set({ flowError, flowWarnings }),
 }));

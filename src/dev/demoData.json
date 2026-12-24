@@ -42,5 +42,27 @@
     { "kind": "gift", "user": "芝士年糕", "giftName": "辣条", "count": 5, "priceCny": 0 },
     { "kind": "chat", "user": "南方有雨", "text": "再来一把" },
     { "kind": "chat", "user": "一只咸鱼", "text": "稳了稳了" }
-  ]
+  ],
+  "picture": { "kind": "window", "program": "game.exe", "title": "Sample Game" },
+  "sounds": [
+    {"id": "game", "input": {"kind": "program", "program": "game.exe"}, "label": "Sample Game", "isOutput": false, "volume": 0.8, "isMuted": false},
+    {"id": "mic", "input": {"kind": "device", "deviceId": "mic"}, "label": "麦克风 (USB Audio)", "isOutput": false, "volume": 1.2, "isMuted": false},
+    {"id": "talk", "input": {"kind": "program", "program": "talk.exe"}, "label": "Sample Voice Chat", "isOutput": false, "volume": 1, "isMuted": false},
+    {"id": "music", "input": {"kind": "program", "program": "music.exe"}, "label": "Sample Music", "isOutput": false, "volume": 0.4, "isMuted": true}
+  ],
+  "quietSoundIds": ["mic"],
+  "broadcast": {
+    "picture": "showing",
+    "sounds": [
+      {"id": "game", "state": "open", "peak": 0.42},
+      {"id": "mic", "state": "open", "peak": 0.001},
+      {"id": "talk", "state": "waiting", "peak": 0},
+      {"id": "music", "state": "open", "peak": 0.2}
+    ],
+    "mixPeak": 0.5,
+    "soundBreaks": 0,
+    "encoder": {"name": "Sample Encoder", "isHardware": true, "encoded": 259200, "dropped": 3, "delayMs": 18, "cardMemoryMb": 210},
+    "outlet": {"state": "live", "failure": "none", "sentKbps": 6080, "targetKbps": 6000, "delayMs": 38, "worstDelayMs": 61, "skipped": 0, "reconnects": 0},
+    "seconds": 4320
+  }
 }

@@ -11,9 +11,11 @@ const SECONDARY_PAGES: readonly PageId[] = ["about", "settings"];
 interface NavRailProps {
   current: PageId;
   onSelect: (page: PageId) => void;
+  /** The page that needs attention, marked with a dot. */
+  alertPage?: PageId | null;
 }
 
-export function NavRail({ current, onSelect }: NavRailProps) {
+export function NavRail({ current, onSelect, alertPage }: NavRailProps) {
   const { t } = useTranslation();
 
   const renderItem = (page: PageId) => {
@@ -27,6 +29,7 @@ export function NavRail({ current, onSelect }: NavRailProps) {
         onClick={() => onSelect(page)}
       >
         <Icon name={page as IconName} />
+        {page === alertPage && <span className={styles.alert} role="status" aria-label={t("nav.needsAttention")} />}
         <span className={styles.label}>{t(`nav.${page}`)}</span>
       </button>
     );

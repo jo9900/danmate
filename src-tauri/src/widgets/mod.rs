@@ -1,5 +1,5 @@
-//! Chat, alert and goal widgets served over local HTTP, for OBS browser sources
-//! and for the overlay window.
+//! Chat, alert and goal widgets served over local HTTP for the overlay window,
+//! and their settings.
 
 mod server;
 
@@ -75,22 +75,6 @@ impl Default for WidgetConfig {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct WidgetUrls {
-    pub chat: String,
-    pub alerts: String,
-    pub goal: String,
-    pub all: String,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct WidgetsInfo {
-    pub port: u16,
-    pub urls: WidgetUrls,
-}
-
 /// Handle to the running widget server, kept in Tauri state.
 pub struct Widgets {
     /// `None` when no port could be opened.
@@ -100,19 +84,18 @@ pub struct Widgets {
 }
 
 impl Widgets {
-    pub fn info(&self) -> Result<WidgetsInfo, CommandError> {
-        let Some(port) = self.port else {
-            return Err(CommandError::unexpected("widget server is not running"));
-        };
-        let url = |name: &str| format!("http://127.0.0.1:{port}/widget/{name}");
-        Ok(WidgetsInfo {
-            port,
-            urls: WidgetUrls { chat: url("chat"), alerts: url("alerts"), goal: url("goal"), all: url("all") },
-        })
+    /// Address of the page that shows every widget.
+    pub fn page_url(&self) -> Result<String, CommandError> {
+        let port = self.port.ok_or_else(|| CommandError::unexpected("widget server is not running"))?;
+        Ok(format!("http://127.0.0.1:{port}/widget"))
     }
 
     pub fn set_config(&self, config: WidgetConfig) {
         self.config.send_replace(config);
+    }
+
+    pub fn watch_config(&self) -> watch::Receiver<WidgetConfig> {
+        self.config.subscribe()
     }
 
     pub fn overlay_locked(&self) -> bool {
@@ -152,11 +135,6 @@ pub fn start(bus: Arc<EventBus>, first_port: u16) -> Widgets {
 }
 
 #[tauri::command]
-pub fn widgets_info(widgets: tauri::State<'_, Widgets>) -> Result<WidgetsInfo, CommandError> {
-    widgets.info()
-}
-
-#[tauri::command]
 pub fn widgets_set_config(widgets: tauri::State<'_, Widgets>, config: WidgetConfig) -> Result<(), CommandError> {
     widgets.set_config(config);
     Ok(())
@@ -182,10 +160,11 @@ mod tests {
         (widgets, taken_port)
     }
 
-    fn started(bus: Arc<EventBus>) -> (Widgets, WidgetsInfo) {
+    /// The server and its address without a path.
+    fn started(bus: Arc<EventBus>) -> (Widgets, String) {
         let (widgets, _) = start_after_taken_port(bus);
-        let info = widgets.info().unwrap();
-        (widgets, info)
+        let root = format!("http://127.0.0.1:{}", widgets.port.unwrap());
+        (widgets, root)
     }
 
     /// Reads the stream until `count` SSE messages have arrived and returns their `data:` payloads.
@@ -227,28 +206,25 @@ mod tests {
     #[tokio::test]
     async fn moves_to_the_next_port_when_the_first_is_taken() {
         let (widgets, taken_port) = start_after_taken_port(Arc::default());
-        let info = widgets.info().unwrap();
-        assert!(info.port > taken_port && info.port < taken_port + PORT_ATTEMPTS);
-        assert_eq!(info.urls.all, format!("http://127.0.0.1:{}/widget/all", info.port));
+        let port = widgets.port.unwrap();
+        assert!(port > taken_port && port < taken_port + PORT_ATTEMPTS);
+        assert_eq!(widgets.page_url().unwrap(), format!("http://127.0.0.1:{port}/widget"));
     }
 
     #[tokio::test]
-    async fn serves_every_widget_page_as_html() {
-        let (_widgets, info) = started(Arc::default());
-        for url in [&info.urls.chat, &info.urls.alerts, &info.urls.goal, &info.urls.all] {
-            let response = reqwest::get(url).await.unwrap();
-            assert_eq!(response.status(), 200, "{url}");
-            let content_type = response.headers()["content-type"].to_str().unwrap().to_owned();
-            assert!(content_type.starts_with("text/html"), "{url}: {content_type}");
-            assert!(response.text().await.unwrap().contains("/assets/widget.js"));
-        }
+    async fn serves_the_widget_page_as_html() {
+        let (widgets, _root) = started(Arc::default());
+        let response = reqwest::get(widgets.page_url().unwrap()).await.unwrap();
+        assert_eq!(response.status(), 200);
+        assert!(response.headers()["content-type"].to_str().unwrap().starts_with("text/html"));
+        assert!(response.text().await.unwrap().contains("/assets/widget.js"));
     }
 
     #[tokio::test]
     async fn serves_the_script_and_the_style_sheet() {
-        let (_widgets, info) = started(Arc::default());
+        let (_widgets, root) = started(Arc::default());
         for (path, content_type) in [("widget.js", "text/javascript"), ("widget.css", "text/css")] {
-            let url = format!("http://127.0.0.1:{}/assets/{path}", info.port);
+            let url = format!("{root}/assets/{path}");
             let response = reqwest::get(&url).await.unwrap();
             assert_eq!(response.status(), 200);
             assert!(response.headers()["content-type"].to_str().unwrap().starts_with(content_type));
@@ -257,9 +233,9 @@ mod tests {
 
     #[tokio::test]
     async fn refuses_requests_addressed_to_another_host_name() {
-        let (_widgets, info) = started(Arc::default());
+        let (_widgets, root) = started(Arc::default());
         let response = reqwest::Client::new()
-            .get(&info.urls.chat)
+            .get(format!("{root}/widget"))
             .header("host", "attacker.example")
             .send()
             .await
@@ -268,49 +244,14 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn events_stream_delivers_published_events() {
+    async fn the_stream_carries_settings_and_live_events() {
         let bus = Arc::new(EventBus::default());
-        let (_widgets, info) = started(bus.clone());
-        let url = format!("http://127.0.0.1:{}/events", info.port);
-        let mut response = reqwest::get(&url).await.unwrap();
-        assert!(response.headers()["content-type"].to_str().unwrap().starts_with("text/event-stream"));
-        // The handler subscribes before it answers, so nothing published from here on is missed.
-        let published = bus.publish(LiveEvent::Chat { user: "viewer".into(), uid: 7, text: "hello".into() });
-        let payloads = read_sse(&mut response, &mut String::new(), 1).await;
-        assert_eq!(payloads[0], serde_json::to_value(&published).unwrap());
-        assert_eq!(payloads[0]["kind"], "chat");
-    }
-
-    #[tokio::test]
-    async fn config_stream_sends_the_default_then_every_change() {
-        let (widgets, info) = started(Arc::default());
-        let url = format!("http://127.0.0.1:{}/config", info.port);
+        let (widgets, root) = started(bus.clone());
+        let url = format!("{root}/stream");
         let mut response = reqwest::get(&url).await.unwrap();
         let mut buffer = String::new();
         let first = read_sse(&mut response, &mut buffer, 2).await;
-        assert!(buffer.contains("event: config\n"));
-        assert!(first.contains(&serde_json::to_value(WidgetConfig::default()).unwrap()));
-        assert!(first.contains(&json!({ "locked": false })));
-
-        let updated = WidgetConfig { font_size: 22.0, show_goal: false, ..Default::default() };
-        widgets.set_config(updated.clone());
-        let second = read_sse(&mut response, &mut buffer, 3).await;
-        assert_eq!(second[2], serde_json::to_value(&updated).unwrap());
-
-        widgets.set_overlay_locked(true);
-        let third = read_sse(&mut response, &mut buffer, 4).await;
-        assert!(buffer.contains("event: overlay\n"));
-        assert_eq!(third[3], json!({ "locked": true }));
-    }
-
-    #[tokio::test]
-    async fn combined_stream_carries_settings_and_live_events_on_one_connection() {
-        let bus = Arc::new(EventBus::default());
-        let (widgets, info) = started(bus.clone());
-        let url = format!("http://127.0.0.1:{}/stream", info.port);
-        let mut response = reqwest::get(&url).await.unwrap();
-        let mut buffer = String::new();
-        let first = read_sse(&mut response, &mut buffer, 2).await;
+        assert!(buffer.contains("event: config\n") && buffer.contains("event: overlay\n"));
         assert!(first.contains(&serde_json::to_value(WidgetConfig::default()).unwrap()));
         assert!(first.contains(&json!({ "locked": false })));
 
@@ -321,5 +262,10 @@ mod tests {
         widgets.set_overlay_locked(true);
         let third = read_sse(&mut response, &mut buffer, 4).await;
         assert_eq!(third[3], json!({ "locked": true }));
+
+        let updated = WidgetConfig { font_size: 22.0, show_goal: false, ..Default::default() };
+        widgets.set_config(updated.clone());
+        let fourth = read_sse(&mut response, &mut buffer, 5).await;
+        assert_eq!(fourth[4], serde_json::to_value(&updated).unwrap());
     }
 }

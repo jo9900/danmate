@@ -6,13 +6,13 @@
     "overlay": "懸浮視窗",
     "about": "關於",
     "settings": "設定",
-    "label": "主導覽"
+    "label": "主導覽",
+    "needsAttention": "直播出了問題"
   },
   "action": {
-    "copy": "複製",
-    "copied": "已複製",
     "copyFailed": "複製失敗",
-    "cancel": "取消"
+    "cancel": "取消",
+    "close": "關閉"
   },
   "flow": {
     "failed": "這次操作沒有成功",
@@ -25,9 +25,11 @@
     "needFaceAuth": "B 站要求先做臉部驗證。用 B 站手機 App 掃描「開播」頁上的 QR Code 完成驗證，再按一次「開始直播」。",
     "areaNotAllowed": "這個分區現在不能開播。換一個分區再試，或是到 B 站直播中心確認這個分區的開播條件。",
     "rateLimited": "操作太頻繁，B 站暫時拒絕了請求。等一兩分鐘再試，不要連續按。",
-    "obsUnreachable": "連不上 OBS。請確認 OBS 已經開啟，並且在 OBS 的「工具 › WebSocket 伺服器設定」裡啟用了伺服器，位址和連接埠和這裡填的一致。",
-    "obsAuthFailed": "OBS 密碼不對。到 OBS 的「工具 › WebSocket 伺服器設定 › 顯示連線資訊」裡查看密碼，重新填一次再連線。",
-    "obsNotConnected": "還沒有連上 OBS。先在「開播」頁連線 OBS，或是用複製按鈕把伺服器位址和串流金鑰手動填進 OBS。",
+    "broadcastUnsupported": "直播推流暫時只支援 Windows。",
+    "noGraphics": "顯示卡現在用不了，沒辦法處理直播畫面。更新顯示卡驅動程式或重新啟動電腦後再試。",
+    "noEncoder": "這台電腦沒有能用的影片編碼。把畫質調低一些，或是更新顯示卡驅動程式後再試。",
+    "badTarget": "B 站給的推流位址沒辦法用，請再點一次開播。",
+    "notPrepared": "直播畫面還沒準備好。等預覽出現畫面後再點開播。",
     "keychain": "讀寫系統鑰匙圈失敗。請在系統跳出的授權視窗裡按「允許」，然後再試一次。",
     "unexpected": "出了點意外，這一步沒有完成。可以再試一次；如果一直這樣，請到「設定」裡匯出記錄檔並回報。"
   },

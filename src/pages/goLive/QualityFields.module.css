@@ -1,0 +1,31 @@
+.fields {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fields:disabled {
+  opacity: 0.7;
+}
+
+.legend {
+  padding: 0 0 6px;
+  font-size: 12px;
+  color: var(--color-text-sub);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-sub);
+  line-height: 1.6;
+}

@@ -2,7 +2,7 @@
 
 [简体中文](README.md) | English
 
-A danmaku companion for Bilibili streamers who use OBS, on macOS and Windows. OBS does the capture and the streaming; Danmate does chat, read-aloud and the overlay. Free and open source. The interface is in Simplified and Traditional Chinese.
+A danmaku companion for Bilibili streamers, on macOS and Windows, for chat, read-aloud and an overlay. Free and open source. The interface is in Simplified and Traditional Chinese.
 
 ![Live room](docs/images/room.png)
 
@@ -10,7 +10,7 @@ A danmaku companion for Bilibili streamers who use OBS, on macOS and Windows. OB
 
 - **Follow chat:** chat, gifts, Super Chats, guard purchases and follows in one window, with session numbers and a follower goal.
 - **Hear chat:** read aloud for free with your computer's voices, or bring your own key for MiniMax, Azure, ElevenLabs or an OpenAI-compatible service.
-- **Overlay:** chat and gift alerts float over your game, and the mouse passes through once locked; the same widgets work in OBS.
+- **Overlay:** chat and gift alerts float over your game, and the mouse passes through once locked.
 - **Data stays on your computer:** login and keys live in the system keychain; Danmate has no server and collects nothing.
 
 ![Read-aloud](docs/images/voice.png)
@@ -30,7 +30,7 @@ The installers are not code-signed yet, so the system stops them the first time:
 
 1. Open Danmate, log in to your Bilibili account with the QR code when asked, then press "连接弹幕" (connect chat) on the live room page.
 2. On the read-aloud page pick a voice, press "试听" (preview), and "保存并使用" (save and use) when you like it.
-3. On the overlay page press "显示悬浮窗" (show overlay), drag it into place and lock it. To show it to viewers, press "复制 OBS 地址" (copy OBS address) and add a Browser source in OBS.
+3. On the overlay page press "显示悬浮窗" (show overlay), drag it into place and lock it.
 
 ## Build from source
 

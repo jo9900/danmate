@@ -1,0 +1,24 @@
+{
+  "zh-CN": {
+    "giftHeading": "感谢投喂",
+    "guardHeading": "欢迎上舰",
+    "followHeading": "新的关注",
+    "sent": "赠送",
+    "followed": "关注了直播间",
+    "entered": "进入直播间",
+    "enteredWithOthers": "等 {count} 人进入直播间",
+    "guards": ["总督", "提督", "舰长"],
+    "months": "个月"
+  },
+  "zh-TW": {
+    "giftHeading": "感謝投餵",
+    "guardHeading": "歡迎上艦",
+    "followHeading": "新的關注",
+    "sent": "贈送",
+    "followed": "關注了直播間",
+    "entered": "進入直播間",
+    "enteredWithOthers": "等 {count} 人進入直播間",
+    "guards": ["總督", "提督", "艦長"],
+    "months": "個月"
+  }
+}

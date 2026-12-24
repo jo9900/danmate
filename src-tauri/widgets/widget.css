@@ -187,26 +187,8 @@ ol {
   transition: width 400ms ease-out;
 }
 
-/* Single-part pages: the part fills the browser source. */
-.mode-alerts .stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.mode-alerts .alert {
-  margin: 0;
-}
-
-.mode-chat .stage,
-.mode-goal .stage {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-/* Combined page: chat top right, alert top center, goal along the bottom. */
-.mode-all .chat {
+/* Chat top right, alert top center, goal along the bottom. */
+.stage > .chat {
   position: absolute;
   top: var(--gap);
   right: var(--gap);
@@ -214,7 +196,7 @@ ol {
   max-height: 62%;
 }
 
-.mode-all .alert {
+.stage > .alert {
   position: absolute;
   top: var(--gap);
   left: 50%;
@@ -222,41 +204,41 @@ ol {
   translate: -50% 0;
 }
 
-.mode-all .goal {
+.stage > .goal {
   position: absolute;
   right: var(--gap);
   bottom: var(--gap);
   left: var(--gap);
 }
 
-/* Narrow combined page (a small overlay window): stack the parts so the alert does not cover chat. */
+/* A small overlay window: stack the parts so the alert does not cover chat. */
 @media (max-width: 720px) {
-  .mode-all .stage {
+  .stage {
     display: flex;
     flex-direction: column;
     gap: var(--gap);
   }
 
-  .mode-all .chat,
-  .mode-all .alert,
-  .mode-all .goal {
+  .stage > .chat,
+  .stage > .alert,
+  .stage > .goal {
     position: static;
     translate: none;
   }
 
-  .mode-all .alert {
+  .stage > .alert {
     flex: none;
     order: -1;
   }
 
-  .mode-all .chat {
+  .stage > .chat {
     flex: 0 1 auto;
     min-height: 0;
     max-height: none;
     margin-left: auto;
   }
 
-  .mode-all .goal {
+  .stage > .goal {
     flex: none;
     margin-top: auto;
   }

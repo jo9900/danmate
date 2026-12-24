@@ -1,6 +1,6 @@
+pub mod broadcast;
 pub mod events;
 pub mod logs;
-pub mod obs;
 pub mod overlay;
 pub mod platform;
 pub mod secrets;
@@ -56,7 +56,6 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(bus.clone())
         .setup(move |app| {
@@ -78,12 +77,17 @@ pub fn run() {
         secrets::secret_set,
         secrets::secret_has,
         secrets::secret_delete,
-        obs::obs_connect,
-        obs::obs_status,
-        obs::obs_disconnect,
-        obs::obs_push_stream,
-        obs::obs_stop_stream,
-        widgets::widgets_info,
+        broadcast::broadcast_supported,
+        broadcast::broadcast_sources,
+        broadcast::broadcast_open,
+        broadcast::broadcast_close,
+        broadcast::broadcast_set_picture,
+        broadcast::broadcast_set_sounds,
+        broadcast::broadcast_set_layout,
+        broadcast::broadcast_status,
+        broadcast::broadcast_prepare,
+        broadcast::broadcast_connect,
+        broadcast::broadcast_stop,
         widgets::widgets_set_config,
         overlay::overlay_show,
         overlay::overlay_hide,
@@ -113,12 +117,17 @@ pub fn run() {
         secrets::secret_set,
         secrets::secret_has,
         secrets::secret_delete,
-        obs::obs_connect,
-        obs::obs_status,
-        obs::obs_disconnect,
-        obs::obs_push_stream,
-        obs::obs_stop_stream,
-        widgets::widgets_info,
+        broadcast::broadcast_supported,
+        broadcast::broadcast_sources,
+        broadcast::broadcast_open,
+        broadcast::broadcast_close,
+        broadcast::broadcast_set_picture,
+        broadcast::broadcast_set_sounds,
+        broadcast::broadcast_set_layout,
+        broadcast::broadcast_status,
+        broadcast::broadcast_prepare,
+        broadcast::broadcast_connect,
+        broadcast::broadcast_stop,
         widgets::widgets_set_config,
         overlay::overlay_show,
         overlay::overlay_hide,
