@@ -1,7 +1,6 @@
 pub mod broadcast;
 pub mod events;
 pub mod logs;
-pub mod obs;
 pub mod overlay;
 pub mod platform;
 pub mod secrets;
@@ -60,7 +59,6 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(bus.clone())
-        .manage(broadcast::BroadcastSession::default())
         .setup(move |app| {
             bus.attach(app.handle().clone());
             platform::platform_setup(app.handle(), bus.clone());
@@ -86,16 +84,11 @@ pub fn run() {
         broadcast::broadcast_close,
         broadcast::broadcast_set_picture,
         broadcast::broadcast_set_sounds,
+        broadcast::broadcast_set_layout,
         broadcast::broadcast_status,
         broadcast::broadcast_prepare,
         broadcast::broadcast_connect,
         broadcast::broadcast_stop,
-        obs::obs_connect,
-        obs::obs_status,
-        obs::obs_disconnect,
-        obs::obs_push_stream,
-        obs::obs_stop_stream,
-        widgets::widgets_info,
         widgets::widgets_set_config,
         overlay::overlay_show,
         overlay::overlay_hide,
@@ -131,16 +124,11 @@ pub fn run() {
         broadcast::broadcast_close,
         broadcast::broadcast_set_picture,
         broadcast::broadcast_set_sounds,
+        broadcast::broadcast_set_layout,
         broadcast::broadcast_status,
         broadcast::broadcast_prepare,
         broadcast::broadcast_connect,
         broadcast::broadcast_stop,
-        obs::obs_connect,
-        obs::obs_status,
-        obs::obs_disconnect,
-        obs::obs_push_stream,
-        obs::obs_stop_stream,
-        widgets::widgets_info,
         widgets::widgets_set_config,
         overlay::overlay_show,
         overlay::overlay_hide,

@@ -40,8 +40,7 @@ fn remember_window_places(app: &AppHandle) {
 }
 
 fn overlay_url(widgets: &Widgets) -> Result<WebviewUrl, CommandError> {
-    let url = format!("{}?overlay=1", widgets.info()?.urls.all);
-    url.parse().map(WebviewUrl::External).map_err(CommandError::unexpected)
+    widgets.page_url()?.parse().map(WebviewUrl::External).map_err(CommandError::unexpected)
 }
 
 fn create_window(app: &AppHandle, widgets: &Widgets) -> Result<WebviewWindow, CommandError> {

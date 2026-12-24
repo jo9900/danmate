@@ -27,7 +27,7 @@ const PAGE_JS: &str = include_str!("../../widgets/widget.js");
 const CONFIG_EVENT: &str = "config";
 const OVERLAY_EVENT: &str = "overlay";
 const ALLOWED_HOST_NAMES: [&str; 2] = ["127.0.0.1", "localhost"];
-/// Makes an OBS browser source pick up new pages after the app is updated.
+/// Makes the overlay pick up new pages after the app is updated.
 const NO_CACHE: (HeaderName, &str) = (CACHE_CONTROL, "no-cache");
 
 #[derive(Clone)]
@@ -45,15 +45,10 @@ pub async fn serve(listener: TcpListener, state: ServerState) -> std::io::Result
 
 fn router(state: ServerState) -> Router {
     Router::new()
-        .route("/widget/chat", get(page))
-        .route("/widget/alerts", get(page))
-        .route("/widget/goal", get(page))
-        .route("/widget/all", get(page))
+        .route("/widget", get(page))
         .route("/assets/widget.css", get(style_sheet))
         .route("/assets/widget.js", get(script))
-        .route("/stream", get(combined))
-        .route("/events", get(events))
-        .route("/config", get(config))
+        .route("/stream", get(events))
         .layer(middleware::from_fn(require_local_host))
         .with_state(state)
 }
@@ -68,7 +63,6 @@ async fn require_local_host(request: Request, next: Next) -> Response {
     next.run(request).await
 }
 
-/// Every widget route serves the same page; the script picks the layout from the path.
 async fn page() -> impl IntoResponse {
     ([NO_CACHE], Html(PAGE_HTML))
 }
@@ -106,10 +100,6 @@ fn live_events(bus: &EventBus) -> impl Stream<Item = Result<Event, Infallible>> 
     })
 }
 
-async fn events(State(state): State<ServerState>) -> Response {
-    sse(live_events(&state.bus))
-}
-
 /// Emits the current value at once, then again after every change.
 fn watch_events<T, P>(
     receiver: watch::Receiver<T>,
@@ -135,13 +125,7 @@ fn settings(state: &ServerState) -> impl Stream<Item = Result<Event, Infallible>
     stream::select(configs, locks)
 }
 
-async fn config(State(state): State<ServerState>) -> Response {
-    sse(settings(&state))
-}
-
-/// Settings and live events on one connection. A browser allows only six
-/// connections to this server, shared by every widget page in OBS, so each
-/// page must hold no more than one.
-async fn combined(State(state): State<ServerState>) -> Response {
+/// Settings and live events on one connection.
+async fn events(State(state): State<ServerState>) -> Response {
     sse(stream::select(settings(&state), live_events(&state.bus)))
 }
