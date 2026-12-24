@@ -12,8 +12,15 @@ use std::time::{Duration, Instant};
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 
-/// A line that takes longer than this is read by the system voice instead.
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
+/// Longest one attempt may take. A normal answer arrives in two or three
+/// seconds, so an attempt still open after this long is stuck, not slow.
+const ATTEMPT_TIMEOUT: Duration = Duration::from_secs(7);
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
+/// Idle connections are dropped quickly: on a lossy route (a provider abroad)
+/// a connection kept from the previous line may be dead without either side
+/// noticing, and a request sent on it just hangs.
+const POOL_IDLE_TIMEOUT: Duration = Duration::from_secs(15);
+const TCP_KEEPALIVE: Duration = Duration::from_secs(15);
 const MAX_DETAIL_CHARS: usize = 160;
 const LOG_SCOPE: &str = "tts";
 
@@ -150,14 +157,38 @@ fn short_detail(message: &str) -> Option<String> {
     Some(single_line.chars().take(MAX_DETAIL_CHARS).collect())
 }
 
+/// HTTP/1.1 on purpose: a request that times out takes its connection with
+/// it, while a hung HTTP/2 connection would be reused for the next lines too.
+fn new_http_client() -> reqwest::Client {
+    reqwest::Client::builder()
+        .timeout(ATTEMPT_TIMEOUT)
+        .connect_timeout(CONNECT_TIMEOUT)
+        .pool_idle_timeout(POOL_IDLE_TIMEOUT)
+        .tcp_keepalive(TCP_KEEPALIVE)
+        .http1_only()
+        .build()
+        .unwrap_or_default()
+}
+
 fn http_client() -> &'static reqwest::Client {
     static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
-    CLIENT.get_or_init(|| {
-        reqwest::Client::builder()
-            .timeout(REQUEST_TIMEOUT)
-            .build()
-            .unwrap_or_default()
-    })
+    CLIENT.get_or_init(new_http_client)
+}
+
+/// One more attempt on a brand-new connection when the first never got an
+/// answer. A stuck connection is the usual cause, and a second connection
+/// usually gets through. Answers from the provider, errors included, are final.
+async fn synthesize_with_retry(
+    client: &reqwest::Client,
+    base_url: Option<&str>,
+    api_key: &str,
+    request: &TtsRequest,
+) -> (Result<Vec<u8>, TtsError>, bool) {
+    let first = synthesize(client, base_url, api_key, request).await;
+    if !matches!(&first, Err(error) if error.code == TtsErrorCode::Network) {
+        return (first, false);
+    }
+    (synthesize(&new_http_client(), base_url, api_key, request).await, true)
 }
 
 /// `base_url` overrides the provider's real host; tests point it at a mock server.
@@ -210,8 +241,11 @@ pub async fn tts_synthesize(request: TtsRequest) -> Result<tauri::ipc::Response,
     })?;
 
     let started = Instant::now();
-    let result = synthesize(http_client(), None, &api_key, &request).await;
+    let (result, was_retried) = synthesize_with_retry(http_client(), None, &api_key, &request).await;
     let elapsed_ms = started.elapsed().as_millis();
+    if was_retried {
+        crate::logs::warn(LOG_SCOPE, &format!("{provider}: no answer on the first connection, tried a new one"));
+    }
     // Never log the text being read or the server's message: both can contain chat content.
     match &result {
         Ok(audio) => crate::logs::info(
@@ -303,5 +337,43 @@ mod tests {
             .await
             .unwrap_err();
         assert_eq!(error.code, TtsErrorCode::Network);
+    }
+
+    fn openai_request() -> TtsRequest {
+        serde_json::from_value(serde_json::json!({ "provider": "openai", "text": "hi", "voice": "alloy" })).unwrap()
+    }
+
+    #[tokio::test]
+    async fn a_connection_that_dies_without_an_answer_is_retried_on_a_new_one() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let server = tokio::spawn(async move {
+            // First connection: closed without a word, like a route that dropped it.
+            let (first, _) = listener.accept().await.unwrap();
+            drop(first);
+            let (mut second, _) = listener.accept().await.unwrap();
+            let mut buffer = [0u8; 2048];
+            let _ = second.read(&mut buffer).await;
+            let answer = "HTTP/1.1 200 OK\r\ncontent-type: audio/mpeg\r\ncontent-length: 3\r\nconnection: close\r\n\r\nmp3";
+            second.write_all(answer.as_bytes()).await.unwrap();
+        });
+        let (result, was_retried) = synthesize_with_retry(&new_http_client(), Some(&base), "key", &openai_request()).await;
+        assert!(was_retried);
+        assert_eq!(result.unwrap(), b"mp3");
+        server.await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn an_answer_from_the_provider_is_final_even_when_it_is_an_error() {
+        use wiremock::matchers::method;
+        use wiremock::{Mock, MockServer, ResponseTemplate};
+
+        let server = MockServer::start().await;
+        Mock::given(method("POST")).respond_with(ResponseTemplate::new(429)).expect(1).mount(&server).await;
+        let (result, was_retried) = synthesize_with_retry(&new_http_client(), Some(&server.uri()), "key", &openai_request()).await;
+        assert!(!was_retried);
+        assert_eq!(result.unwrap_err().code, TtsErrorCode::RateLimited);
     }
 }

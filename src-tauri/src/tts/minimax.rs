@@ -5,7 +5,7 @@ use serde_json::json;
 
 use super::{non_blank, Site, TtsError, TtsErrorCode, TtsRequest};
 
-const CN_BASE_URL: &str = "https://api.minimaxi.com";
+const CN_BASE_URL: &str = "https://api.minimax.cn";
 const INTL_BASE_URL: &str = "https://api.minimax.io";
 const PATH: &str = "/v1/t2a_v2";
 const DEFAULT_MODEL: &str = "speech-2.8-turbo";
@@ -146,8 +146,8 @@ mod tests {
 
     #[test]
     fn picks_the_host_by_site() {
-        assert_eq!(base_url(None), "https://api.minimaxi.com");
-        assert_eq!(base_url(Some(Site::Cn)), "https://api.minimaxi.com");
+        assert_eq!(base_url(None), "https://api.minimax.cn");
+        assert_eq!(base_url(Some(Site::Cn)), "https://api.minimax.cn");
         assert_eq!(base_url(Some(Site::Intl)), "https://api.minimax.io");
     }
 
