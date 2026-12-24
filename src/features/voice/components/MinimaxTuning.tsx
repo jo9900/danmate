@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../../components/Button";
+import type { ProviderConfig } from "../types";
 import {
   DEFAULT_TUNING,
-  EMOTIONS,
+  emotionsFor,
   MODIFY_RANGE,
   PITCH_RANGE,
   SOUND_EFFECTS,
   isTuned,
-  type TuningConfig,
 } from "../minimaxTuning";
+import { PronunciationEditor } from "./PronunciationEditor";
 import { SliderField } from "./SliderField";
 import controls from "./controls.module.css";
 import styles from "./MinimaxTuning.module.css";
@@ -41,8 +42,8 @@ function ChoiceField({ label, hint, value, options, onChange }: ChoiceFieldProps
 const signed = (value: number) => (value > 0 ? `+${value}` : String(value));
 
 interface MinimaxTuningProps {
-  config: TuningConfig;
-  onChange: (patch: Partial<TuningConfig>) => void;
+  config: ProviderConfig;
+  onChange: (patch: Partial<ProviderConfig>) => void;
 }
 
 /** How the MiniMax voice sounds: emotion up front, finer colouring behind "more". */
@@ -53,11 +54,13 @@ export function MinimaxTuning({ config, onChange }: MinimaxTuningProps) {
     config.modifyPitch !== 0 ||
     config.modifyIntensity !== 0 ||
     config.modifyTimbre !== 0 ||
-    config.soundEffect !== "";
+    config.soundEffect !== "" ||
+    config.pronunciations.length > 0;
   const [isOpen, setIsOpen] = useState(hasFineTuning);
 
-  const emotionOptions = EMOTIONS.map((value) => ({ value, label: t(`tuning.emotions.${value || "auto"}`) }));
-  const cheerOptions = EMOTIONS.map((value) => ({ value, label: t(`tuning.emotions.${value || "same"}`) }));
+  const emotions = emotionsFor(config.model);
+  const emotionOptions = emotions.map((value) => ({ value, label: t(`tuning.emotions.${value || "auto"}`) }));
+  const cheerOptions = emotions.map((value) => ({ value, label: t(`tuning.emotions.${value || "same"}`) }));
   const effectOptions = SOUND_EFFECTS.map((value) => ({ value, label: t(`tuning.effects.${value || "none"}`) }));
 
   return (
@@ -124,6 +127,10 @@ export function MinimaxTuning({ config, onChange }: MinimaxTuningProps) {
             onChange={(soundEffect) => onChange({ soundEffect })}
           />
           <p className={controls.hint}>{t("tuning.moreHint")}</p>
+          <PronunciationEditor
+            entries={config.pronunciations}
+            onChange={(pronunciations) => onChange({ pronunciations })}
+          />
         </>
       )}
     </div>

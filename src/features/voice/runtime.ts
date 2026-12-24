@@ -1,4 +1,5 @@
 import i18n from "../../i18n";
+import type { TextSegment } from "../../services/tts";
 import type { LiveEventKind } from "../../types/liveEvent";
 import type { VoiceEngine } from "./engine/voiceEngine";
 import { createSpeaker, type SpeakRequest } from "./playback/speaker";
@@ -29,6 +30,7 @@ interface SpeakRequestInput {
   settings: VoiceSettings;
   fallBackToSystem: boolean;
   kind?: LiveEventKind;
+  segments?: readonly TextSegment[];
 }
 
 export function buildSpeakRequest(input: SpeakRequestInput): SpeakRequest {
@@ -42,5 +44,6 @@ export function buildSpeakRequest(input: SpeakRequestInput): SpeakRequest {
     language: i18n.language,
     fallBackToSystem: input.fallBackToSystem,
     kind: input.kind,
+    segments: input.segments,
   };
 }

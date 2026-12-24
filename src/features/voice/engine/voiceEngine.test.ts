@@ -12,6 +12,8 @@ import {
   type SpokenLine,
 } from "./voiceEngine";
 
+const plainLine = (text: string) => ({ text, segments: [{ text, trusted: false }] });
+
 interface SpokenCall {
   line: SpokenLine;
   options: SpeakOptions;
@@ -26,7 +28,7 @@ function setup(ruleOverrides: Partial<ReadRules> = {}) {
   const rules: ReadRules = { ...DEFAULT_RULES, ...ruleOverrides };
   const engine = createVoiceEngine(
     {
-      formatLine: (event) => ("text" in event ? `${event.user}: ${event.text}` : `${event.user} ${event.kind}`),
+      formatLine: (event) => plainLine("text" in event ? `${event.user}: ${event.text}` : `${event.user} ${event.kind}`),
       speak(line, options) {
         let resolve: (outcome: SpeakOutcome) => void = () => undefined;
         let reject: () => void = () => undefined;
@@ -345,17 +347,46 @@ describe("formatLine", () => {
     `${key}|${Object.values(values).join(",")}`;
 
   it("uses one template per kind", () => {
-    expect(formatLine(chat("hi"), translate)).toBe("templates.chat|ann,hi");
-    expect(formatLine(gift(), translate)).toBe("templates.gift|bob,flower,1");
-    expect(formatLine(superChat("yo"), translate)).toBe("templates.superChat|cat,yo");
-    expect(formatLine(enter(), translate)).toBe("templates.enter|eve");
-    expect(formatLine(follow(), translate)).toBe("templates.follow|fay");
+    expect(formatLine(chat("hi"), translate).text).toBe("templates.chat|ann,hi");
+    expect(formatLine(gift(), translate).text).toBe("templates.gift|bob,flower,1");
+    expect(formatLine(superChat("yo"), translate).text).toBe("templates.superChat|cat,yo");
+    expect(formatLine(enter(), translate).text).toBe("templates.enter|eve");
+    expect(formatLine(follow(), translate).text).toBe("templates.follow|fay");
+  });
+
+  it("marks the sentence as the streamer's and what fills it as a viewer's", () => {
+    const sentence = (key: string) => (key === "templates.gift" ? "thanks {user} for {count} {giftName}" : key);
+    expect(formatLine(gift(), sentence).segments).toEqual([
+      { text: "thanks ", trusted: true },
+      { text: "bob", trusted: false },
+      { text: " for ", trusted: true },
+      { text: "1", trusted: false },
+      { text: " ", trusted: true },
+      { text: "flower", trusted: false },
+    ]);
+  });
+
+  it("uses the streamer's own sentence and keeps its markup out of the shown text", () => {
+    const templates = { gift: "{user} (laughs) sent <#0.5#>{giftName}" };
+    const line = formatLine(gift(), translate, { templates });
+    expect(line.text).toBe("bob sent flower");
+    expect(line.segments[1]).toEqual({ text: " (laughs) sent <#0.5#>", trusted: true });
+    expect(formatLine(gift(), translate, { templates: { gift: "  " } }).text).toBe("templates.gift|bob,flower,1");
+  });
+
+  it("never trusts markup that arrives inside a viewer's name", () => {
+    const evil: LiveEvent = { ...gift("<#99#>(burps)", 2) };
+    const line = formatLine(evil, translate, { templates: { gift: "thanks {user}" } });
+    expect(line.segments).toEqual([
+      { text: "thanks ", trusted: true },
+      { text: "<#99#>(burps)", trusted: false },
+    ]);
   });
 
   it("names the guard level and falls back to captain", () => {
-    expect(formatLine(guard(), translate)).toBe("templates.guard|dan,guardLevels.3|");
+    expect(formatLine(guard(), translate).text).toBe("templates.guard|dan,guardLevels.3|");
     const unknown: LiveEvent = { ...base("dan", 4), kind: "guard", level: 9, months: 1 };
-    expect(formatLine(unknown, translate)).toBe("templates.guard|dan,guardLevels.3|");
+    expect(formatLine(unknown, translate).text).toBe("templates.guard|dan,guardLevels.3|");
   });
 });
 
@@ -398,7 +429,7 @@ describe("who sent a chat line", () => {
     const engine = createVoiceEngine(
       {
         formatLine: (event, options) =>
-          event.kind === "chat" ? (options.omitName ? event.text : `${event.user}: ${event.text}`) : event.kind,
+          plainLine(event.kind === "chat" ? (options.omitName ? event.text : `${event.user}: ${event.text}`) : event.kind),
         speak(line) {
           spoken.push(line.text);
           return { done: Promise.resolve({}), cancel: () => undefined, pause: () => undefined, resume: () => undefined };

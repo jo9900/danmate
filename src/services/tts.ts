@@ -20,6 +20,21 @@ export interface TtsRequest {
   pitch?: number;
   /** MiniMax only. */
   voiceModify?: VoiceModify;
+  /** The line in parts; when present the backend builds the text from it. */
+  segments?: readonly TextSegment[];
+  /** MiniMax only: how to say certain words. */
+  pronunciations?: readonly Pronunciation[];
+}
+
+/** `trusted` marks the streamer's own sentence; everything else came from a viewer. */
+export interface TextSegment {
+  text: string;
+  trusted: boolean;
+}
+
+export interface Pronunciation {
+  word: string;
+  reading: string;
 }
 
 /** MiniMax voice colouring; each number runs from -100 to 100 and 0 changes nothing. */

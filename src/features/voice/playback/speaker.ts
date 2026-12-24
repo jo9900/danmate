@@ -1,5 +1,5 @@
 import { writeLog } from "../../../services/logs";
-import { synthesizeSpeech, toTtsError, type TtsRequest } from "../../../services/tts";
+import { synthesizeSpeech, toTtsError, type TextSegment, type TtsRequest } from "../../../services/tts";
 import type { LiveEventKind } from "../../../types/liveEvent";
 import type { SpeakHandle, SpeakOutcome } from "../engine/voiceEngine";
 import { emotionFor, voiceModifyOf } from "../minimaxTuning";
@@ -19,6 +19,8 @@ export interface SpeakRequest {
   fallBackToSystem: boolean;
   /** What the line is about; absent for a preview. */
   kind?: LiveEventKind;
+  /** `text` in parts, so the provider can honour pauses and sounds in the streamer's sentence only. */
+  segments?: readonly TextSegment[];
 }
 
 const LOG_SCOPE = "voice";
@@ -42,6 +44,8 @@ function toTtsRequest(request: SpeakRequest, provider: TtsRequest["provider"]): 
     emotion: provider === "minimax" ? emotionFor(config, request.kind) : undefined,
     pitch: provider === "minimax" && config.pitch !== 0 ? config.pitch : undefined,
     voiceModify: provider === "minimax" ? voiceModifyOf(config) : undefined,
+    segments: request.segments,
+    pronunciations: provider === "minimax" && config.pronunciations.length > 0 ? config.pronunciations : undefined,
   };
 }
 

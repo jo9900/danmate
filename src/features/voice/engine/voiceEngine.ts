@@ -1,12 +1,16 @@
 import type { LiveEvent, LiveEventKind } from "../../../types/liveEvent";
 import { HARD_QUEUE_LIMIT, type ReadRules } from "../types";
-import type { FormatOptions } from "./formatLine";
+import type { TextSegment } from "../../../services/tts";
+import type { FormatOptions, FormattedLine } from "./formatLine";
 import { containsBlockedWord, countCharacters, isMutedUser, isSymbolsOnly } from "./textRules";
 
 export interface SpokenLine {
   id: number;
   kind: LiveEventKind;
+  /** Shown in the queue and read by the system voice. */
   text: string;
+  /** The same sentence in parts, for a provider. */
+  segments: readonly TextSegment[];
   /** Gifts, Super Chats and guard purchases are read before plain chat. */
   isPriority: boolean;
 }
@@ -41,7 +45,7 @@ export interface EngineSnapshot {
 }
 
 export interface EngineDeps {
-  formatLine(event: LiveEvent, options: FormatOptions): string;
+  formatLine(event: LiveEvent, options: FormatOptions): FormattedLine;
   speak(line: SpokenLine, options: SpeakOptions): SpeakHandle;
   onChange(snapshot: EngineSnapshot): void;
 }
@@ -145,9 +149,9 @@ export function createVoiceEngine(deps: EngineDeps, initialRules: ReadRules): Vo
     if (event.kind === "chat" && shouldSkipChat(event.uid, event.text)) return null;
     if (containsBlockedWord(contentOf(event), rules.blockedWords)) return null;
     const omitName = event.kind === "chat" && (!rules.readChatNames || continuesPreviousChat(event));
-    const text = deps.formatLine(event, { omitName });
+    const { text, segments } = deps.formatLine(event, { omitName });
     previousLine = { kind: event.kind, uid: event.uid, user: event.user, tsMs: event.tsMs };
-    return { id: nextLineId++, kind: event.kind, text, isPriority: PRIORITY_KINDS.includes(event.kind) };
+    return { id: nextLineId++, kind: event.kind, text, segments, isPriority: PRIORITY_KINDS.includes(event.kind) };
   }
 
   function enqueue(line: SpokenLine): void {

@@ -1,11 +1,36 @@
 import type { LiveEventKind } from "../../types/liveEvent";
-import type { VoiceModify } from "../../services/tts";
+import type { Pronunciation, VoiceModify } from "../../services/tts";
 import type { ProviderConfig } from "./types";
 
 /** "" lets MiniMax choose the emotion from the text. */
 export const EMOTIONS = ["", "happy", "calm", "fluent", "surprised", "sad", "angry", "fearful", "disgusted"] as const;
 /** "" applies no effect. */
 export const SOUND_EFFECTS = ["", "spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"] as const;
+
+/** Emotions only some model series offer, by a marker in the model id. */
+const SERIES_EMOTIONS: Record<string, readonly string[]> = { fluent: ["2.6", "2.8"] };
+const DEFAULT_MODEL = "speech-2.8-turbo";
+
+/** The emotions the given model can use; a blank model means the default one. */
+export function emotionsFor(model: string): readonly string[] {
+  const id = model.trim() || DEFAULT_MODEL;
+  return EMOTIONS.filter((emotion) => SERIES_EMOTIONS[emotion]?.some((series) => id.includes(series)) ?? true);
+}
+
+/** The same limits the backend applies; an entry outside them would be skipped there. */
+export const MAX_PRONUNCIATIONS = 50;
+const MAX_WORD_LENGTH = 40;
+const MAX_READING_LENGTH = 80;
+const RULE_SEPARATOR = "/";
+
+/** Why an entry cannot be added, as a key for the message; null when it is fine. */
+export function pronunciationProblem(entry: Pronunciation, existingCount: number): string | null {
+  if (entry.word === "" || entry.reading === "") return "empty";
+  if (entry.word.includes(RULE_SEPARATOR) || entry.reading.includes(RULE_SEPARATOR)) return "separator";
+  if (Array.from(entry.word).length > MAX_WORD_LENGTH || Array.from(entry.reading).length > MAX_READING_LENGTH) return "tooLong";
+  if (existingCount >= MAX_PRONUNCIATIONS) return "tooMany";
+  return null;
+}
 
 export const PITCH_RANGE = { min: -12, max: 12, step: 1 } as const;
 export const MODIFY_RANGE = { min: -100, max: 100, step: 5 } as const;

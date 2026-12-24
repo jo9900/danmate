@@ -5,7 +5,7 @@ use serde_json::json;
 
 use serde_json::{Map, Value};
 
-use super::{non_blank, Site, TtsError, TtsErrorCode, TtsRequest, VoiceModify};
+use super::{non_blank, Pronunciation, Site, TtsError, TtsErrorCode, TtsRequest, VoiceModify};
 
 const CN_BASE_URL: &str = "https://api.minimax.cn";
 const INTL_BASE_URL: &str = "https://api.minimax.io";
@@ -22,6 +22,11 @@ const EMOTIONS: [&str; 7] = ["happy", "sad", "angry", "fearful", "disgusted", "s
 const SERIES_EMOTIONS: [(&str, &[&str]); 2] = [("fluent", &["2.6", "2.8"]), ("whisper", &["2.6"])];
 const SOUND_EFFECTS: [&str; 4] = ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"];
 const STATUS_INVALID_PARAMETERS: i64 = 2013;
+const MAX_PRONUNCIATIONS: usize = 50;
+const MAX_WORD_CHARS: usize = 40;
+const MAX_READING_CHARS: usize = 80;
+/// Separates the word from its reading in a dictionary rule, so neither may contain it.
+const RULE_SEPARATOR: char = '/';
 
 const STATUS_OK: i64 = 0;
 /// 1004 not authorized, 2049 invalid API key.
@@ -112,6 +117,24 @@ fn voice_modify_body(modify: Option<&VoiceModify>) -> Option<Value> {
     (!fields.is_empty()).then_some(Value::Object(fields))
 }
 
+pub fn model_of(request: &TtsRequest) -> &str {
+    request.model_or(DEFAULT_MODEL)
+}
+
+/// One dictionary rule, or `None` for an entry that cannot be sent as written.
+/// A bad entry is skipped so that it never costs the whole line.
+fn pronunciation_rule(entry: &Pronunciation) -> Option<String> {
+    let (word, reading) = (entry.word.trim(), entry.reading.trim());
+    let is_usable = |text: &str, max: usize| {
+        !text.is_empty() && text.chars().count() <= max && !text.contains(RULE_SEPARATOR) && !text.contains(char::is_control)
+    };
+    (is_usable(word, MAX_WORD_CHARS) && is_usable(reading, MAX_READING_CHARS)).then(|| format!("{word}{RULE_SEPARATOR}{reading}"))
+}
+
+fn pronunciation_rules(entries: Option<&[Pronunciation]>) -> Vec<String> {
+    entries.unwrap_or_default().iter().filter_map(pronunciation_rule).take(MAX_PRONUNCIATIONS).collect()
+}
+
 /// The request body. With `with_tuning` off it is the plain request every
 /// model accepts; the second value says whether any tuning went in.
 fn request_body(request: &TtsRequest, with_tuning: bool) -> (Value, bool) {
@@ -120,15 +143,21 @@ fn request_body(request: &TtsRequest, with_tuning: bool) -> (Value, bool) {
         "voice_id": request.voice,
         "speed": request.speed.clamp(MIN_SPEED, MAX_SPEED),
     });
+    let marked = request.marked_text.as_deref().filter(|marked| with_tuning && *marked != request.text);
     let mut body = json!({
         "model": model,
-        "text": request.text,
+        "text": marked.unwrap_or(&request.text),
         "stream": false,
         "output_format": "hex",
         "audio_setting": { "format": "mp3", "sample_rate": 32000, "bitrate": 128000, "channel": 1 },
     });
-    let mut is_tuned = false;
+    let mut is_tuned = marked.is_some();
     if with_tuning {
+        let rules = pronunciation_rules(request.pronunciations.as_deref());
+        if !rules.is_empty() {
+            body["pronunciation_dict"] = json!({ "tone": rules });
+            is_tuned = true;
+        }
         if let Some(emotion) = usable_emotion(request.emotion.as_deref(), model) {
             voice["emotion"] = json!(emotion);
             is_tuned = true;
@@ -393,5 +422,33 @@ mod tests {
             .mount(&server)
             .await;
         assert_eq!(run(&server, &tuned_request()).await.unwrap(), vec![0x49, 0x44, 0x33, 0xff]);
+    }
+
+    #[test]
+    fn a_dictionary_entry_that_cannot_be_sent_is_skipped() {
+        let entry = |word: &str, reading: &str| Pronunciation { word: word.into(), reading: reading.into() };
+        let entries = [
+            entry("omg", "oh my god"),
+            entry(" \u{5904}\u{7406} ", "(chu3)(li3)"),
+            entry("a/b", "x"),
+            entry("", "x"),
+            entry("word", " "),
+            entry("line", "one\ntwo"),
+        ];
+        assert_eq!(pronunciation_rules(Some(&entries)), ["omg/oh my god", "\u{5904}\u{7406}/(chu3)(li3)"]);
+        let request = TtsRequest { pronunciations: Some(entries.to_vec()), ..request(Provider::Minimax) };
+        let (body, is_tuned) = request_body(&request, true);
+        assert!(is_tuned);
+        assert_eq!(body["pronunciation_dict"]["tone"].as_array().unwrap().len(), 2);
+        assert!(request_body(&request, false).0.get("pronunciation_dict").is_none());
+    }
+
+    #[test]
+    fn the_streamers_markup_is_sent_only_with_tuning() {
+        let request = TtsRequest { marked_text: Some("hello <#0.50#>there".into()), ..request(Provider::Minimax) };
+        let (tuned, is_tuned) = request_body(&request, true);
+        assert!(is_tuned);
+        assert_eq!(tuned["text"], "hello <#0.50#>there");
+        assert_eq!(request_body(&request, false).0["text"], "hello");
     }
 }

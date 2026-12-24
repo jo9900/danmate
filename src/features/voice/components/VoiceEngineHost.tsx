@@ -19,7 +19,10 @@ function startEngine(): () => void {
   const engine = createVoiceEngine(
     {
       formatLine: (event, options) =>
-        formatLine(event, (key, values) => i18n.t(key, { ...values, ns: NAMESPACE }), options),
+        formatLine(event, (key, values) => i18n.t(key, { ...values, ns: NAMESPACE }), {
+          ...options,
+          templates: store.getState().settings.templates,
+        }),
       speak(line, { forceSystemVoice }) {
         const { settings } = store.getState();
         const isKeyed = settings.activeProvider !== SYSTEM_PROVIDER;
@@ -33,6 +36,7 @@ function startEngine(): () => void {
             settings,
             fallBackToSystem: true,
             kind: line.kind,
+            segments: line.segments,
           }),
         );
         if (provider === SYSTEM_PROVIDER) {

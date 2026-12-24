@@ -261,5 +261,45 @@
       "lofi_telephone": "电话音",
       "robotic": "机器人"
     }
+  },
+  "sentences": {
+    "open": "自定义感谢的句子",
+    "close": "收起自定义句子",
+    "hint": "可以改写感谢礼物、上舰和关注时读的句子，留空就用原来的。用下面的按钮插入名字、语气声和停顿，不用自己写符号。语气声和停顿只有 MiniMax 的 2.8 模型会读出来，换成别的声音时会自动忽略。",
+    "kinds": {
+      "gift": "有人送礼物时",
+      "guard": "有人上舰时",
+      "follow": "有人关注时"
+    },
+    "placeholders": {
+      "user": "名字",
+      "giftName": "礼物名",
+      "count": "数量",
+      "levelName": "舰队等级"
+    },
+    "sounds": {
+      "laughs": "笑声",
+      "chuckle": "轻笑",
+      "sighs": "叹气",
+      "gasps": "惊叹",
+      "emm": "嗯",
+      "humming": "哼歌"
+    },
+    "pause": "停 {{seconds}} 秒",
+    "reset": "用回原来的"
+  },
+  "pronunciation": {
+    "title": "读音词典",
+    "word": "原词，比如 awsl",
+    "reading": "怎么念，比如 啊我死了",
+    "add": "添加",
+    "remove": "删掉 {{word}}",
+    "hint": "弹幕里出现\"原词\"时，会按\"怎么念\"来读。可以直接写别的字，也可以写带声调的拼音，比如 (chu3)(li3)。只对 MiniMax 生效；点「保存并使用」后才会用上。",
+    "problems": {
+      "empty": "两栏都要填。",
+      "separator": "两栏里都不能有斜杠 /。",
+      "tooLong": "太长了：原词最多 40 个字，读法最多 80 个字。",
+      "tooMany": "最多 50 条，先删掉几条再加。"
+    }
   }
 }

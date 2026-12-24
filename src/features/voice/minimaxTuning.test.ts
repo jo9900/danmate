@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_TUNING, emotionFor, isTuned, voiceModifyOf } from "./minimaxTuning";
+import {
+  DEFAULT_TUNING,
+  MAX_PRONUNCIATIONS,
+  emotionFor,
+  emotionsFor,
+  isTuned,
+  pronunciationProblem,
+  voiceModifyOf,
+} from "./minimaxTuning";
 
 describe("MiniMax tuning", () => {
   it("sends nothing extra with the defaults", () => {
@@ -30,5 +38,20 @@ describe("MiniMax tuning", () => {
       soundEffect: undefined,
     });
     expect(voiceModifyOf({ ...DEFAULT_TUNING, soundEffect: "robotic" })?.soundEffect).toBe("robotic");
+  });
+
+  it("offers the fluent emotion only for the model series that have it", () => {
+    expect(emotionsFor("speech-2.8-turbo")).toContain("fluent");
+    expect(emotionsFor("")).toContain("fluent");
+    expect(emotionsFor("speech-02-hd")).not.toContain("fluent");
+    expect(emotionsFor("speech-02-hd")).toContain("happy");
+  });
+
+  it("explains why a dictionary entry cannot be added", () => {
+    expect(pronunciationProblem({ word: "awsl", reading: "a wo si le" }, 0)).toBeNull();
+    expect(pronunciationProblem({ word: "", reading: "x" }, 0)).toBe("empty");
+    expect(pronunciationProblem({ word: "a/b", reading: "x" }, 0)).toBe("separator");
+    expect(pronunciationProblem({ word: "w".repeat(41), reading: "x" }, 0)).toBe("tooLong");
+    expect(pronunciationProblem({ word: "w", reading: "x" }, MAX_PRONUNCIATIONS)).toBe("tooMany");
   });
 });

@@ -89,6 +89,22 @@ pub struct TtsRequest {
     /// MiniMax only: voice colouring applied after synthesis.
     #[serde(default)]
     pub voice_modify: Option<VoiceModify>,
+    /// The line split into the streamer's sentence and what viewers wrote.
+    /// When present it replaces `text`.
+    #[serde(default)]
+    pub segments: Option<Vec<plain_text::TextSegment>>,
+    /// MiniMax only: how to say certain words.
+    #[serde(default)]
+    pub pronunciations: Option<Vec<Pronunciation>>,
+    /// `text` with the streamer's pauses and sound tags; filled in here, never by the caller.
+    #[serde(skip)]
+    pub marked_text: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct Pronunciation {
+    pub word: String,
+    pub reading: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -292,8 +308,17 @@ pub async fn tts_synthesize(request: TtsRequest) -> Result<tauri::ipc::Response,
     })?;
 
     let started = Instant::now();
-    // What is read comes from viewers: nothing in it may act as markup for the provider.
-    let request = TtsRequest { text: plain_text::for_provider(request.provider, &request.text), ..request };
+    // What is read comes from viewers: nothing they wrote may act as markup for the provider.
+    let readable = match request.segments.as_deref() {
+        Some(segments) if !segments.is_empty() => {
+            plain_text::for_segments(request.provider, minimax::model_of(&request), segments)
+        }
+        _ => {
+            let plain = plain_text::for_provider(request.provider, &request.text);
+            plain_text::ReadableText { marked: plain.clone(), plain }
+        }
+    };
+    let request = TtsRequest { text: readable.plain, marked_text: Some(readable.marked), ..request };
     let limit = attempt_timeout(&request.text);
     let (result, was_retried) = synthesize_with_retry(http_client(), None, &api_key, &request, limit).await;
     let elapsed_ms = started.elapsed().as_millis();
@@ -332,6 +357,9 @@ pub(crate) mod test_support {
             emotion: None,
             pitch: None,
             voice_modify: None,
+            segments: None,
+            pronunciations: None,
+            marked_text: None,
         }
     }
 
