@@ -1,7 +1,7 @@
 {
   "title": "關於",
   "about": "關於",
-  "appName": "Danmate 彈幕搭子",
+  "appName": "Danmate 直播夥伴",
   "versionLine": "版本 {{version}} · © 2026 Jetstream Labs · 以 Apache 2.0 授權條款開源",
   "dataTitle": "你的資料在哪裡",
   "dataBody": "登入資訊和各家的 API Key 只存在本機的系統鑰匙圈裡。彈幕文字只會傳給你自己選的語音服務用來合成聲音。Danmate 沒有自己的伺服器，不蒐集任何使用資料。",
