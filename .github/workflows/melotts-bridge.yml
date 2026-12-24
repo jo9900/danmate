@@ -1,0 +1,62 @@
+name: MeloTTS bridge
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["tools/melotts-bridge/**", "docs/melotts-windows.zh.md", ".github/workflows/melotts-bridge.yml"]
+
+permissions:
+  contents: read
+
+env:
+  MODEL: vits-melo-tts-zh_en
+  MODEL_SHA256: 826530766943389dad1512371db97997f51676922039268178105d79b5db8217
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: tools/melotts-bridge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/melotts-bridge
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - name: Package
+        shell: bash
+        run: |
+          curl -sSfL -o model.tar.bz2 "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$MODEL.tar.bz2"
+          echo "$MODEL_SHA256  model.tar.bz2" | sha256sum -c
+          tar xjf model.tar.bz2
+          mkdir -p package/MeloTTS/model package/MeloTTS/licenses
+          for file in model.onnx lexicon.txt tokens.txt phone.fst date.fst number.fst new_heteronym.fst; do
+            cp "$MODEL/$file" package/MeloTTS/model/
+          done
+          cp target/release/melotts-bridge.exe package/MeloTTS/MeloTTS.exe
+          cp assets/readings.txt package/MeloTTS/
+          cp "$MODEL/LICENSE" package/MeloTTS/licenses/MeloTTS-MIT.txt
+          cp ../../LICENSE package/MeloTTS/licenses/Apache-2.0.txt
+          cp THIRD-PARTY.md package/MeloTTS/licenses/
+          { printf '\xEF\xBB\xBF'; cat ../../docs/melotts-windows.zh.md; } > package/MeloTTS/manual.txt
+      - name: Compress
+        shell: pwsh
+        run: |
+          Compress-Archive -Path package/MeloTTS -DestinationPath MeloTTS-Danmate.zip
+          (Get-FileHash MeloTTS-Danmate.zip).Hash
+      - name: Follow the manual
+        shell: pwsh
+        run: ./smoke.ps1 -Zip MeloTTS-Danmate.zip -Output smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke
+          path: tools/melotts-bridge/smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeloTTS-Danmate
+          path: tools/melotts-bridge/package
+          if-no-files-found: error
