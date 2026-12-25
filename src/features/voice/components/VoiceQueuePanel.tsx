@@ -15,7 +15,7 @@ export function VoiceQueuePanel() {
   const isEmpty = !current && queue.length === 0;
 
   return (
-    <Panel title={t("queue.title")} className={styles.panel}>
+    <Panel title={t("queue.title")} isFlush>
       {lastErrorCode === STALLED_ERROR && (
         <p className={styles.error} role="status">
           {t("queue.stalled")}

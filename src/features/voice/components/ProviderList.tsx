@@ -27,7 +27,7 @@ export function ProviderList({ selected, onSelect }: ProviderListProps) {
   };
 
   return (
-    <Panel title={t("providers.title")} className={styles.panel}>
+    <Panel title={t("providers.title")} isFlush>
       <ul className={styles.list}>
         {shownProviders.map((provider) => {
           const isSelected = provider === selected;

@@ -1,9 +1,3 @@
-/* The list runs edge to edge, so the panel's own body padding is cancelled here. */
-.panel > div {
-  padding: 0;
-  gap: 0;
-}
-
 .list {
   margin: 0;
   padding: 0;
