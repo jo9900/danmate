@@ -42,5 +42,24 @@
 
 .buttons {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.stuck {
+  font-size: 12px;
+  color: var(--color-text-sub);
+}
+
+.retry {
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.retry:hover {
+  color: var(--color-text);
 }
