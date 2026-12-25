@@ -1,6 +1,7 @@
 pub mod broadcast;
 pub mod events;
 pub mod logs;
+pub mod melotts;
 pub mod overlay;
 pub mod platform;
 pub mod secrets;
@@ -61,6 +62,7 @@ pub fn run() {
         .setup(move |app| {
             bus.attach(app.handle().clone());
             platform::platform_setup(app.handle(), bus.clone());
+            melotts::setup(app.handle())?;
             logs::info("app", "started");
             Ok(())
         });
@@ -96,6 +98,12 @@ pub fn run() {
         overlay::overlay_set_locked,
         overlay::overlay_status,
         tts::tts_synthesize,
+        melotts::melotts_status,
+        melotts::melotts_set_wanted,
+        melotts::melotts_download,
+        melotts::melotts_cancel_download,
+        melotts::melotts_install_from,
+        melotts::melotts_remove,
         unofficial::login::login_qr_start,
         unofficial::login::login_qr_poll,
         unofficial::login::login_status,
@@ -138,6 +146,12 @@ pub fn run() {
         overlay::overlay_set_locked,
         overlay::overlay_status,
         tts::tts_synthesize,
+        melotts::melotts_status,
+        melotts::melotts_set_wanted,
+        melotts::melotts_download,
+        melotts::melotts_cancel_download,
+        melotts::melotts_install_from,
+        melotts::melotts_remove,
     ]);
 
     builder

@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../../components/Panel";
+import { canUseMelotts, useMelottsStore } from "../melottsStore";
 import { useVoiceStore } from "../store";
-import { PROVIDER_IDS, isKeyedProvider, type ProviderId } from "../types";
+import { MELOTTS_PROVIDER, PROVIDER_IDS, isKeyedProvider, type ProviderId } from "../types";
 import styles from "./ProviderList.module.css";
 
 interface ProviderListProps {
@@ -14,7 +15,13 @@ export function ProviderList({ selected, onSelect }: ProviderListProps) {
   const activeProvider = useVoiceStore((state) => state.settings.activeProvider);
   const hasKey = useVoiceStore((state) => state.hasKey);
 
+  const melotts = useMelottsStore((state) => state.status);
+  // Some builds come without the local voice.
+  const isMelottsShown = melotts.state !== "unavailable" || activeProvider === MELOTTS_PROVIDER;
+  const shownProviders = PROVIDER_IDS.filter((provider) => provider !== MELOTTS_PROVIDER || isMelottsShown);
+
   const statusOf = (provider: ProviderId) => {
+    if (provider === MELOTTS_PROVIDER && !canUseMelotts(melotts)) return t("providers.notDownloaded");
     if (!isKeyedProvider(provider)) return t("providers.free");
     return hasKey[provider] ? t("providers.configured") : t("providers.notConfigured");
   };
@@ -22,7 +29,7 @@ export function ProviderList({ selected, onSelect }: ProviderListProps) {
   return (
     <Panel title={t("providers.title")} className={styles.panel}>
       <ul className={styles.list}>
-        {PROVIDER_IDS.map((provider) => {
+        {shownProviders.map((provider) => {
           const isSelected = provider === selected;
           return (
             <li key={provider}>

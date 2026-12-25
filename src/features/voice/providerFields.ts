@@ -1,4 +1,4 @@
-import type { TtsProviderId } from "../../services/tts";
+import type { KeyedProviderId } from "../../services/tts";
 import type { ProviderConfig, ProviderId } from "./types";
 
 export type TextFieldKey = "voice" | "model" | "groupId" | "region" | "baseUrl";
@@ -10,7 +10,7 @@ export interface FieldSpec {
   isHalfWidth?: boolean;
 }
 
-export const PROVIDER_FIELDS: Record<TtsProviderId, readonly FieldSpec[]> = {
+export const PROVIDER_FIELDS: Record<KeyedProviderId, readonly FieldSpec[]> = {
   minimax: [
     { key: "groupId", isHalfWidth: true },
     { key: "model", isHalfWidth: true },
@@ -39,10 +39,11 @@ export const SPEED_RANGES: Record<ProviderId, SpeedRange> = {
   azure: { min: 0.5, max: 2 },
   elevenlabs: { min: 0.7, max: 1.2 },
   openai: { min: 0.5, max: 2 },
+  melotts: { min: 0.5, max: 2 },
   system: { min: 0.5, max: 2 },
 };
 
-export function firstMissingField(provider: TtsProviderId, config: ProviderConfig): TextFieldKey | null {
+export function firstMissingField(provider: KeyedProviderId, config: ProviderConfig): TextFieldKey | null {
   const missing = PROVIDER_FIELDS[provider].find((field) => field.isRequired && config[field.key].trim() === "");
   return missing?.key ?? null;
 }

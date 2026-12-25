@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "朗读",
-    "hint": "选一家语音服务，填你自己的 API Key",
+    "hint": "选一种声音。用网上的语音服务要填你自己的 API Key",
     "loading": "正在读取设置…"
   },
   "providers": {
@@ -18,11 +18,15 @@
     "openai": {
       "name": "OpenAI 兼容接口"
     },
+    "melotts": {
+      "name": "MeloTTS（本地）"
+    },
     "system": {
       "name": "系统自带声音"
     },
     "configured": "已配置",
     "notConfigured": "未配置",
+    "notDownloaded": "还没下载",
     "free": "免费，不需要 Key",
     "inUse": "使用中",
     "fallbackNote": "当前这家出错或欠费时，会自动换成系统自带声音继续读。",
@@ -49,9 +53,37 @@
     "systemVoiceMissing": "这台电脑没有可用的系统声音。",
     "keyNote": "Key 只存在本机的系统钥匙串里。朗读的费用由 {{provider}} 直接向你收取。",
     "systemNote": "用电脑自带的声音朗读，不联网，也不花钱。",
+    "melottsNote": "中文女声，在这台电脑上合成。免费、不联网，只用处理器，不占显卡。选用它以后，打开应用时会自动启动，关掉应用时会自动退出。",
     "previewNote": "试听和保存时，新填的 Key 会先存进系统钥匙串。",
     "minimaxLibrary": "打开 MiniMax 声音库",
     "minimaxLibraryHint": "会用浏览器打开上面所选站点的声音库。在那里挑好声音，把它的 ID 复制回来填进音色栏。"
+  },
+  "melotts": {
+    "missing": "第一次使用要先下载声音，约 167 MB，只需要下载一次。",
+    "download": "下载",
+    "pickFile": "选择已下载的文件",
+    "pickFolder": "选择文件夹",
+    "slowHint": "下载太慢或下不动时，可以换别的方式下载同一个文件，再点“选择已下载的文件”。以前收到的 MeloTTS 压缩包或解压后的文件夹也能直接选。",
+    "openInBrowser": "用浏览器下载",
+    "downloading": "已下载 {{received}} / {{total}} MB。可以离开这个页面，下载会继续。",
+    "cancel": "先不下载了",
+    "restart": "重新启动",
+    "remove": "删除声音文件",
+    "actionFailed": "没有成功，请再试一次。",
+    "states": {
+      "unavailable": "这个版本没有带本地声音。",
+      "unpacking": "正在检查和解压，通常不到一分钟…",
+      "off": "已装好，现在没有运行。",
+      "starting": "正在启动…",
+      "running": "已启动，可以试听。",
+      "failed": "本地声音连续几次意外退出，已停止重试。弹幕会先用系统自带声音读。"
+    },
+    "problems": {
+      "download": "下载中断了。再点“下载”会接着上次的进度继续。",
+      "damaged": "文件不完整或内容不对，没有安装。请重新下载。",
+      "wrongFile": "这里面没有 MeloTTS 的声音文件，请换一个文件或文件夹。",
+      "disk": "读写文件失败，请看看硬盘空间够不够（需要约 400 MB）。"
+    }
   },
   "fields": {
     "minimax": {
@@ -174,6 +206,7 @@
   },
   "preview": {
     "sample": "这是一条试听，直播时弹幕会用这个声音读出来。",
+    "starting": "正在启动声音，几秒后就能听到…",
     "playing": "正在试听…"
   },
   "notice": {
@@ -188,12 +221,15 @@
     "quota": "余额或额度不足",
     "rateLimited": "请求太频繁，语音服务暂时限流，稍后会自动恢复",
     "rejected": "这一句被语音服务拒绝了，可能含有敏感词或读不了的字符",
+    "notRunning": "本地声音正在启动，或者没有运行",
+    "tooSlow": "电脑太忙，没来得及合成这一句",
     "network": "连不上语音服务，请检查网络",
     "unexpected": "语音服务返回了错误",
     "playback": "音频播放不了",
     "noSystemVoice": "这台电脑没有可用的系统声音",
     "keychain": "系统钥匙串读写失败",
     "keyRequired": "请先填 API Key",
+    "voiceMissing": "请先下载声音",
     "fieldRequired": "请先填「{{field}}」",
     "detail": "{{message}}（{{detail}}）"
   },

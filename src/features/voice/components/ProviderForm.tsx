@@ -7,8 +7,9 @@ import type { MinimaxSite } from "../../../services/tts";
 import type { ProviderEditor } from "../hooks/useProviderEditor";
 import { PROVIDER_FIELDS, SPEED_RANGES } from "../providerFields";
 import { useVoiceStore } from "../store";
-import { isKeyedProvider } from "../types";
+import { MELOTTS_PROVIDER, SYSTEM_PROVIDER, isKeyedProvider } from "../types";
 import { ApiKeyField } from "./ApiKeyField";
+import { MelottsPanel } from "./MelottsPanel";
 import { MinimaxTuning } from "./MinimaxTuning";
 import { RecentVoices } from "./RecentVoices";
 import { SliderField } from "./SliderField";
@@ -100,7 +101,8 @@ export function ProviderForm({ editor }: ProviderFormProps) {
         </>
       )}
       {selected === "minimax" && <MinimaxTuning config={draft} onChange={change} />}
-      {!isKeyedProvider(selected) && (
+      {selected === MELOTTS_PROVIDER && <MelottsPanel />}
+      {selected === SYSTEM_PROVIDER && (
         <SystemVoiceSelect value={draft.voice} onChange={(voice) => change({ voice })} />
       )}
       <SliderField
@@ -115,7 +117,7 @@ export function ProviderForm({ editor }: ProviderFormProps) {
       <p className={controls.hint}>
         {isKeyedProvider(selected)
           ? `${t("form.keyNote", { provider: providerName })}${t("form.previewNote")}`
-          : t("form.systemNote")}
+          : t(`form.${selected}Note`)}
       </p>
       {editor.notice && (
         <p className={editor.notice.tone === "error" ? styles.error : styles.ok} role="status">

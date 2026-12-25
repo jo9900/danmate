@@ -1,0 +1,19 @@
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.progress {
+  width: 100%;
+  accent-color: var(--color-accent);
+}
+
+.state,
+.problem {
+  margin: 0;
+}
+
+.problem {
+  color: var(--color-danger-text);
+}
