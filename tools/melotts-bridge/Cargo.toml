@@ -1,0 +1,20 @@
+[package]
+name = "melotts-bridge"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "Runs MeloTTS on this computer behind an OpenAI-style /v1/audio/speech endpoint."
+
+[dependencies]
+mp3lame-encoder = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sherpa-onnx = "=2.0.4"
+tiny_http = "0.12"
+
+[profile.release]
+strip = true
+
+# Kept out of the desktop app's build.
+[workspace]
