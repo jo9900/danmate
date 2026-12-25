@@ -25,7 +25,8 @@ export function Dialog({ title, hint, children, onClose }: DialogProps) {
   // still in use. Listens on the document because a button that gets disabled drops the focus.
   useEffect(() => {
     const closeFromEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      // While Chinese is being typed, Escape belongs to the input method.
+      if (event.key !== "Escape" || event.isComposing) return;
       event.preventDefault();
       onClose();
     };
