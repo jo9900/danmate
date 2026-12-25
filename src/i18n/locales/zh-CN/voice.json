@@ -62,8 +62,11 @@
     "missing": "第一次使用要先下载声音，约 167 MB，只需要下载一次。",
     "download": "下载",
     "pickFile": "选择已下载的文件",
-    "pickFolder": "选择文件夹",
-    "slowHint": "下载太慢或下不动时，可以换别的方式下载同一个文件，再点“选择已下载的文件”。以前收到的 MeloTTS 压缩包或解压后的文件夹也能直接选。",
+    "pickTitle": "选 MeloTTS 压缩包；已经解压的，选文件夹里的 MeloTTS.exe",
+    "pickHint": "以前下载过或收到过的，不用再下载，点“选择已下载的文件”：",
+    "pickArchive": "没解压：直接选压缩包（.zip 或 .bz2）。",
+    "pickUnpacked": "已经解压：打开 MeloTTS 文件夹，选里面的 MeloTTS.exe。没有它，就选 model.onnx。",
+    "slowHint": "下载太慢或下不动时，可以用浏览器或别的方式下载同一个文件，下好后不用解压，点“选择已下载的文件”选它。",
     "openInBrowser": "用浏览器下载",
     "downloading": "已下载 {{received}} / {{total}} MB。可以离开这个页面，下载会继续。",
     "cancel": "先不下载了",
@@ -81,7 +84,7 @@
     "problems": {
       "download": "下载中断了。再点“下载”会接着上次的进度继续。",
       "damaged": "文件不完整或内容不对，没有安装。请重新下载。",
-      "wrongFile": "这里面没有 MeloTTS 的声音文件，请换一个文件或文件夹。",
+      "wrongFile": "选的位置没有 MeloTTS 的声音文件。请选 MeloTTS 压缩包；已经解压的，选 MeloTTS 文件夹里的 MeloTTS.exe（旁边要有 model 文件夹）。都没有就点“下载”。",
       "disk": "读写文件失败，请看看硬盘空间够不够（需要约 400 MB）。"
     }
   },

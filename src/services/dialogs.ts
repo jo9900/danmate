@@ -9,9 +9,9 @@ const IMAGE_ENDINGS = ["png", "jpg", "jpeg", "webp", "bmp", "gif"];
 /** Opens the system file dialog for one picture; resolves to null when the user cancels. */
 export const pickImagePath = (name: string) => open({ multiple: false, filters: [{ name, extensions: IMAGE_ENDINGS }] });
 
-/** Asks for a downloaded voice archive; resolves to null when the user cancels. */
-export const pickVoiceArchive = () =>
-  open({ multiple: false, directory: false, filters: [{ name: "MeloTTS", extensions: ["zip", "bz2"] }] });
+/** The archives, and the files that people recognize once an archive is unpacked. */
+const VOICE_ENDINGS = ["zip", "bz2", "exe", "onnx"];
 
-/** Asks for a folder; resolves to null when the user cancels. */
-export const pickFolder = () => open({ multiple: false, directory: true });
+/** Asks for the downloaded voice; resolves to null when the user cancels. */
+export const pickVoiceFile = (title: string) =>
+  open({ title, multiple: false, directory: false, filters: [{ name: "MeloTTS", extensions: VOICE_ENDINGS }] });

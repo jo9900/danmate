@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../../components/Button";
-import { pickFolder, pickVoiceArchive } from "../../../services/dialogs";
+import { pickVoiceFile } from "../../../services/dialogs";
 import { openExternal } from "../../../services/links";
 import {
   MELOTTS_DOWNLOAD_URL,
@@ -21,8 +21,8 @@ import styles from "./MelottsPanel.module.css";
 const BYTES_PER_MB = 1_000_000;
 const toMb = (bytes: number) => Math.round(bytes / BYTES_PER_MB);
 
-async function installPicked(pick: () => Promise<string | null>): Promise<void> {
-  const path = await pick();
+async function installPicked(dialogTitle: string): Promise<void> {
+  const path = await pickVoiceFile(dialogTitle);
   if (path !== null) await installMelottsFrom(path);
 }
 
@@ -48,8 +48,14 @@ function GetVoice({ status, run }: { status: Extract<MelottsStatus, { state: "mi
         <Button variant="primary" onClick={() => run(downloadMelotts)}>
           {t("melotts.download")}
         </Button>
-        <Button onClick={() => run(() => installPicked(pickVoiceArchive))}>{t("melotts.pickFile")}</Button>
-        <Button onClick={() => run(() => installPicked(pickFolder))}>{t("melotts.pickFolder")}</Button>
+        <Button onClick={() => run(() => installPicked(t("melotts.pickTitle")))}>{t("melotts.pickFile")}</Button>
+      </div>
+      <div className={controls.hint}>
+        {t("melotts.pickHint")}
+        <ul className={styles.choices}>
+          <li>{t("melotts.pickArchive")}</li>
+          <li>{t("melotts.pickUnpacked")}</li>
+        </ul>
       </div>
       <p className={controls.hint}>{t("melotts.slowHint")}</p>
       <div>

@@ -80,6 +80,17 @@ const state = async (wanted, seconds) => {
   const reached = await waitFor(async () => (await invoke("melotts_status")).state === wanted, seconds);
   return reached?.afterMs ?? null;
 };
+/** The first progress a download reports. Asks from inside the page, because the rest can arrive within a second. */
+const firstProgress = () =>
+  page.evaluate(async () => {
+    const start = performance.now();
+    while (performance.now() - start < 20_000) {
+      const { received } = await window.__TAURI_INTERNALS__.invoke("melotts_status");
+      if (received > 0) return received;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    return null;
+  });
 /** What the read-aloud engine asks for. */
 const speak = (text) =>
   page.evaluate(async (line) => {
@@ -135,14 +146,19 @@ try {
 
   await button("下载").click();
   await page.getByRole("progressbar").waitFor();
-  await sleep(700);
-  await shot("downloading");
-  const { received } = await invoke("melotts_status");
+  // Far enough to tell continuing from starting over, with enough left to see it continue.
+  const partly = await waitFor(async () => {
+    const status = await invoke("melotts_status");
+    return status.received > status.total / 3 ? status.received : null;
+  }, 120);
+  const received = partly?.found;
   await button("先不下载了").click();
   const cancelled = await state("missing", 5);
+  const continuing = firstProgress();
   await button("下载").click();
-  const continued = await waitFor(async () => (await invoke("melotts_status")).received || null, 20);
-  expect("a cancelled download continues where it stopped", continued?.found >= received, { cancelled, received, continued });
+  const continued = await continuing;
+  expect("a cancelled download continues where it stopped", received && continued >= received, { cancelled, received, continued });
+  await shot("downloading");
   report("downloaded, installed and running after ms", await state("running", 240));
   await page.getByText("已启动，可以试听。").waitFor();
 
@@ -222,8 +238,8 @@ try {
   expect("the files can be removed while it runs", (await state("missing", 15)) !== null);
   expect("nothing runs after removing", (await voices()).length === 0);
   await shot("removed");
-  await invoke("melotts_install_from", { path: voiceFolder });
-  expect("installs from a folder with a Chinese name", (await state("running", 60)) !== null, await speak("从文件夹安装好了"));
+  await invoke("melotts_install_from", { path: `${voiceFolder}/MeloTTS.exe` });
+  expect("installs from the program in a folder with a Chinese name", (await state("running", 60)) !== null, await speak("从文件夹安装好了"));
   await closeWindow();
   await appIsGone();
 } catch (error) {
