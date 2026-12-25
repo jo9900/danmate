@@ -86,6 +86,36 @@
     "startVoice": "開播後開始朗讀",
     "startVoiceSub": "朗讀處於暫停時，開播後自動繼續"
   },
+  "cover": {
+    "label": "直播封面",
+    "alt": "直播間現在的封面",
+    "none": "還沒有封面",
+    "change": "更換封面",
+    "loading": "正在查詢封面…",
+    "loadFailed": "沒有查到現在的封面，不影響更換。",
+    "refresh": "重新整理狀態",
+    "review": {
+      "passed": "已通過審核",
+      "reviewing": "B 站審核中",
+      "rejected": "審核沒有通過，請換一張",
+      "rejectedWithReason": "審核沒有通過：{{reason}}",
+      "unknown": "暫時查不到審核結果"
+    },
+    "startBlocked": "B 站提示標題或封面還不能開播。",
+    "startBlockedWithReason": "B 站提示現在還不能開播：{{reason}}",
+    "dialogTitle": "更換直播封面",
+    "dialogHint": "拖曳圖片調整位置，滑桿放大。整張是 4:3，網頁上可能只顯示兩條虛線之間的部分，重要內容放在中間。",
+    "cropLabel": "封面裁切範圍，拖曳或用方向鍵移動圖片",
+    "zoom": "放大",
+    "pick": "選擇圖片",
+    "pickAnother": "換一張圖片",
+    "badFile": "這張圖片打不開。請換一張 JPG、PNG 或 WebP 圖片。",
+    "tooSmall": "選取的部分不夠大，封面可能會模糊。可以縮小一點，或者換一張更大的圖片。",
+    "reviewNote": "上傳後會提交給 B 站審核，可能要等審核通過觀眾才能看到。沒過審時可能暫時不能開播，盡量別在臨開播前更換。",
+    "upload": "上傳並設為封面",
+    "uploading": "正在上傳…",
+    "failed": "封面沒有換成"
+  },
   "area": {
     "label": "分區",
     "none": "還沒有選分區",

@@ -21,12 +21,24 @@ export function Dialog({ title, hint, children, onClose }: DialogProps) {
     return () => dialog?.close();
   }, []);
 
+  // The owner decides whether Escape closes: left to the browser, the panel would vanish while
+  // still in use. Listens on the document because a button that gets disabled drops the focus.
+  useEffect(() => {
+    const closeFromEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      onClose();
+    };
+    document.addEventListener("keydown", closeFromEscape);
+    return () => document.removeEventListener("keydown", closeFromEscape);
+  }, [onClose]);
+
   const closeFromBackdrop = (event: MouseEvent) => {
     if (event.target === ref.current) onClose();
   };
 
   return (
-    <dialog ref={ref} className={styles.dialog} aria-label={title} onCancel={onClose} onClick={closeFromBackdrop}>
+    <dialog ref={ref} className={styles.dialog} aria-label={title} onClick={closeFromBackdrop}>
       <div className={styles.content}>
         <header className={styles.head}>
           <h2 className={styles.title}>{title}</h2>

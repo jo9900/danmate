@@ -114,6 +114,8 @@ pub fn run() {
         unofficial::room::live_face_auth_done,
         unofficial::room::live_stop,
         unofficial::room::live_update_title,
+        unofficial::cover::cover_info,
+        unofficial::cover::cover_update,
         unofficial::danmaku::danmaku_connect,
         unofficial::danmaku::danmaku_disconnect,
         unofficial::danmaku::danmaku_status,

@@ -10,7 +10,7 @@ A streaming companion for Bilibili: capture, sound mixing, going live, chat and 
 
 ## Features
 
-- **Go live (Windows):** pick a window or a whole screen, add sound from your game, microphone, voice chat or virtual sound card, set a title and category, and stream. Up to 1080p at 60 fps, encoded on the graphics card when possible, with a bitrate that drops by itself when the network gets worse.
+- **Go live (Windows):** pick a window or a whole screen, add sound from your game, microphone, voice chat or virtual sound card, set a title and category, and stream. The room cover can be cropped and replaced here too. Up to 1080p at 60 fps, encoded on the graphics card when possible, with a bitrate that drops by itself when the network gets worse.
 - **Several sources:** put windows, screens, images and text into one picture, along with a chat box, gift alerts and a goal bar. Drag them in the preview to move and resize them; they snap into line, every step can be undone, and positions are saved.
 - **Scenes:** make one scene for playing and one for breaks, and change between them with one click while live. Neither the stream nor the sound is interrupted.
 - **Follow chat:** chat, gifts, Super Chats, guard purchases and follows in one window, with session numbers and a follower goal.

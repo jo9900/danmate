@@ -86,6 +86,36 @@
     "startVoice": "开播后开始朗读",
     "startVoiceSub": "朗读处于暂停时，开播后自动继续"
   },
+  "cover": {
+    "label": "直播封面",
+    "alt": "直播间现在的封面",
+    "none": "还没有封面",
+    "change": "更换封面",
+    "loading": "正在查询封面…",
+    "loadFailed": "没有查到现在的封面，不影响更换。",
+    "refresh": "刷新状态",
+    "review": {
+      "passed": "已通过审核",
+      "reviewing": "B 站审核中",
+      "rejected": "审核没有通过，请换一张",
+      "rejectedWithReason": "审核没有通过：{{reason}}",
+      "unknown": "暂时查不到审核结果"
+    },
+    "startBlocked": "B 站提示标题或封面还不能开播。",
+    "startBlockedWithReason": "B 站提示现在还不能开播：{{reason}}",
+    "dialogTitle": "更换直播封面",
+    "dialogHint": "拖动图片调整位置，滑块放大。整张是 4:3，网页上可能只显示两条虚线之间的部分，重要内容放在中间。",
+    "cropLabel": "封面裁剪范围，拖动或用方向键移动图片",
+    "zoom": "放大",
+    "pick": "选择图片",
+    "pickAnother": "换一张图片",
+    "badFile": "这张图片打不开。请换一张 JPG、PNG 或 WebP 图片。",
+    "tooSmall": "选中的部分不够大，封面可能会模糊。可以缩小一点，或者换一张更大的图片。",
+    "reviewNote": "上传后会提交给 B 站审核，可能要等审核通过观众才能看到。没过审时可能暂时不能开播，尽量别在临开播前更换。",
+    "upload": "上传并设为封面",
+    "uploading": "正在上传…",
+    "failed": "封面没有换成"
+  },
   "area": {
     "label": "分区",
     "none": "还没有选分区",
