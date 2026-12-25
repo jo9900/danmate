@@ -23,6 +23,6 @@ export const subscribeMelottsStatus = (handler: (status: MelottsStatus) => void)
 export const setMelottsWanted = (isWanted: boolean) => invoke<void>("melotts_set_wanted", { isWanted });
 export const downloadMelotts = () => invoke<void>("melotts_download");
 export const cancelMelottsDownload = () => invoke<void>("melotts_cancel_download");
-/** `path` is an archive or a folder that already holds the voice files. */
+/** `path` is an archive, a folder that already holds the voice files, or a file in such a folder. */
 export const installMelottsFrom = (path: string) => invoke<void>("melotts_install_from", { path });
 export const removeMelotts = () => invoke<void>("melotts_remove");

@@ -222,8 +222,8 @@ try {
   expect("the files can be removed while it runs", (await state("missing", 15)) !== null);
   expect("nothing runs after removing", (await voices()).length === 0);
   await shot("removed");
-  await invoke("melotts_install_from", { path: voiceFolder });
-  expect("installs from a folder with a Chinese name", (await state("running", 60)) !== null, await speak("从文件夹安装好了"));
+  await invoke("melotts_install_from", { path: `${voiceFolder}/MeloTTS.exe` });
+  expect("installs from the program in a folder with a Chinese name", (await state("running", 60)) !== null, await speak("从文件夹安装好了"));
   await closeWindow();
   await appIsGone();
 } catch (error) {

@@ -118,7 +118,7 @@ impl Package {
         result
     }
 
-    /// Takes the voice from an archive or a folder the user chose.
+    /// Takes the voice from an archive, an unpacked folder, or the folder that holds the chosen file.
     pub fn install_from(&self, source: &Path) -> Result<(), InstallProblem> {
         let incoming = self.root.join("incoming");
         let _ = fs::remove_dir_all(&incoming);
@@ -200,7 +200,8 @@ fn read_source(source: &Path, collector: &mut Collector) -> Result<(), InstallPr
     } else if start.starts_with(BZIP2_START) {
         read_tar(bzip2::read::BzDecoder::new(file), collector)
     } else {
-        Err(InstallProblem::WrongFile)
+        // People pick a file they recognize in the unpacked folder, such as its program. It is never run.
+        read_folder(source.parent().ok_or(InstallProblem::WrongFile)?, collector)
     }
 }
 
@@ -399,6 +400,22 @@ mod tests {
         assert_eq!(package.install_from(&cut), Err(InstallProblem::Damaged));
         assert!(!package.is_installed());
         assert!(!package.root.join("incoming").exists());
+    }
+
+    /// Damaged means that the voice next to the chosen file was found and checked.
+    #[test]
+    fn a_file_in_the_unpacked_folder_stands_for_that_folder() {
+        let folder = TempFolder::new("program");
+        let package = Package::new(folder.0.join("melotts"));
+        let unpacked = folder.0.join("MeloTTS");
+        let program = unpacked.join("MeloTTS.exe");
+        let model = unpacked.join("model").join(MODEL);
+        fs::create_dir_all(unpacked.join("model")).unwrap();
+        fs::write(&program, b"MZ program").unwrap();
+        assert_eq!(package.install_from(&program), Err(InstallProblem::WrongFile));
+        fs::write(&model, b"not the voice").unwrap();
+        assert_eq!(package.install_from(&program), Err(InstallProblem::Damaged));
+        assert_eq!(package.install_from(&model), Err(InstallProblem::Damaged));
     }
 
     #[tokio::test]
