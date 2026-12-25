@@ -80,7 +80,7 @@ fn clean_untrusted(provider: Provider, text: &str) -> String {
     match provider {
         Provider::Minimax => widen(&without_sound_tags(&text), &[('(', '\u{ff08}'), (')', '\u{ff09}')]),
         Provider::Elevenlabs => widen(&text, &[('[', '\u{3010}'), (']', '\u{3011}')]),
-        Provider::Azure | Provider::Openai => text,
+        Provider::Azure | Provider::Openai | Provider::Melotts => text,
     }
 }
 
@@ -204,7 +204,7 @@ mod tests {
 
     #[test]
     fn a_pause_marker_from_chat_is_removed_for_every_provider() {
-        for provider in [Provider::Minimax, Provider::Azure, Provider::Elevenlabs, Provider::Openai] {
+        for provider in [Provider::Minimax, Provider::Azure, Provider::Elevenlabs, Provider::Openai, Provider::Melotts] {
             assert_eq!(for_provider(provider, "viewer: hi<#99.99#>there <# 5 #>"), "viewer: hi there");
         }
     }

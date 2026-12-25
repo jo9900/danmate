@@ -1,31 +1,30 @@
-//! Draws the chat box, the alert and the goal bar into a transparent picture of their own,
+//! Draws texts, the chat box, the alert and the goal bar, each into a transparent picture of its own,
 //! and only again when something changed.
-
-use std::time::Instant;
 
 use windows::Win32::Graphics::Direct2D::Common::{
     D2D_RECT_F, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_COLOR_F, D2D1_PIXEL_FORMAT,
 };
 use windows::Win32::Graphics::Direct2D::{
-    D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1_BITMAP_OPTIONS_TARGET,
-    D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, D2D1_DRAW_TEXT_OPTIONS_CLIP,
+    D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1_BITMAP_OPTIONS_TARGET,
+    D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE,
     D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT, D2D1_FACTORY_TYPE_MULTI_THREADED, D2D1_ROUNDED_RECT,
-    D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE, D2D1CreateFactory, ID2D1DeviceContext, ID2D1Factory1, ID2D1SolidColorBrush,
+    D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE, D2D1CreateFactory, ID2D1Bitmap1, ID2D1DeviceContext, ID2D1Factory1, ID2D1SolidColorBrush,
 };
 use windows::Win32::Graphics::Direct3D11::ID3D11Texture2D;
 use windows::Win32::Graphics::DirectWrite::{
     DWRITE_FACTORY_TYPE_SHARED, DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_WEIGHT,
     DWRITE_FONT_WEIGHT_BOLD, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT,
     DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_TEXT_METRICS,
-    DWRITE_TEXT_RANGE, DWriteCreateFactory, IDWriteFactory, IDWriteTextLayout,
+    DWRITE_TEXT_RANGE, DWRITE_WORD_WRAPPING_NO_WRAP, DWriteCreateFactory, IDWriteFactory, IDWriteTextLayout,
 };
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::Graphics::Dxgi::{IDXGIDevice, IDXGISurface};
 use windows::core::{Interface, Result, w};
 use windows_numerics::Vector2;
 
-use super::graphics::{Area, Graphics};
-use crate::broadcast::board::{Alert, Board, Place, Row, RowStyle};
+use super::graphics::Graphics;
+use crate::broadcast::board::{Alert, Board, Row, RowStyle};
+use crate::broadcast::scene::{Alignment, Caption, REFERENCE_FONT_SIZE, REFERENCE_HEIGHT};
 use crate::widgets::Goal;
 
 const ACCENT: [f32; 3] = [1.0, 0.42, 0.24];
@@ -36,19 +35,34 @@ const BACKING: [f32; 3] = [0.04, 0.04, 0.05];
 /// An alert has to stay readable even when the backing is set fully transparent.
 const LOWEST_ALERT_BACKING: f32 = 0.85;
 const QUIET_OPACITY: f32 = 0.75;
-/// The font size in the settings is meant for this picture height.
-const REFERENCE_HEIGHT: f32 = 1080.0;
+const TEXT_BACKING: f32 = 0.7;
+/// Space around a text, for each pixel of its font size.
+const TEXT_PADDING: (f32, f32) = (0.4, 0.2);
 
-pub struct BoardPainter {
-    texture: ID3D11Texture2D,
+/// What a sheet shows. Equal ones look the same.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Drawing {
+    Text(Caption),
+    /// The board's revision and the font size.
+    Chat(u64, f32),
+    Alerts(u64, f32),
+    Goal(u64, f32),
+}
+
+pub struct Sheet {
+    pub texture: ID3D11Texture2D,
+    pub size: (u32, u32),
+    /// Chat without messages, for example.
+    pub is_empty: bool,
+    target: ID2D1Bitmap1,
+    drawing: Option<Drawing>,
+}
+
+/// The tools all sheets are drawn with.
+pub struct SheetPainter {
     context: ID2D1DeviceContext,
     brush: ID2D1SolidColorBrush,
     fonts: IDWriteFactory,
-    width: u32,
-    height: u32,
-    revision: Option<u64>,
-    /// The parts of the picture that have something on them.
-    areas: Vec<Area>,
 }
 
 struct Style {
@@ -62,103 +76,117 @@ struct Text {
     height: f32,
 }
 
-impl BoardPainter {
-    pub fn new(graphics: &Graphics, width: u32, height: u32) -> Result<Self> {
-        let texture = graphics.layer(width, height)?;
+impl SheetPainter {
+    pub fn new(graphics: &Graphics) -> Result<Self> {
         unsafe {
             let factory: ID2D1Factory1 = D2D1CreateFactory(D2D1_FACTORY_TYPE_MULTI_THREADED, None)?;
             let device = factory.CreateDevice(&graphics.device.cast::<IDXGIDevice>()?)?;
             let context = device.CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)?;
-            let properties = D2D1_BITMAP_PROPERTIES1 {
-                pixelFormat: D2D1_PIXEL_FORMAT {
-                    format: DXGI_FORMAT_B8G8R8A8_UNORM,
-                    alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED,
-                },
-                dpiX: 96.0,
-                dpiY: 96.0,
-                bitmapOptions: D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW,
-                ..Default::default()
-            };
-            let target = context.CreateBitmapFromDxgiSurface(&texture.cast::<IDXGISurface>()?, Some(&properties))?;
-            context.SetTarget(&target);
             // Coloured edges only suit an opaque background.
             context.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
             let brush = context.CreateSolidColorBrush(&color(TEXT, 1.0), None)?;
-            let fonts = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)?;
-            Ok(Self { texture, context, brush, fonts, width, height, revision: None, areas: Vec::new() })
+            Ok(Self { context, brush, fonts: DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)? })
         }
     }
 
-    pub fn has_size(&self, width: u32, height: u32) -> bool {
-        (self.width, self.height) == (width, height)
+    pub fn sheet(&self, graphics: &Graphics, size: (u32, u32)) -> Result<Sheet> {
+        let texture = graphics.layer(size.0, size.1)?;
+        let properties = D2D1_BITMAP_PROPERTIES1 {
+            pixelFormat: D2D1_PIXEL_FORMAT {
+                format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED,
+            },
+            dpiX: 96.0,
+            dpiY: 96.0,
+            bitmapOptions: D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW,
+            ..Default::default()
+        };
+        let surface: IDXGISurface = texture.cast()?;
+        let target = unsafe { self.context.CreateBitmapFromDxgiSurface(&surface, Some(&properties))? };
+        Ok(Sheet { texture, size, is_empty: true, target, drawing: None })
     }
 
-    /// The drawn picture and the parts of it that are not empty.
-    pub fn picture(&self) -> (&ID3D11Texture2D, &[Area]) {
-        (&self.texture, &self.areas)
-    }
-
-    pub fn update(&mut self, board: &mut Board) -> Result<()> {
-        let revision = board.advance(Instant::now());
-        if self.revision == Some(revision) {
+    /// `picture_height` turns font sizes into pixels.
+    pub fn update(&self, sheet: &mut Sheet, drawing: Drawing, board: &Board, picture_height: u32) -> Result<()> {
+        if sheet.drawing.as_ref() == Some(&drawing) {
             return Ok(());
         }
-        self.areas.clear();
-        let layout = *board.layout();
-        let size = (layout.font_size * self.height as f32 / REFERENCE_HEIGHT).max(8.0);
         unsafe {
+            self.context.SetTarget(&sheet.target);
             self.context.BeginDraw();
             self.context.Clear(Some(&color([0.0; 3], 0.0)));
         }
-        let drawn = self.draw(board, size);
-        unsafe { self.context.EndDraw(None, None)? };
-        drawn?;
-        self.revision = Some(revision);
+        let drawn = self.draw(&drawing, board, sheet.size, picture_height as f32 / REFERENCE_HEIGHT);
+        unsafe {
+            self.context.EndDraw(None, None)?;
+            self.context.SetTarget(None);
+        }
+        sheet.is_empty = !drawn?;
+        sheet.drawing = Some(drawing);
         Ok(())
     }
 
-    fn draw(&mut self, board: &Board, size: f32) -> Result<()> {
-        let layout = board.layout();
-        if layout.chat.is_on && board.rows().next().is_some() {
-            let area = self.open(layout.chat);
-            self.draw_chat(board, area, size)?;
-            self.close();
+    /// Whether there was anything to draw.
+    fn draw(&self, drawing: &Drawing, board: &Board, (width, height): (u32, u32), scale: f32) -> Result<bool> {
+        let area = rect(0.0, 0.0, width as f32, height as f32);
+        let pixels = |font_size: f32| (font_size * scale).max(8.0);
+        match drawing {
+            Drawing::Text(caption) => self.draw_caption(caption, area)?,
+            Drawing::Chat(_, font_size) => {
+                if board.rows().next().is_none() {
+                    return Ok(false);
+                }
+                self.draw_chat(board, area, pixels(*font_size))?;
+            }
+            Drawing::Alerts(_, font_size) => {
+                let Some((alert, opacity)) = board.alert() else { return Ok(false) };
+                self.draw_alert(alert, opacity, board.backing(), area, pixels(*font_size))?;
+            }
+            Drawing::Goal(_, font_size) => {
+                let Some(goal) = board.goal() else { return Ok(false) };
+                self.draw_goal(goal, board.backing(), area, pixels(*font_size))?;
+            }
         }
-        if layout.goal.is_on
-            && let Some(goal) = board.goal()
-        {
-            let area = self.open(layout.goal);
-            self.draw_goal(goal, board.backing(), area, size)?;
-            self.close();
+        Ok(true)
+    }
+
+    /// Size of a text with its padding, at the reference font size.
+    pub fn measure(&self, caption: &Caption) -> Result<(u32, u32)> {
+        let size = measure(&self.caption_layout(caption, REFERENCE_FONT_SIZE, None)?)?;
+        let (side, top) = TEXT_PADDING;
+        let width = size.widthIncludingTrailingWhitespace + 2.0 * side * REFERENCE_FONT_SIZE;
+        let height = size.height + 2.0 * top * REFERENCE_FONT_SIZE;
+        Ok((width.ceil().max(1.0) as u32, height.ceil().max(1.0) as u32))
+    }
+
+    /// Without a width, lines are as long as they are.
+    fn caption_layout(&self, caption: &Caption, size: f32, width: Option<f32>) -> Result<IDWriteTextLayout> {
+        let weight = if caption.is_bold { DWRITE_FONT_WEIGHT_BOLD } else { DWRITE_FONT_WEIGHT_NORMAL };
+        let alignment = match caption.alignment {
+            Alignment::Left => DWRITE_TEXT_ALIGNMENT_LEADING,
+            Alignment::Center => DWRITE_TEXT_ALIGNMENT_CENTER,
+            Alignment::Right => DWRITE_TEXT_ALIGNMENT_TRAILING,
+        };
+        // Measuring needs plain lines: aligned ones reach as far as the space they get.
+        let alignment = if width.is_some() { alignment } else { DWRITE_TEXT_ALIGNMENT_LEADING };
+        let text = self.text(&caption.text, &Style { size, weight, alignment }, width.unwrap_or(f32::MAX))?;
+        unsafe { text.layout.SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP)? };
+        Ok(text.layout)
+    }
+
+    /// Fills the area: the sheet already has the shape of the text.
+    fn draw_caption(&self, caption: &Caption, area: D2D_RECT_F) -> Result<()> {
+        let natural = self.measure(caption)?;
+        let size = REFERENCE_FONT_SIZE * (area.right / natural.0 as f32).min(area.bottom / natural.1 as f32);
+        if caption.has_backing {
+            self.fill(area, size * 0.2, BACKING, TEXT_BACKING);
         }
-        if layout.alerts.is_on
-            && let Some((alert, opacity)) = board.alert()
-        {
-            let area = self.open(layout.alerts);
-            self.draw_alert(alert, opacity, board.backing(), area, size)?;
-            self.close();
-        }
+        let side = TEXT_PADDING.0 * size;
+        let layout = self.caption_layout(caption, size, Some(area.right - 2.0 * side))?;
+        let top = (area.bottom - measure(&layout)?.height) / 2.0;
+        let text = Text { layout, height: 0.0 };
+        self.write(&text, side, top, caption.color.map(|part| f32::from(part) / 255.0), 1.0);
         Ok(())
-    }
-
-    /// Turns shares into pixels and keeps the drawing inside.
-    fn open(&mut self, place: Place) -> D2D_RECT_F {
-        let even = |share: f32, whole: u32| ((share.clamp(0.0, 1.0) * whole as f32) as u32) & !1;
-        let (left, top) = (even(place.x, self.width), even(place.y, self.height));
-        let width = even(place.width, self.width).clamp(2, (self.width - left).max(2));
-        let height = even(place.height, self.height).clamp(2, (self.height - top).max(2));
-        self.areas.push(Area { left, top, width, height });
-        let rect = rect(left as f32, top as f32, width as f32, height as f32);
-        unsafe {
-            self.context.PushAxisAlignedClip(&rect, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
-        }
-        rect
-    }
-
-    fn close(&self) {
-        unsafe {
-            self.context.PopAxisAlignedClip();
-        }
     }
 
     /// Rows stand on the lower edge, so older ones leave through the top.
@@ -292,7 +320,7 @@ impl BoardPainter {
     }
 
     fn write(&self, text: &Text, x: f32, y: f32, tint: [f32; 3], opacity: f32) {
-        let options = D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT | D2D1_DRAW_TEXT_OPTIONS_CLIP;
+        let options = D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT;
         unsafe {
             self.brush.SetColor(&color(tint, opacity));
             self.context.DrawTextLayout(Vector2 { X: x, Y: y }, &text.layout, &self.brush, options);

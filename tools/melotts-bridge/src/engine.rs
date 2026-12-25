@@ -14,6 +14,8 @@ use crate::text::{is_speakable, Rewriter};
 /// with a full Windows path that contains Chinese characters.
 const MODEL_DIR: &str = "model";
 const READINGS_FILE: &str = "readings.txt";
+/// Used when there is no readings file next to the model.
+const DEFAULT_READINGS: &[u8] = include_bytes!("../assets/readings.txt");
 const RULES: [&str; 4] = ["phone.fst", "date.fst", "number.fst", "new_heteronym.fst"];
 const MAX_THREADS: usize = 4;
 /// MeloTTS's own defaults.
@@ -25,7 +27,7 @@ const MAX_SPEED: f32 = 2.0;
 pub struct Engine {
     tts: OfflineTts,
     rewriter: Rewriter,
-    /// Danmate asks again for the same line when the first answer was too slow.
+    /// StreamerPal asks again for the same line when the first answer was too slow.
     last: Option<(String, f32, Vec<u8>)>,
 }
 
@@ -45,7 +47,7 @@ impl Engine {
         if !Path::new(&model_file("model.onnx")).is_file() {
             return None;
         }
-        let readings = fs::read(READINGS_FILE).unwrap_or_default();
+        let readings = fs::read(READINGS_FILE).unwrap_or_else(|_| DEFAULT_READINGS.to_vec());
         let config = OfflineTtsConfig {
             model: OfflineTtsModelConfig {
                 vits: OfflineTtsVitsModelConfig {

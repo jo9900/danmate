@@ -35,7 +35,8 @@ impl CommandError {
 /// Call once from the Tauri `setup` hook, before any platform command can run.
 pub fn platform_setup(app: &AppHandle, bus: Arc<EventBus>) {
     let widgets = widgets::start(bus.clone(), widgets::DEFAULT_PORT);
-    app.manage(broadcast::BroadcastSession::new(&bus, &widgets));
+    let data = app.path().app_data_dir().unwrap_or_default();
+    app.manage(broadcast::BroadcastSession::new(&bus, &widgets, data.join("scene-pictures")));
     app.manage(widgets);
     overlay::close_with_main_window(app);
 }

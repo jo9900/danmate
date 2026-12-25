@@ -1,7 +1,7 @@
 {
   "name": "streamerpal",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "bundle": "node scripts/melotts/build.mjs && tauri build --config src-tauri/tauri.melotts.json",
     "test": "vitest run"
   },
   "dependencies": {

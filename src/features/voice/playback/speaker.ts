@@ -3,7 +3,7 @@ import { synthesizeSpeech, toTtsError, type TextSegment, type TtsRequest } from 
 import type { LiveEventKind } from "../../../types/liveEvent";
 import type { SpeakHandle, SpeakOutcome } from "../engine/voiceEngine";
 import { emotionFor, voiceModifyOf } from "../minimaxTuning";
-import { isKeyedProvider, type ProviderConfig, type ProviderId } from "../types";
+import { SYSTEM_PROVIDER, type ProviderConfig, type ProviderId } from "../types";
 import { speakWithSystemVoice, type SystemSpeakRequest } from "./systemVoice";
 
 export interface SpeakRequest {
@@ -153,7 +153,7 @@ export function createSpeaker() {
 
     speak(request: SpeakRequest): SpeakHandle {
       volume = request.volume;
-      if (isKeyedProvider(request.provider)) return speakWithProvider(request, request.provider);
+      if (request.provider !== SYSTEM_PROVIDER) return speakWithProvider(request, request.provider);
       return speakWithSystemVoice({
         text: request.text,
         voice: request.systemConfig.voice,

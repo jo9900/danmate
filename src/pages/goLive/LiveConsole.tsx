@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../components/Button";
 import { ConfirmButton } from "../../components/ConfirmButton";
@@ -6,16 +6,19 @@ import { FlowNotices } from "../../components/FlowNotices";
 import { PageFrame } from "../../components/PageFrame";
 import { useGoLiveForm, type GoLiveForm } from "../../hooks/useGoLiveForm";
 import { useStopLive } from "../../hooks/useStopLive";
+import { useUndoKeys } from "../../hooks/useUndoKeys";
 import { useBroadcastStore } from "../../stores/broadcastStore";
+import { useSceneStore } from "../../stores/sceneStore";
 import { useSessionStore } from "../../stores/sessionStore";
 import layout from "../../components/Layout.module.css";
 import { FaceAuthNotice } from "./FaceAuthNotice";
 import { GoLiveFacts } from "./GoLiveFacts";
 import { LiveInfoPanel } from "./LiveInfoPanel";
 import { MixPanel, type MixTab } from "./MixPanel";
-import { PicturePicker } from "./PicturePicker";
 import { PreviewPanel } from "./PreviewPanel";
+import { ScenesDialog } from "./ScenesDialog";
 import { SoundPicker } from "./SoundPicker";
+import { SourcePicker } from "./SourcePicker";
 import { TroubleNotices } from "./TroubleNotices";
 import { UnsupportedPanel } from "./UnsupportedPanel";
 import styles from "./LiveConsole.module.css";
@@ -68,20 +71,40 @@ function LiveNotices({ form }: FormProps) {
   );
 }
 
-type OpenPicker = "picture" | "sound" | null;
+type OpenDialog = { kind: "source"; replacedId: string | null } | { kind: "sound" } | { kind: "scenes" };
 
 function Studio({ form }: FormProps) {
-  const [tab, setTab] = useState<MixTab>("sounds");
-  const [picker, setPicker] = useState<OpenPicker>(null);
-  const closePicker = () => setPicker(null);
+  const { t } = useTranslation("broadcast");
+  const loadScenes = useSceneStore((state) => state.load);
+  const [tab, setTab] = useState<MixTab>("sources");
+  const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  useUndoKeys();
+  useEffect(() => {
+    void loadScenes(t("scenes.numbered", { number: 1 }));
+  }, [loadScenes, t]);
+
+  const pickSource = (replacedId: string | null) => setDialog({ kind: "source", replacedId });
+  const close = () => setDialog(null);
   return (
     <div className={layout.column}>
       <LiveNotices form={form} />
-      <TroubleNotices isBusy={form.isBusy} onResume={form.start} onPick={() => setPicker("picture")} />
-      <PreviewPanel isEditingWidgets={tab === "widgets"} onPick={() => setPicker("picture")} />
-      <MixPanel tab={tab} onSelectTab={setTab} onAddSound={() => setPicker("sound")} />
-      {picker === "picture" && <PicturePicker onClose={closePicker} />}
-      {picker === "sound" && <SoundPicker onClose={closePicker} />}
+      <TroubleNotices isBusy={form.isBusy} onResume={form.start} onReplace={pickSource} />
+      <PreviewPanel
+        isEditing={tab === "sources"}
+        onEdit={() => setTab("sources")}
+        onAdd={() => pickSource(null)}
+        onManageScenes={() => setDialog({ kind: "scenes" })}
+      />
+      <MixPanel
+        tab={tab}
+        onSelectTab={setTab}
+        onAddSource={() => pickSource(null)}
+        onReplaceSource={pickSource}
+        onAddSound={() => setDialog({ kind: "sound" })}
+      />
+      {dialog?.kind === "source" && <SourcePicker replacedId={dialog.replacedId} onClose={close} />}
+      {dialog?.kind === "sound" && <SoundPicker onClose={close} />}
+      {dialog?.kind === "scenes" && <ScenesDialog onClose={close} />}
     </div>
   );
 }

@@ -1,12 +1,3 @@
-.source {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: var(--color-text-sub);
-}
-
 .stage {
   flex: 1;
   min-height: 0;
@@ -31,11 +22,17 @@
   background: #000;
 }
 
+/* Chat and alerts can be moved around it before there is a picture. */
 .empty {
   position: absolute;
   inset: 0;
-  padding: 16px;
-  background: var(--color-rail);
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: 60%;
+  padding: 20px 24px;
+  border-radius: var(--radius-panel);
+  background: var(--color-panel);
   display: flex;
   flex-direction: column;
   align-items: center;

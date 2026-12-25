@@ -1,18 +1,26 @@
 import type { LiveEventKind } from "../../types/liveEvent";
-import type { MinimaxSite, Pronunciation, TtsProviderId } from "../../services/tts";
+import type { KeyedProviderId, MinimaxSite, Pronunciation, TtsProviderId } from "../../services/tts";
 import { sanitizeRecentVoices, type RecentVoice } from "./recentVoices";
 
 export const SYSTEM_PROVIDER = "system";
+export const MELOTTS_PROVIDER = "melotts";
 export type ProviderId = TtsProviderId | typeof SYSTEM_PROVIDER;
 
-export const PROVIDER_IDS: readonly ProviderId[] = ["minimax", "azure", "elevenlabs", "openai", SYSTEM_PROVIDER];
-export const KEYED_PROVIDER_IDS: readonly TtsProviderId[] = ["minimax", "azure", "elevenlabs", "openai"];
+export const PROVIDER_IDS: readonly ProviderId[] = [
+  "minimax",
+  "azure",
+  "elevenlabs",
+  "openai",
+  MELOTTS_PROVIDER,
+  SYSTEM_PROVIDER,
+];
+export const KEYED_PROVIDER_IDS: readonly KeyedProviderId[] = ["minimax", "azure", "elevenlabs", "openai"];
 
-export function isKeyedProvider(provider: ProviderId): provider is TtsProviderId {
-  return provider !== SYSTEM_PROVIDER;
+export function isKeyedProvider(provider: ProviderId): provider is KeyedProviderId {
+  return KEYED_PROVIDER_IDS.some((id) => id === provider);
 }
 
-export const secretAccount = (provider: TtsProviderId) => `tts.${provider}`;
+export const secretAccount = (provider: KeyedProviderId) => `tts.${provider}`;
 
 /** One shape for every provider; each provider only uses the fields its form shows. */
 export interface ProviderConfig {
@@ -72,7 +80,7 @@ export interface VoiceSettings {
   /** Sentences the streamer rewrote, by kind. */
   templates: TemplateOverrides;
   /** Voice ids that were saved or previewed successfully, newest first, per provider. Never keys. */
-  recentVoices: Record<TtsProviderId, RecentVoice[]>;
+  recentVoices: Record<KeyedProviderId, RecentVoice[]>;
 }
 
 export const HARD_QUEUE_LIMIT = 30;
@@ -116,6 +124,7 @@ export const DEFAULT_SETTINGS: VoiceSettings = {
     azure: { ...BASE_CONFIG, region: "eastasia", voice: "zh-CN-YunxiNeural" },
     elevenlabs: { ...BASE_CONFIG, model: "eleven_multilingual_v2" },
     openai: { ...BASE_CONFIG, baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini-tts", voice: "alloy" },
+    melotts: BASE_CONFIG,
     system: BASE_CONFIG,
   },
   rules: DEFAULT_RULES,

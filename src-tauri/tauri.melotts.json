@@ -1,0 +1,8 @@
+{
+  "bundle": {
+    "externalBin": ["binaries/melotts-bridge"],
+    "resources": {
+      "../tools/melotts-bridge/THIRD-PARTY.md": "licenses/melotts-bridge.md"
+    }
+  }
+}

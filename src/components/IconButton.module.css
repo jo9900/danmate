@@ -1,0 +1,27 @@
+.button {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-panel-head);
+  color: var(--color-text);
+}
+
+.button[aria-pressed="true"] {
+  color: var(--color-accent);
+}
+
+.button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

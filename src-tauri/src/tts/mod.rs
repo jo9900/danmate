@@ -13,6 +13,8 @@ use std::time::{Duration, Instant};
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 
+use crate::melotts::{MeloTts, SpeakError};
+
 /// How long one attempt may take for a short line. A normal answer arrives in
 /// two or three seconds, so an attempt still open after this is stuck, not slow.
 const ATTEMPT_TIMEOUT: Duration = Duration::from_secs(4);
@@ -37,6 +39,8 @@ pub enum Provider {
     Azure,
     Elevenlabs,
     Openai,
+    /// Runs on this computer: no key and no address.
+    Melotts,
 }
 
 impl Provider {
@@ -46,6 +50,7 @@ impl Provider {
             Self::Azure => "azure",
             Self::Elevenlabs => "elevenlabs",
             Self::Openai => "openai",
+            Self::Melotts => "melotts",
         }
     }
 }
@@ -144,6 +149,10 @@ pub enum TtsErrorCode {
     /// The provider refused this one text (flagged content, unreadable characters);
     /// other lines are not affected.
     Rejected,
+    /// The voice on this computer is still starting, or is not running.
+    NotRunning,
+    /// This computer was too busy to finish the line in time.
+    TooSlow,
     Network,
     Unexpected,
 }
@@ -185,6 +194,16 @@ impl TtsError {
             }
         };
         error.with_server_code(i64::from(status.as_u16()))
+    }
+}
+
+impl From<SpeakError> for TtsError {
+    fn from(error: SpeakError) -> Self {
+        Self::new(match error {
+            SpeakError::NotRunning => TtsErrorCode::NotRunning,
+            SpeakError::TooSlow => TtsErrorCode::TooSlow,
+            SpeakError::Refused => TtsErrorCode::Rejected,
+        })
     }
 }
 
@@ -288,6 +307,7 @@ async fn synthesize(
             };
             openai::synthesize(client, &base_url, api_key, request).await
         }
+        Provider::Melotts => Err(TtsError::unexpected("not a web service")),
     }
 }
 
@@ -301,11 +321,19 @@ fn load_api_key(provider: Provider) -> Result<String, TtsError> {
 }
 
 #[tauri::command]
-pub async fn tts_synthesize(request: TtsRequest) -> Result<tauri::ipc::Response, TtsError> {
+pub async fn tts_synthesize(
+    melotts: tauri::State<'_, MeloTts>,
+    request: TtsRequest,
+) -> Result<tauri::ipc::Response, TtsError> {
     let provider = request.provider.id();
-    let api_key = load_api_key(request.provider).inspect_err(|error| {
-        crate::logs::warn(LOG_SCOPE, &format!("{provider} not started: {:?}", error.code));
-    })?;
+    let is_local = request.provider == Provider::Melotts;
+    let api_key = if is_local {
+        String::new()
+    } else {
+        load_api_key(request.provider).inspect_err(|error| {
+            crate::logs::warn(LOG_SCOPE, &format!("{provider} not started: {:?}", error.code));
+        })?
+    };
 
     let started = Instant::now();
     // What is read comes from viewers: nothing they wrote may act as markup for the provider.
@@ -320,7 +348,12 @@ pub async fn tts_synthesize(request: TtsRequest) -> Result<tauri::ipc::Response,
     };
     let request = TtsRequest { text: readable.plain, marked_text: Some(readable.marked), ..request };
     let limit = attempt_timeout(&request.text);
-    let (result, was_retried) = synthesize_with_retry(http_client(), None, &api_key, &request, limit).await;
+    let (result, was_retried) = if is_local {
+        // No connection can get stuck here, so one longer wait takes the place of the second attempt.
+        (melotts.speak(&request.text, request.speed, limit * 2).await.map_err(TtsError::from), false)
+    } else {
+        synthesize_with_retry(http_client(), None, &api_key, &request, limit).await
+    };
     let elapsed_ms = started.elapsed().as_millis();
     if was_retried {
         crate::logs::warn(LOG_SCOPE, &format!("{provider}: no answer on the first connection, tried a new one"));

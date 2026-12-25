@@ -7,12 +7,15 @@ const KNOWN_CODES = [
   "quota",
   "rateLimited",
   "rejected",
+  "notRunning",
+  "tooSlow",
   "network",
   "unexpected",
   "playback",
   "noSystemVoice",
   "keychain",
   "keyRequired",
+  "voiceMissing",
 ];
 
 /** Maps a stable error code to translated text. */

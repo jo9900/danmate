@@ -1,6 +1,8 @@
-//! A tiny local server: Danmate posts a chat line, MeloTTS answers with MP3.
+//! Reads chat lines with MeloTTS. Started by hand it is a small local server;
+//! started by StreamerPal it talks over standard input and output.
 
 mod engine;
+mod managed;
 mod text;
 
 use std::io::Read;
@@ -12,6 +14,8 @@ use tiny_http::{Header, Method, Request, Response, Server};
 
 use engine::Engine;
 
+/// StreamerPal passes this when it runs the program itself.
+const MANAGED_FLAG: &str = "--managed";
 const PORT: u16 = 9880;
 const MAX_BODY_BYTES: u64 = 16 * 1024;
 const MAX_TEXT_CHARS: usize = 200;
@@ -172,6 +176,9 @@ fn enter_program_folder() {
 fn main() {
     let messages: Messages =
         serde_json::from_str(include_str!("../assets/messages.zh-CN.json")).expect("bundled messages are valid");
+    if std::env::args().nth(1).as_deref() == Some(MANAGED_FLAG) {
+        return managed::run(&messages.sample);
+    }
     enter_program_folder();
     if let Err(problem) = run(&messages) {
         println!("\n{problem}\n{}", messages.press_enter);

@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toTtsError } from "../../../services/tts";
 import type { SpeakHandle } from "../engine/voiceEngine";
+import { canUseMelotts, useMelottsStore, whenMelottsStarted } from "../melottsStore";
 import { firstMissingField } from "../providerFields";
 import { buildSpeakRequest, speaker } from "../runtime";
 import { useVoiceStore } from "../store";
-import { isKeyedProvider, type ProviderConfig, type ProviderId } from "../types";
+import { MELOTTS_PROVIDER, isKeyedProvider, type ProviderConfig, type ProviderId } from "../types";
 import { useErrorText } from "./useErrorText";
 
 export interface EditorNotice {
@@ -53,6 +54,7 @@ export function useProviderEditor(): ProviderEditor {
   const providerName = t(`providers.${selected}.name`);
 
   function findProblem(): Problem | null {
+    if (selected === MELOTTS_PROVIDER && !canUseMelotts(useMelottsStore.getState().status)) return { code: "voiceMissing" };
     if (!isKeyedProvider(selected)) return null;
     if (!hasKey[selected] && keyInput.trim() === "") return { code: "keyRequired" };
     const missing = firstMissingField(selected, draft);
@@ -117,6 +119,10 @@ export function useProviderEditor(): ProviderEditor {
 
     preview: () =>
       run("notice.previewFailed", async () => {
+        if (selected === MELOTTS_PROVIDER) {
+          setNotice({ tone: "ok", text: t("preview.starting") });
+          if (!(await whenMelottsStarted())) return { code: "notRunning" };
+        }
         setNotice({ tone: "ok", text: t("preview.playing") });
         const handle = speaker.speak(
           buildSpeakRequest({

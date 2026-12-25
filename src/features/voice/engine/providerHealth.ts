@@ -10,9 +10,11 @@ export const QUOTA_COOLDOWN_MS = 10 * 60 * 1000;
 
 /**
  * Failures that say nothing about the provider: it refused this one text, or
- * the audio it sent could not be played here. They neither count nor clear.
+ * the audio it sent could not be played here. A local voice that is not
+ * running says so at once, so asking again costs nothing and it is used again
+ * as soon as it is back. These neither count nor clear.
  */
-const NEUTRAL_CODES: readonly string[] = ["rejected", "playback"];
+const NEUTRAL_CODES: readonly string[] = ["rejected", "playback", "notRunning"];
 
 const IMMEDIATE_COOLDOWN_MS: Record<string, number> = {
   rateLimited: RATE_LIMIT_COOLDOWN_MS,

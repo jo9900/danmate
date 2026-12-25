@@ -1,16 +1,87 @@
 {
   "tabs": {
-    "sounds": "聲音",
-    "widgets": "畫面上的彈幕和提醒"
+    "sources": "畫面",
+    "sounds": "聲音"
   },
   "picture": {
     "panel": "觀眾看到的畫面",
     "wholeScreen": "整個螢幕",
-    "change": "更換",
     "pick": "選擇畫面",
-    "emptyTitle": "還沒有選要直播的畫面",
-    "emptyText": "可以選一個視窗，例如遊戲，也可以選整個螢幕。",
+    "emptyTitle": "這個場景還沒有畫面",
+    "emptyText": "選一個視窗，例如遊戲，也可以選整個螢幕、圖片或文字。",
     "screenPrivacy": "正在播整個螢幕：跳出的訊息、聊天視窗和密碼框，觀眾都看得到。只想播遊戲的話，改選遊戲視窗。"
+  },
+  "scenes": {
+    "title": "場景",
+    "manage": "管理場景",
+    "hint": "可以把「遊戲中」「馬上回來」分別做成一個場景，直播時點一下就切換，不會斷流。聲音所有場景共用，切換時不會斷。",
+    "create": "新增場景",
+    "numbered": "場景 {{number}}",
+    "name": "場景名稱",
+    "copyName": "{{name}} 副本",
+    "copy": "複製「{{name}}」",
+    "earlier": "把「{{name}}」往前移",
+    "later": "把「{{name}}」往後移",
+    "remove": "刪除「{{name}}」",
+    "removeOnAir": "正在播「{{name}}」，先切到別的場景才能刪除",
+    "removeQuestion": "刪除「{{name}}」和裡面的所有內容？",
+    "onAir": "正在播",
+    "current": "目前",
+    "change": "切換方式",
+    "changeSub": "從一個場景切到另一個場景時",
+    "fade": "淡入淡出",
+    "cut": "直接切換"
+  },
+  "sources": {
+    "add": "新增來源",
+    "empty": "這個場景是空的，點「新增來源」加一個視窗、圖片或文字。",
+    "hint": "在上面的畫面裡點一下就能選取。\n拖曳可以移動位置，拖四個角改大小，位置會自動儲存。",
+    "keysHint": "方向鍵微調位置，按住 Shift 移得更快。拖曳時會自動對齊，按住 Alt 不對齊。",
+    "lockedHint": "已鎖定，在畫面裡點不到也拖不動。",
+    "emptyText": "（空文字）",
+    "frameLabel": "{{name}}，用方向鍵移動，按 Delete 刪除",
+    "forward": "把「{{name}}」移到更前面",
+    "backward": "把「{{name}}」移到更後面",
+    "show": "顯示「{{name}}」",
+    "hide": "隱藏「{{name}}」",
+    "lock": "鎖定「{{name}}」",
+    "unlock": "解鎖「{{name}}」",
+    "remove": "刪除「{{name}}」",
+    "removeQuestion": "正在直播，刪除「{{name}}」？",
+    "removeConfirm": "刪除",
+    "keep": "保留",
+    "undo": "復原 (Ctrl+Z)",
+    "redo": "重做 (Ctrl+Y)",
+    "fill": "填滿畫面",
+    "center": "置中",
+    "otherWindow": "換成別的視窗或螢幕",
+    "otherImage": "換一張圖片",
+    "state": {
+      "hidden": "已隱藏",
+      "minimized": "視窗最小化了，畫面停住",
+      "gone": "沒找到，打開後自動接上",
+      "failed": "抓不到畫面，正在重試",
+      "imageGone": "圖片打不開了，請重新選一張"
+    }
+  },
+  "addSource": {
+    "title": "新增來源",
+    "image": "圖片",
+    "text": "文字",
+    "sampleText": "馬上回來",
+    "imageFiles": "圖片",
+    "imageFailed": "這張圖片打不開，請換一張 PNG、JPG、WebP、BMP 或 GIF 圖片。"
+  },
+  "text": {
+    "content": "文字內容",
+    "placeholder": "輸入要顯示的文字",
+    "color": "顏色",
+    "alignment": "對齊",
+    "left": "靠左",
+    "center": "置中",
+    "right": "靠右",
+    "bold": "粗體",
+    "backing": "深色底"
   },
   "picker": {
     "title": "選擇畫面",
@@ -76,11 +147,8 @@
       "subNone": "還沒設目標，到「直播間」頁設定"
     },
     "fontSize": "字級",
-    "dragHint": "在上面的畫面裡拖曳方框移動，拖右下角的圓點改大小。",
     "test": "發一則測試提醒",
-    "testFailed": "測試提醒沒發出去",
-    "reset": "恢復預設位置",
-    "frameLabel": "{{name}}的位置，用方向鍵移動，按住 Shift 改大小"
+    "testFailed": "測試提醒沒發出去"
   },
   "quality": {
     "title": "畫質",
@@ -125,15 +193,15 @@
       "text": "觀眾現在看不到新的畫面。"
     },
     "pictureGone": {
-      "title": "要直播的視窗或螢幕不見了，觀眾看到的是黑屏。",
-      "text": "重新開啟同一個視窗會自動接上。"
+      "title": "畫面裡有視窗或螢幕不見了，觀眾看不到它。",
+      "text": "重新打開同一個視窗會自動接上。"
     },
     "pictureFailed": {
-      "title": "抓不到這個畫面，觀眾看到的是黑屏。",
+      "title": "有一個視窗抓不到畫面，觀眾看不到它。",
       "text": "正在重試。可以把遊戲改成無邊框視窗，或改選整個螢幕。"
     },
     "pictureMinimized": {
-      "title": "要直播的視窗最小化了，畫面停住不動。",
+      "title": "畫面裡有視窗最小化了，它的畫面停住不動。",
       "text": "把視窗還原就會繼續。"
     },
     "slowNetwork": {
@@ -143,6 +211,10 @@
     "slowComputer": {
       "title": "電腦來不及處理畫面，正在丟幀。",
       "text": "下次開播前把畫質調低一些。"
+    },
+    "imageGone": {
+      "title": "有一張圖片打不開了，觀眾看不到它。",
+      "text": "在「畫面」裡選取它，重新選一張圖片。"
     }
   },
   "unsupported": {

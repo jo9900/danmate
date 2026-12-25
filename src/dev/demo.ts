@@ -8,9 +8,11 @@ import { useBroadcastStore } from "../stores/broadcastStore";
 import { useLiveStore } from "../stores/liveStore";
 import { useOverlayStore } from "../stores/overlayStore";
 import { useSessionStore } from "../stores/sessionStore";
+import { useSceneStore } from "../stores/sceneStore";
 import { SETTING_KEYS } from "../stores/settingKeys";
 import { useSettingsStore } from "../stores/settingsStore";
 import type { LiveEvent, LiveEventInput } from "../types/liveEvent";
+import type { SceneBook } from "../utils/scenes";
 import demoData from "./demoData.json";
 
 /** `?demo=` values other than these show the logged-in, live state. */
@@ -29,11 +31,11 @@ function seedSettings(): void {
     [SETTING_KEYS.goalTarget]: DEMO_GOAL_TARGET,
     [SETTING_KEYS.recentAreas]: demoData.recentAreas,
     [SETTING_KEYS.openOverlay]: true,
-    [SETTING_KEYS.broadcastPicture]: demoData.picture,
     [SETTING_KEYS.broadcastSounds]: demoData.sounds,
   };
   const loaded = Object.fromEntries(Object.values(SETTING_KEYS).map((key) => [key, true]));
   useSettingsStore.setState({ values, loaded });
+  useSceneStore.setState({ book: demoData.scenes as SceneBook });
 }
 
 function seedEvents(): void {

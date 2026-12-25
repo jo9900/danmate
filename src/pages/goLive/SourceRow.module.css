@@ -1,0 +1,72 @@
+.row {
+  min-height: 38px;
+  padding: 0 8px 0 0;
+  border-bottom: 1px solid var(--color-line);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.selected {
+  background: var(--color-accent-soft);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  padding: 0 8px 0 14px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  outline-offset: -2px;
+}
+
+.name svg {
+  flex: none;
+  color: var(--color-text-sub);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.label,
+.state,
+.question {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.state {
+  flex: none;
+  font-size: 12px;
+  color: var(--color-text-sub);
+}
+
+.bad {
+  color: var(--color-accent);
+}
+
+.question {
+  flex: 1;
+  padding: 0 8px 0 14px;
+  font-weight: 600;
+  color: var(--color-danger-text);
+}
+
+.row > button + button {
+  margin-left: 2px;
+}

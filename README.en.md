@@ -11,9 +11,10 @@ A streaming companion for Bilibili: capture, sound mixing, going live, chat and 
 ## Features
 
 - **Go live (Windows):** pick a window or a whole screen, add sound from your game, microphone, voice chat or virtual sound card, set a title and category, and stream. Up to 1080p at 60 fps, encoded on the graphics card when possible, with a bitrate that drops by itself when the network gets worse.
-- **Chat in the picture:** a chat box, gift alerts and a goal bar are drawn into the stream; drag them in the preview to move and resize them.
+- **Several sources:** put windows, screens, images and text into one picture, along with a chat box, gift alerts and a goal bar. Drag them in the preview to move and resize them; they snap into line, every step can be undone, and positions are saved.
+- **Scenes:** make one scene for playing and one for breaks, and change between them with one click while live. Neither the stream nor the sound is interrupted.
 - **Follow chat:** chat, gifts, Super Chats, guard purchases and follows in one window, with session numbers and a follower goal.
-- **Hear chat:** read aloud for free with your computer's voices, or bring your own key for MiniMax, Azure, ElevenLabs or an OpenAI-compatible service. Write your own thank-you sentences; with MiniMax you can also set the emotion, sound effects and a pronunciation dictionary.
+- **Hear chat:** read aloud for free with your computer's voices or, on Windows, with a Chinese voice that runs on your own computer (MeloTTS), or bring your own key for MiniMax, Azure, ElevenLabs or an OpenAI-compatible service. Write your own thank-you sentences; with MiniMax you can also set the emotion, sound effects and a pronunciation dictionary.
 - **Overlay:** chat and gift alerts float over your game, and the mouse passes through once locked.
 - **Data stays on your computer:** login and keys live in the system keychain; StreamerPal has no server and collects nothing.
 
@@ -53,7 +54,7 @@ You need [Node.js](https://nodejs.org/) 22 or newer and a [Rust](https://www.rus
 ```
 npm install
 npm run tauri dev      # run in development mode
-npm run tauri build    # build the installer
+npm run bundle         # build the installer, local voice included
 npm test               # front-end tests; run cargo test in src-tauri for the Rust tests
 ```
 

@@ -7,10 +7,14 @@ export const SETTING_KEYS = {
   openOverlay: "goLive.openOverlay",
   startVoice: "goLive.startVoice",
   liveStartedAtMs: "live.startedAtMs",
+  broadcastScenes: "broadcast.scenes",
+  /** Whether scenes fade into each other. */
+  broadcastFade: "broadcast.fade",
+  /** From before there were scenes. Read once to make the first one. */
   broadcastPicture: "broadcast.picture",
+  broadcastLayout: "broadcast.layout",
   broadcastSounds: "broadcast.sounds",
   broadcastQuality: "broadcast.quality",
-  broadcastLayout: "broadcast.layout",
   areRetiredValuesCleared: "retired.obsCleared",
   widgetPrefs: "overlay.widgets",
   overlayLocked: "overlay.locked",

@@ -1,10 +1,5 @@
-import type {
-  BroadcastFormat,
-  BroadcastStatus,
-  PictureLayout,
-  SoundInput,
-  WidgetPlace,
-} from "../services/broadcast";
+import type { BroadcastFormat, BroadcastStatus, PartState, Place, SoundInput } from "../services/broadcast";
+import { clamp } from "./placement";
 
 /** The picture as remembered between runs. A window's handle is only good until the window closes. */
 export type SavedPicture = { kind: "window"; program: string; title: string } | { kind: "screen"; name: string };
@@ -50,39 +45,9 @@ export function toFormat({ resolution, fps, videoKbps }: Quality): BroadcastForm
   return { ...SIZES[resolution], fps: Number(fps), videoKbps };
 }
 
-export type WidgetId = "chat" | "alerts" | "goal";
-export const WIDGET_IDS: readonly WidgetId[] = ["chat", "alerts", "goal"];
-export const PICTURE_FONT_RANGE = { min: 18, max: 56 } as const;
-
-export const DEFAULT_LAYOUT: PictureLayout = {
-  fontSize: 30,
-  chat: { isOn: true, x: 0.72, y: 0.32, width: 0.26, height: 0.5 },
-  alerts: { isOn: true, x: 0.3, y: 0.05, width: 0.4, height: 0.24 },
-  goal: { isOn: false, x: 0.02, y: 0.86, width: 0.4, height: 0.12 },
-};
-
-const SMALLEST_SHARE = 0.08;
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
-}
-
-/** Moves a widget without letting it leave the picture. */
-export function movePlace(place: WidgetPlace, dx: number, dy: number): WidgetPlace {
-  return {
-    ...place,
-    x: clamp(place.x + dx, 0, 1 - place.width),
-    y: clamp(place.y + dy, 0, 1 - place.height),
-  };
-}
-
-/** Drags the lower right corner. */
-export function resizePlace(place: WidgetPlace, dx: number, dy: number): WidgetPlace {
-  return {
-    ...place,
-    width: clamp(place.width + dx, SMALLEST_SHARE, 1 - place.x),
-    height: clamp(place.height + dy, SMALLEST_SHARE, 1 - place.y),
-  };
+/** Chat, alerts and goal as they were saved before there were scenes. */
+export interface PictureLayout extends Record<"chat" | "alerts" | "goal", Place & { isOn: boolean }> {
+  fontSize: number;
 }
 
 export function isSameInput(a: SoundInput, b: SoundInput): boolean {
@@ -135,7 +100,7 @@ export function isSerious(trouble: Trouble): boolean {
   return SERIOUS.includes(trouble);
 }
 
-const PICTURE_TROUBLES: Partial<Record<BroadcastStatus["picture"], Trouble>> = {
+const PICTURE_TROUBLES: Partial<Record<PartState, Trouble>> = {
   gone: "pictureGone",
   failed: "pictureFailed",
   minimized: "pictureMinimized",
@@ -156,12 +121,12 @@ function findLineTrouble(status: BroadcastStatus | null, wantedKbps: number): Tr
 export function findTroubles(status: BroadcastStatus | null, isLive: boolean, wantedKbps: number): Trouble[] {
   const troubles: (Trouble | null | undefined)[] = [
     isLive ? findLineTrouble(status, wantedKbps) : null,
-    status && PICTURE_TROUBLES[status.picture],
+    ...(status?.parts ?? []).map((part) => PICTURE_TROUBLES[part.state]),
   ];
   const encoder = status?.encoder;
   if (isLive && encoder) {
     const all = encoder.encoded + encoder.dropped;
     if (all > ENOUGH_PICTURES && encoder.dropped / all > SLOW_COMPUTER_SHARE) troubles.push("slowComputer");
   }
-  return troubles.filter((trouble) => trouble != null);
+  return [...new Set(troubles.filter((trouble) => trouble != null))];
 }
