@@ -1,0 +1,29 @@
+/* Small enough that the buttons below stay in view, also when an error is shown. */
+.empty {
+  align-self: center;
+  width: 320px;
+  aspect-ratio: 4 / 3;
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+
+.empty:hover {
+  border-color: var(--color-accent);
+}
+
+.problem {
+  color: var(--color-danger-text);
+}
+
+.note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-text-sub);
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

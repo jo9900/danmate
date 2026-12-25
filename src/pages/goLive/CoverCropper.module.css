@@ -1,0 +1,30 @@
+.frame {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 320px;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.frame:active {
+  cursor: grabbing;
+}
+
+.picture {
+  position: absolute;
+  max-width: none;
+}
+
+/* The 16:9 middle of the 4:3 cover. */
+.wideArea {
+  position: absolute;
+  inset: 12.5% 0;
+  border-block: 1px dashed var(--color-knob);
+  box-shadow: 0 0 0 100vmax rgb(var(--color-overlay-rgb) / 0.35);
+  pointer-events: none;
+}

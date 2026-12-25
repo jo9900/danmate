@@ -5,6 +5,7 @@
 
 pub mod api;
 pub mod app_sign;
+pub mod cover;
 pub mod danmaku;
 pub mod login;
 pub mod messages;

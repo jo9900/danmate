@@ -35,6 +35,18 @@ export interface StreamInfo {
   titleError?: CommandError;
 }
 
+export type CoverReview = "passed" | "reviewing" | "rejected" | "unknown";
+
+export interface CoverInfo {
+  /** Empty while the room has no cover. */
+  url: string;
+  review: CoverReview;
+  /** Why the cover was rejected, in Bilibili's words. */
+  reason?: string;
+  /** Bilibili's notice when the title or cover currently keeps the room from going live. */
+  startBlocked?: string;
+}
+
 /** `error` is still being retried; `stopped` stays down until the user connects again. */
 export type DanmakuState = "disconnected" | "connecting" | "connected" | "error" | "stopped";
 
@@ -52,6 +64,9 @@ export const startLive = (areaId: number, title: string) => invoke<StreamInfo>("
 export const isFaceAuthDone = () => invoke<boolean>("live_face_auth_done");
 export const stopLive = () => invoke<void>("live_stop");
 export const updateLiveTitle = (title: string) => invoke<void>("live_update_title", { title });
+export const getCover = () => invoke<CoverInfo>("cover_info");
+/** Uploads a base64-encoded JPEG and submits it as the room's cover. */
+export const updateCover = (image: string) => invoke<CoverInfo>("cover_update", { image });
 export const connectDanmaku = () => invoke<void>("danmaku_connect");
 export const disconnectDanmaku = () => invoke<void>("danmaku_disconnect");
 export const getDanmakuStatus = () => invoke<DanmakuStatus>("danmaku_status");

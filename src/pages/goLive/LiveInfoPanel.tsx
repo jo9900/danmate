@@ -6,6 +6,7 @@ import { TextField } from "../../components/TextField";
 import type { GoLiveForm } from "../../hooks/useGoLiveForm";
 import { useSessionStore } from "../../stores/sessionStore";
 import { AreaPicker } from "./AreaPicker";
+import { CoverField } from "./CoverField";
 import { QualityFields } from "./QualityFields";
 import styles from "./LiveInfoPanel.module.css";
 
@@ -58,6 +59,7 @@ export function LiveInfoPanel({ form, canBroadcast }: LiveInfoPanelProps) {
         value={form.title}
         onChange={(event) => form.setTitle(event.target.value)}
       />
+      <CoverField />
       {canBroadcast && (
         <>
           <AreaPicker

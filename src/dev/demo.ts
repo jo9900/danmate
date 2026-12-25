@@ -2,9 +2,11 @@
 // production builds (see main.tsx). Fills the stores with sample data so the
 // populated screens can be reviewed in a plain browser.
 import dayjs from "dayjs";
+import demoCover from "../../docs/images/room.png";
 import i18n from "../i18n";
 import type { BroadcastStatus } from "../services/broadcast";
 import { useBroadcastStore } from "../stores/broadcastStore";
+import { useCoverStore } from "../stores/coverStore";
 import { useLiveStore } from "../stores/liveStore";
 import { useOverlayStore } from "../stores/overlayStore";
 import { useSessionStore } from "../stores/sessionStore";
@@ -92,6 +94,7 @@ export function seedDemo(mode: string): void {
     loadAreas: doNothing,
   });
   seedBroadcast(isLive);
+  useCoverStore.setState({ cover: { url: demoCover, review: "reviewing" }, load: doNothing });
   useOverlayStore.setState({ status: { visible: isLive, locked: false }, refresh: doNothing });
   if (isLive) seedEvents();
   if (mode === FACE_AUTH_MODE) seedFaceAuth();

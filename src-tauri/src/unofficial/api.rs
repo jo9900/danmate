@@ -319,6 +319,18 @@ impl ApiClient {
         self.execute("POST", path, request).await
     }
 
+    /// `query` is an already encoded query string. The form is sent once and never repeated.
+    pub async fn post_multipart(
+        &self,
+        base: &str,
+        path: &str,
+        query: &str,
+        form: reqwest::multipart::Form,
+    ) -> Result<ApiResponse, CommandError> {
+        let request = self.prepare(self.http.post(format!("{base}{path}?{query}")), None).multipart(form);
+        self.execute("POST", path, request).await
+    }
+
     async fn execute(
         &self,
         method: &str,
