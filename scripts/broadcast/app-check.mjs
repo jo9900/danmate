@@ -11,6 +11,7 @@ import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
 import { chromium } from "playwright-core";
+import { checkRoom, startAfterFaceCheck } from "./room-check.mjs";
 
 const [app, out, longMinutes] = process.argv.slice(2);
 // Also in app-check.ps1.
@@ -85,11 +86,30 @@ net
 function answerForBilibili({ linePort, key, image }) {
   const area = { areaId: 236, areaName: "主机游戏", parentAreaId: 6, parentAreaName: "单机游戏" };
   const room = { roomId: 23456789, title: "", ...area, isLive: false, userName: "测试主播", followerCount: 4321 };
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  // What Bilibili answers next; the check changes it.
+  window.bilibili = {
+    cover: null, coverFailure: null, coverDelayMs: 0, uploads: [], startFailure: null, starts: 0, isFaceChecked: false,
+  };
   const answers = {
     login_status: () => ({ loggedIn: true, uid: "10086" }),
     room_info: () => room,
     area_list: () => [{ id: 6, name: "单机游戏", areas: [{ id: 236, name: "主机游戏" }] }],
+    cover_info: () => {
+      if (!window.bilibili.cover) throw { code: "network", message: "no answer" };
+      return window.bilibili.cover;
+    },
+    cover_update: async ({ image: picture }) => {
+      const { uploads, coverDelayMs, coverFailure, cover } = window.bilibili;
+      uploads.push(picture);
+      await wait(coverDelayMs);
+      if (coverFailure) throw coverFailure;
+      return cover;
+    },
+    live_face_auth_done: () => window.bilibili.isFaceChecked,
     live_start: () => {
+      window.bilibili.starts += 1;
+      if (window.bilibili.startFailure) throw window.bilibili.startFailure;
       room.isLive = true;
       return { server: `rtmp://127.0.0.1:${linePort}/live`, key };
     },
@@ -109,8 +129,10 @@ function answerForBilibili({ linePort, key, image }) {
     const command = path && decodeURIComponent(path);
     const answer = command && Object.hasOwn(answers, command) ? answers[command] : null;
     if (!answer) return realFetch(input, init);
-    const headers = { "Content-Type": "application/json", "Tauri-Response": "ok" };
-    return Promise.resolve(new Response(JSON.stringify(answer()), { headers }));
+    const respond = (value, outcome) =>
+      new Response(JSON.stringify(value), { headers: { "Content-Type": "application/json", "Tauri-Response": outcome } });
+    const run = async () => answer(typeof init?.body === "string" ? JSON.parse(init.body) : {});
+    return run().then((value) => respond(value, "ok"), (failure) => respond(failure, "error"));
   };
   // Counts what the preview really paints.
   window.paintedPreviews = 0;
@@ -384,10 +406,11 @@ try {
   await button("720p").click();
   await button("30 帧").click();
   await shot("ready");
+  await checkRoom({ page, out, button, shot, expect });
 
   let server = startServer("app-main");
   await sleep(1000);
-  await button("开始直播").click();
+  await startAfterFaceCheck({ page, button });
   const live = await until((now) => now.outlet?.state === "live", 20);
   report("live after ms", live?.afterMs ?? "never");
   await sleep(10_000);

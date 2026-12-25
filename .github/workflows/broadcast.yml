@@ -4,7 +4,7 @@ name: Broadcast check
 on:
   workflow_dispatch:
   push:
-    branches: [dev, feat/scenes]
+    branches: [dev]
 
 permissions:
   contents: read
@@ -107,9 +107,13 @@ jobs:
           path: artifacts
           retention-days: 7
 
-  # From the last version with the former name.
+  # From the last version with the former name, and from the last published one.
   upgrade:
     needs: installer
+    strategy:
+      fail-fast: false
+      matrix:
+        from: ["0.1.7", "0.2.0"]
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
@@ -119,10 +123,10 @@ jobs:
           name: streamerpal-windows
           path: installer
       - name: Upgrade
-        run: ./scripts/broadcast/upgrade-check.ps1
+        run: ./scripts/broadcast/upgrade-check.ps1 -from ${{ matrix.from }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: upgrade-check
+          name: upgrade-check-${{ matrix.from }}
           path: artifacts
           retention-days: 7
